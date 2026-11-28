@@ -14,6 +14,7 @@ Deux classements sont tenus : le meilleur score fin tout court (la pénalité é
 un quasi-GO peut y battre un vrai GO) et la meilleure coque GO au pas fin. C'est cette
 dernière que resolve.py exporte en priorité.
 """
+import json
 import os
 import pickle
 import time
@@ -27,6 +28,8 @@ from . import params as P
 CHECKPOINT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "checkpoints")
 MULTISTART_STATE = os.path.join(CHECKPOINT_DIR, "multistart_state.pkl")
 RUN_STATE = os.path.join(CHECKPOINT_DIR, "run_state.pkl")
+# journal de TOUTES les coques essayées (une ligne JSON par évaluation) : sert à film_essais.py
+JOURNAL_ESSAIS = os.path.join(CHECKPOINT_DIR, "essais.jsonl")
 
 
 def _save(path, data: bytes):
@@ -42,6 +45,14 @@ def _load(path):
         with open(path, "rb") as fh:
             return fh.read()
     return None
+
+
+def _journaliser(run, gen, X, S):
+    os.makedirs(CHECKPOINT_DIR, exist_ok=True)
+    with open(JOURNAL_ESSAIS, "a") as fh:
+        for x, s in zip(X, S):
+            fh.write(json.dumps(dict(run=run, gen=gen, score=float(s),
+                                     curseur=[round(float(c), 6) for c in x])) + "\n")
 
 
 def _score_muet(curseur):
@@ -82,7 +93,7 @@ def _bloc_run(k, n_runs, info, v_grille, res, marque, best_f, best_run, go_f, go
 
 
 def cmaes_un_run(x0, sigma0=0.3, budget=5000, popsize=16, seed=1, verbose=True,
-                 resume_es=None, executor=None):
+                 resume_es=None, executor=None, run=0):
     es = resume_es if resume_es is not None else cma.CMAEvolutionStrategy(
         x0, sigma0, {'bounds': [0.0, 1.0], 'maxfevals': budget, 'popsize': popsize,
                      'verbose': -9, 'seed': seed})
@@ -92,6 +103,7 @@ def cmaes_un_run(x0, sigma0=0.3, budget=5000, popsize=16, seed=1, verbose=True,
         X = es.ask()
         S = list(executor.map(_score_muet, X)) if executor else [_score_muet(x) for x in X]
         es.tell(X, [-s for s in S])            # CMA-ES minimise
+        _journaliser(run, int(es.countiter), X, S)
         _save(RUN_STATE, es.pickle_dumps())
         if verbose:
             dt = time.time() - t0
@@ -127,11 +139,13 @@ def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verb
         k_start, best_x, best_f, resume_es = 0, None, -np.inf, None
         go_x, go_f = None, -np.inf
         best_run, go_run, n_go = 0, 0, 0
+        if os.path.exists(JOURNAL_ESSAIS):     # nouvelle optimisation : nouveau journal
+            os.remove(JOURNAL_ESSAIS)
 
     for k in range(k_start, n_runs):
         try:
             x, v, info = cmaes_un_run(x0, 0.3, budget_par_run, seed=k + 1, verbose=verbose,
-                                      resume_es=resume_es, executor=executor)
+                                      resume_es=resume_es, executor=executor, run=k + 1)
         except KeyboardInterrupt:
             print("\n    interrompu : progression sauvegardée, relancez pour reprendre.")
             raise
