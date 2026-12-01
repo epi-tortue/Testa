@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Comparaison de concepts de coque, puis optimisation des meilleurs.
+
+    python3 comparer_concepts.py                # phase 1 -> outputs/comparaison_concepts/
+    python3 comparer_concepts.py --optimiser    # phase 2 sur la sélection (reprise automatique)
+    python3 comparer_concepts.py --sensibilite  # sensibilité du classement aux hypothèses
+
+Phase 1 : balayage Sobol par concept (même nombre de tirages, graine fixe), meilleur GO. Un
+concept sans GO reçoit un CMA-ES court de secours, au même budget pour tous.
+Phase 2 : run CMA-ES court, puis multi-départs, avec checkpoints par concept.
+"""
+import argparse
+import functools
+import json
+import os
+import sys
+import time
+import warnings
+from concurrent.futures import ProcessPoolExecutor
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+warnings.filterwarnings("ignore")
+
+import numpy as np
+from scipy.stats import qmc
+
+from coque import figures as F
+from coque import params as P
+from coque import sorties as S
+from coque.concepts import CONCEPTS
+from coque.evaluation import CAS, evaluer
+from coque.optim import cmaes_multistart
+
+GRAINE = 20261202
+CHECK = os.path.join(S.RACINE, "checkpoints", "concepts")
+
+
+# ------------------------------------------------------------------ processus fils
+def _essai(a):
+    """(code, valeurs, degrades) -> résumé léger."""
+    code, val, dg = a
+    r = evaluer(code, val, degrades=dg)
+    return dict(valeurs=val, go=r["go"], score=r["score"], raison=r["raison"], n_echecs=r.get("n_echecs"),
+                F_lat=r.get("F_lat"))
+
+
+def _score1(code, u):
+    return evaluer(code, CONCEPTS[code].curseur_vers_valeurs(u))["score"]
+
+
+def _score2(code, u):
+    return evaluer(code, CONCEPTS[code].curseur_vers_valeurs(u), phase2=True)["score"]
+
+
+def _valider1(code, u):
+    return evaluer(code, CONCEPTS[code].curseur_vers_valeurs(u), fin=True)
+
+
+def _valider2(code, u):
+    r = evaluer(code, CONCEPTS[code].curseur_vers_valeurs(u), fin=True, phase2=True)
+    r["go_intact"], r["go"] = r["go"], bool(r["go"] and r.get("n_echecs", 1) == 0)   # « GO » : tout tenu
+    return r
+
+
+# ------------------------------------------------------------------ phase 1
+def balayage(code, n, ex):
+    """Sobol sur la boîte du concept, le reste au point de départ."""
+    con = CONCEPTS[code]
+    boite = con.boite()
+    U = qmc.Sobol(d=len(boite), scramble=True, rng=np.random.default_rng(GRAINE)).random(n)
+    cands = [dict(con.depart)]
+    for u in U:
+        v = dict(con.depart)
+        v.update({k: lo + (hi - lo) * float(x) for (k, (lo, hi)), x in zip(boite.items(), u)})
+        cands.append(v)
+    essais = list(ex.map(_essai, [(code, v, False) for v in cands], chunksize=8))
+    essais.sort(key=lambda e: -e["score"])
+    return essais, len(boite)
+
+
+def phase1_concept(code, n, ex, budget_secours):
+    t0 = time.time()
+    con = CONCEPTS[code]
+    essais, dim = balayage(code, n, ex)
+    go = [e for e in essais if e["go"]]
+    info = dict(n_tirages=n, dim=dim, n_go=len(go), secours=False,
+                n_go_64=None, meilleur_sobol=essais[0]["score"])
+    # parmi les 64 meilleurs GO : combien tiennent tous les cas dégradés ?
+    sondes = list(ex.map(_essai, [(code, e["valeurs"], True) for e in go[:64]]))
+    info["n_go_testes"], info["n_robustes"] = len(sondes), sum(e["n_echecs"] == 0 for e in sondes)
+    choix = None
+    for e in go[:20]:                              # meilleur GO, confirmé sur le maillage complet
+        r = evaluer(code, e["valeurs"], degrades=True, fin=True)
+        if r["go"]:
+            choix = r
+            break
+    if choix is None:
+        info["secours"] = True
+        m = cmaes_multistart(np.array(con.valeurs_vers_curseur(essais[0]["valeurs"])), n_runs=1,
+                             budget_total=budget_secours, executor=ex, verbose=False,
+                             score_fn=functools.partial(_score1, code), valider=functools.partial(_valider1, code),
+                             noms=con.variables, dossier=os.path.join(CHECK, "phase1", code), sigma0=0.15)
+        u = m["go_x"] if m["go_x"] is not None else m["best_x"]
+        choix = evaluer(code, con.curseur_vers_valeurs(u), degrades=True, fin=True)
+    info["duree_s"] = time.time() - t0
+    d = S.serialiser(choix)
+    d["balayage"] = info
+    d["boite"] = con.boite()
+    S.ecrire(os.path.join(S.SORTIE, f"concept_{code}.json"), d)
+    S.exporter_stl(choix["asm"], os.path.join(S.SORTIE, f"concept_{code}.stl"))
+    print(f"  {code:<9} {info['duree_s']:5.0f} s  GO {info['n_go']}/{n + 1}  dont tenant tous les cas : "
+          f"{info['n_robustes']}/{info['n_go_testes']} testés  secours={info['secours']}  -> GO={d['go']} "
+          f"score {d['score_prop']:.1f}  échecs {d['n_echecs']}  {d['raison']}", flush=True)
+    return d
+
+
+def charger(dossier=S.SORTIE, prefixe="concept_", codes=None):
+    out = []
+    for c in codes or F.ORDRE:
+        d = S.lire(os.path.join(dossier, f"{prefixe}{c}.json"))
+        if d:
+            out.append(d)
+    return out
+
+
+def phase1(a):
+    t0 = time.time()
+    os.makedirs(S.SORTIE, exist_ok=True)
+    print(f"phase 1 : {a.n} tirages Sobol par concept, graine {GRAINE}, {a.workers} processus", flush=True)
+    with ProcessPoolExecutor(max_workers=a.workers) as ex:
+        for code in a.concepts or CONCEPTS:
+            if a.reprendre and os.path.exists(os.path.join(S.SORTIE, f"concept_{code}.json")):
+                continue
+            phase1_concept(code, a.n, ex, a.budget_secours)
+    rs = charger()
+    S.ecrire(os.path.join(S.SORTIE, "provenance.json"),
+             S.provenance(phase=1, graine=GRAINE, n_sobol=a.n, budget_secours=a.budget_secours, duree_s=time.time() - t0))
+    sorties_phase1(rs)
+
+
+def sorties_phase1(rs):
+    S.ecrire_tableaux(rs, S.SORTIE)
+    F.gz_superposees(rs, os.path.join(S.SORTIE, "gz_intact.png"))
+    for r in rs:
+        F.gz_degrades(r, os.path.join(S.SORTIE, f"gz_degrades_{r['code']}.png"))
+        F.coupes(r, os.path.join(S.SORTIE, f"coupes_{r['code']}.png"))
+    ret, classe, exp = S.selection(rs)
+    S.ecrire(os.path.join(S.SORTIE, "selection.json"), dict(retenus=ret, classement=classe, explications=exp))
+    md = resume_phase1(rs, ret, exp)
+    S.texte(os.path.join(S.SORTIE, "RESULTATS_PHASE1.md"), md)
+    print(md)
+
+
+def resume_phase1(rs, ret, exp):
+    pv = S.lire(os.path.join(S.SORTIE, "provenance.json")) or S.provenance()
+    l = ["# Résultats de la phase 1", "",
+         f"*{pv['date']}, commit {pv['commit']}, {pv.get('n_sobol')} tirages Sobol par concept, graine {pv.get('graine')}.*", "",
+         S.tableau_transpose(rs), "", "## Ce que montrent les résultats", ""]
+    for r in sorted(rs, key=lambda r: (not r["go"], r["n_echecs"], -r["score_prop"])):
+        ech = [c for c, d in r["degrades"].items() if not d["ok"]]
+        b = r["balayage"]
+        l.append(f"- **{r['code']} – {r['nom']}** : {'GO' if r['go'] else 'NO-GO (' + r['raison'] + ')'}, score "
+                 f"{r['score_prop']:.0f}, force latérale {r['F_lat']:.0f} N, flottaison retournée "
+                 f"{r['largeur_flottaison_retournee']:.2f} m. "
+                 + (f"Ne se redresse plus dans {', '.join(ech)}. " if ech else "Se redresse dans tous les cas dégradés. ")
+                 + f"Balayage : {b['n_go']} GO sur {b['n_tirages'] + 1}, dont {b['n_robustes']}/{b['n_go_testes']} testés qui "
+                   f"tiennent tous les cas" + (" ; candidat issu du CMA-ES de secours." if b["secours"] else "."))
+    l += ["", "## Sélection pour la phase 2", ""] + [f"- {e}" for e in exp] + [f"- **Retenus : {', '.join(ret)}.**", "",
+          "## Valeurs suspectes et variables en butée", ""]
+    for r in rs:
+        seuils = [c["nom"] for c in r["contraintes"] if 0 <= c["marge"] < 0.1 * max(abs(c["seuil"]), 0.5)]
+        l.append(f"- **{r['code']}** : butées : {', '.join(r['butees']) or 'aucune'}. Au seuil : {', '.join(seuils) or 'aucune contrainte'}.")
+    l += ["", f"Les appendices (tuyères, supports) pèsent {min(r['R_appendices'] / r['Rt'] for r in rs) * 100:.0f} à "
+          f"{max(r['R_appendices'] / r['Rt'] for r in rs) * 100:.0f} % de la traînée : c'est le coefficient le plus incertain "
+          "du bilan énergie (sans mesure, à caler).", "",
+          "La dérive estimée est grande (aucun plan anti-dérive, vent de travers de 10 m/s) : ordre de grandeur seulement.", ""]
+    return "\n".join(l)
+
+
+# ------------------------------------------------------------------ phase 2
+def optimiser(a):
+    sel = S.lire(os.path.join(S.SORTIE, "selection.json"))
+    if sel is None:
+        sys.exit("lancer d'abord la phase 1 : python3 comparer_concepts.py")
+    codes = a.concepts or sel["retenus"]
+    os.makedirs(S.OPTIM, exist_ok=True)
+    avant = {r["code"]: r for r in charger()}
+    with ProcessPoolExecutor(max_workers=a.workers) as ex:
+        # 1. runs courts
+        x0, cadence = {}, {}
+        for code in codes:
+            p = os.path.join(S.OPTIM, f"court_{code}.json")
+            d = S.lire(p)
+            if d is None or d["budget"] != a.budget_court:
+                con, t0 = CONCEPTS[code], time.time()
+                u0 = con.valeurs_vers_curseur(avant[code]["valeurs"])
+                m = cmaes_multistart(np.array(u0), n_runs=1, budget_total=a.budget_court, executor=ex, verbose=False,
+                                     score_fn=functools.partial(_score2, code), valider=functools.partial(_valider2, code),
+                                     noms=con.variables, dossier=os.path.join(CHECK, "court", code), sigma0=0.2)
+                u = m["go_x"] if m["go_x"] is not None else m["best_x"]
+                dt = time.time() - t0
+                d = dict(budget=a.budget_court, x=[float(v) for v in u], score=float(m["best_f"]), duree_s=dt,
+                         eval_s=a.budget_court / dt, tout_tenu=m["go_x"] is not None)
+                S.ecrire(p, d)
+            x0[code], cadence[code] = d["x"], d["eval_s"]
+            print(f"  run court {code:<9} score {d['score']:8.1f}  tout tenu={d['tout_tenu']}  {d['eval_s']:.1f} éval/s", flush=True)
+        if a.court_seulement:
+            return
+        # 2. estimation, réglage du nombre de départs
+        plan = os.path.join(S.OPTIM, "plan.json")
+        pl = S.lire(plan)
+        if pl is None or pl["codes"] != codes or a.replanifier:
+            par_depart = sum(a.budget / cadence[c] for c in codes) / 3600.0
+            n = a.departs or int(max(2, min(16, a.heures / par_depart)))
+            pl = dict(codes=codes, departs=n, budget=a.budget, heures_par_depart=par_depart, heures=n * par_depart,
+                      heures_max=a.heures, **S.provenance())
+            S.ecrire(plan, pl)
+        print(f"\nestimation : {pl['heures_par_depart']:.2f} h par départ (tous concepts), {pl['departs']} départs de "
+              f"{pl['budget']} évaluations -> {pl['heures']:.1f} h au total (limite {pl['heures_max']} h)\n", flush=True)
+        # 3. runs complets
+        for code in codes:
+            p = os.path.join(S.OPTIM, f"optim_{code}.json")
+            if os.path.exists(p):
+                print(f"  {code} : déjà fait", flush=True)
+                continue
+            con, t0 = CONCEPTS[code], time.time()
+            print(f"  === {code} ===", flush=True)
+            dossier = os.path.join(CHECK, "complet", code)
+            m = cmaes_multistart(np.array(x0[code]), n_runs=pl["departs"], budget_total=pl["departs"] * pl["budget"],
+                                 executor=ex, verbose=False, score_fn=functools.partial(_score2, code),
+                                 valider=functools.partial(_valider2, code), noms=con.variables, dossier=dossier)
+            # le point de départ (run court) et l'optimum de phase 1 restent candidats
+            cand = [m["go_x"], m["best_x"], x0[code], con.valeurs_vers_curseur(avant[code]["valeurs"])]
+            res = [_valider2(code, np.clip(u, 0, 1)) for u in cand if u is not None]
+            r = max(res, key=lambda r: (r["go"], r["score"]))
+            d = S.serialiser({**r, "go": r["go_intact"]})
+            d["tout_tenu"], d["duree_s"] = r["go"], time.time() - t0
+            S.ecrire(os.path.join(S.OPTIM, f"convergence_{code}.json"), lire_convergence(os.path.join(dossier, "essais.jsonl")))
+            S.exporter_stl(r["asm"], os.path.join(S.OPTIM, f"optim_{code}.stl"))
+            S.ecrire(os.path.join(S.OPTIM, f"valeurs_{code}.json"), r["valeurs"])
+            S.ecrire(p, d)
+            print(f"  {code} : GO={d['go']} tout tenu={d['tout_tenu']} score {d['score_prop']:.1f} pénalisé {d['score']:.1f} "
+                  f"({d['duree_s'] / 60:.0f} min)", flush=True)
+    sorties_phase2(codes)
+
+
+def lire_convergence(chemin):
+    """{run: [(évaluation, meilleur score)]}, un point par génération."""
+    out, vus = {}, {}
+    with open(chemin) as fh:
+        for ligne in fh:
+            e = json.loads(ligne)
+            run = out.setdefault(e["run"], {})
+            run[e["gen"]] = max(run.get(e["gen"], -1e9), e["score"])
+            vus[e["run"], e["gen"]] = vus.get((e["run"], e["gen"]), 0) + 1
+    conv = {}
+    for run, gens in out.items():
+        best, n, pts = -1e9, 0, []
+        for g in sorted(gens):
+            best, n = max(best, gens[g]), n + 16
+            pts.append((n, best))
+        pas = max(1, len(pts) // 150)
+        conv[run] = pts[::pas] + [pts[-1]]
+    return conv
+
+
+def recommander(rs):
+    """Meilleur concept optimisé : tout tenu, score, départage à 5 % par la force latérale."""
+    tenus = [r for r in rs if r["tout_tenu"]] or sorted(rs, key=lambda r: r["n_echecs"])[:1]
+    m = max(r["score_prop"] for r in tenus)
+    return min((r for r in tenus if r["score_prop"] > 0.95 * m), key=lambda r: r["F_lat"])
+
+
+def sorties_phase2(codes):
+    rs = charger(S.OPTIM, "optim_", codes)
+    avant = {r["code"]: r for r in charger()}
+    S.ecrire_tableaux(rs, S.OPTIM, "tableau_optim_complet")
+    for r in rs:
+        F.gz_degrades(r, os.path.join(S.OPTIM, f"gz_degrades_{r['code']}.png"))
+        F.coupes(r, os.path.join(S.OPTIM, f"coupes_{r['code']}.png"))
+    F.gz_superposees(rs, os.path.join(S.OPTIM, "gz_intact.png"))
+    cols = [c for c in S.COLONNES if c[1] in ("go", "n_echecs", "score_prop", "production", "E_Wh_km", "F_lat", "derive_deg", "gite_7",
+                                              "gite_10", "GZ_max", "GZ_min", "AVS", "GM0", "M", "KG", "aire_proj", "largeur_flottaison_retournee",
+                                              "LOA", "largeur")]
+    md = ["# Avant / après optimisation", ""]
+    for r in rs:
+        a = avant[r["code"]]
+        md += [f"## {r['code']} – {r['nom']}", "", "| Indicateur | Avant | Après |", "|---|---:|---:|"]
+        md += [f"| {c[0]} | {S.valeur(a, *c[1:])} | {S.valeur(r, *c[1:])} |" for c in cols]
+        md += [f"| {c} {CAS[c]} | {S.cellule_cas(a, c)} | {S.cellule_cas(r, c)} |" for c in r["degrades"]]
+        md += ["", "| Variable | Avant | Après | Borne mini | Borne maxi | |", "|---|---:|---:|---:|---:|---|"]
+        for k, (lo, hi) in CONCEPTS[r["code"]].variables.items():
+            but = next((b for b in r["butees"] if b.startswith(k + " ")), "")
+            md.append(f"| {k} | {a['valeurs'][k]:.4g} | {r['valeurs'][k]:.4g} | {lo:g} | {hi:g} | {'butée' if but else ''} |")
+        md += ["", "| Contrainte | Valeur | Seuil | Marge |", "|---|---:|---:|---:|"]
+        md += [f"| {c['nom']} | {c['valeur']:.2f} | {c['sens']} {c['seuil']:.2f} | {c['marge']:+.2f} {c['unite']} |" for c in r["contraintes"]]
+        md.append("")
+    S.texte(os.path.join(S.OPTIM, "tableau_optim.md"), "\n".join(md))
+    b = recommander(rs)
+    S.ecrire(os.path.join(S.OPTIM, "recommandation.json"), dict(code=b["code"], tout_tenu=b["tout_tenu"], **S.provenance()))
+    v, h = b["valeurs"], b["hydro"]
+    l = ["# Résultats de la phase 2", "", S.tableau_transpose(rs), "",
+         f"## Concept recommandé pour la maquette 1:3 : {b['code']} – {b['nom']}", "",
+         "Règle : tous les cas dégradés tenus, puis meilleur score Testa ; à moins de 5 % d'écart, la plus faible force latérale.", ""]
+    if not b["tout_tenu"]:
+        l += ["**Attention : aucun concept optimisé ne tient tous les cas dégradés.**", ""]
+    l += ["| Cote | Grandeur nature | Maquette 1:3 |", "|---|---:|---:|"]
+    l += [f"| {k} | {x:.3f} | {x / 3:.3f} |" if k not in SANS_ECHELLE else f"| {k} | {x:.3f} | {x:.3f} |" for k, x in v.items() if k != "LEST"]
+    l += [f"| Tirant d'eau (m) | {b['T']:.3f} | {b['T'] / 3:.3f} |", f"| Masse totale (kg) | {b['M']:.1f} | {b['M'] / 27:.3f} |",
+          f"| Lest (kg) | {v['LEST']:.2f} | {v['LEST'] / 27:.3f} |", f"| KG (m) | {b['KG']:.3f} | {b['KG'] / 3:.4f} |",
+          f"| LCG (m) | {b['LCG']:.3f} | {b['LCG'] / 3:.3f} |", "",
+          f"Variables en butée : {', '.join(b['butees']) or 'aucune'}.", "",
+          "Incertitudes restantes : coefficients de traînée des tuyères, masse et densité de la crête et des plateaux, "
+          "centre de gravité réel, eau embarquée en mouvement, vagues. Voir docs/07-hypotheses-et-limites.md.", ""]
+    S.texte(os.path.join(S.OPTIM, "RESULTATS_PHASE2.md"), "\n".join(l))
+    print("\n".join(l))
+
+
+SANS_ECHELLE = {"DEADRISE", "FLARE", "F_BOUCHAIN", "W_BOUCHAIN", "X_MAITRE", "REMPL_AV", "REMPL_AR", "B_ETRAVE", "B_TABLEAU", "CRETE_X"}
+
+
+# ------------------------------------------------------------------ sensibilité
+HYPOTHESES = [  # (libellé, {paramètre: facteur ou valeur absolue "="})
+    ("base", {}),
+    ("panneaux ×0,5 (1 kg/m²)", {"M_SURF_SOLAIRE": 0.5}), ("panneaux ×1,5 (3 kg/m²)", {"M_SURF_SOLAIRE": 1.5}),
+    ("traînée appendices ×0,5", {"FACTEUR_TRAINEE_APPENDICES": 0.5}), ("traînée appendices ×2", {"FACTEUR_TRAINEE_APPENDICES": 2.0}),
+    ("mousse crête 30 kg/m³", {"RHO_MOUSSE_CRETE": 30 / 45}), ("mousse crête 80 kg/m³", {"RHO_MOUSSE_CRETE": 80 / 45}),
+    ("peau de crête ×2", {"M_SURF_PEAU_CRETE": 2.0}), ("plateaux ×1,5", {"M_SURF_PLATEAU": 1.5}),
+    ("vent apparent 0 m/s", {"VENT_APPARENT": 0.0}), ("vent apparent 5 m/s", {"VENT_APPARENT": 2.5}),
+    ("Cd fardage 0,8", {"CD_FARDAGE": 0.8 / 1.1}), ("Cd fardage 1,4", {"CD_FARDAGE": 1.4 / 1.1}),
+    ("sans ombrage", {"OMBRAGE": 0.0}), ("eau cloisonnée sous le dôme (D3/D4)", {"EAU_PONT_CLOISONNE": True}),
+    ("KG + 2 cm au lieu de 1", {"MARGE_KG": 2.0}),
+]
+
+
+def _sens(a):
+    """Réévalue une coque figée avec des hypothèses modifiées (dans un processus fils)."""
+    lib, mods, code, val = a
+    sauve = {k: getattr(P, k) for k in mods}
+    try:
+        for k, f in mods.items():
+            setattr(P, k, f if isinstance(f, bool) else sauve[k] * f)
+        r = evaluer(code, val, degrades=True, fin=True)
+    finally:
+        for k, x in sauve.items():
+            setattr(P, k, x)
+    return dict(score_prop=r.get("score_prop", 0.0), go=r["go"], n_echecs=r.get("n_echecs", 99),
+                ok=bool(r["go"] and r.get("n_echecs", 99) == 0), raison=r["raison"], F_lat=r.get("F_lat"))
+
+
+def sensibilite(a):
+    """Phase 1 (tous les concepts) et phase 2 (optimisés), coques figées."""
+    with ProcessPoolExecutor(max_workers=a.workers) as ex:
+        for nom, rs in (("phase1", charger()), ("phase2", charger(S.OPTIM, "optim_"))):
+            if not rs:
+                continue
+            jobs = [(lib, m, r["code"], r["valeurs"]) for lib, m in HYPOTHESES for r in rs]
+            out = {}
+            for (lib, _, code, _), x in zip(jobs, ex.map(_sens, jobs)):
+                out.setdefault(lib, {})[code] = x
+            S.ecrire(os.path.join(S.SORTIE, f"sensibilite_{nom}.json"), out)
+            for lib, d in out.items():
+                print(f"{nom} {lib:<38}" + "  ".join(f"{c}:{x['score_prop']:.0f}{'' if x['ok'] else '*'}" for c, x in d.items()))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--optimiser", action="store_true", help="phase 2")
+    ap.add_argument("--sensibilite", action="store_true", help="sensibilité aux hypothèses (phases 1 et 2)")
+    ap.add_argument("--tableaux", action="store_true", help="réécrit les sorties sans recalculer")
+    ap.add_argument("--concepts", nargs="*", help="sous-ensemble de concepts")
+    ap.add_argument("--reprendre", action="store_true", help="phase 1 : garder les concepts déjà calculés")
+    ap.add_argument("--n", type=int, default=4096, help="tirages Sobol par concept")
+    ap.add_argument("--budget-secours", type=int, default=3200)
+    ap.add_argument("--budget-court", type=int, default=1600)
+    ap.add_argument("--budget", type=int, default=6000, help="évaluations par départ (phase 2)")
+    ap.add_argument("--departs", type=int, default=0, help="0 = réglé sur --heures")
+    ap.add_argument("--heures", type=float, default=4.0, help="durée visée de la phase 2")
+    ap.add_argument("--court-seulement", action="store_true")
+    ap.add_argument("--replanifier", action="store_true")
+    ap.add_argument("--workers", type=int, default=int(os.environ.get("WORKERS") or max(1, (os.cpu_count() or 2) - 2)))
+    a = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf8")
+    if a.tableaux:
+        sorties_phase1(charger())
+        sel = S.lire(os.path.join(S.OPTIM, "plan.json"))
+        if sel:
+            sorties_phase2(sel["codes"])
+    elif a.sensibilite:
+        sensibilite(a)
+    elif a.optimiser:
+        optimiser(a)
+    else:
+        phase1(a)
+
+
+if __name__ == "__main__":
+    main()

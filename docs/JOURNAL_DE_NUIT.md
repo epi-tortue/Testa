@@ -47,3 +47,9 @@ Toutes les heures sont locales. Branche `comparaison-concepts`, aucun push.
 - **Pièges ailes sèches** : vérifiés aussi dans les cas dégradés des concepts à ouvertures.
 - **C5** : construit sur la coque C1. **C2** : `B_MAX` jusqu'à 0,75 et `HAUTEUR_BOMBE` jusqu'à 0,45, dans les
   bornes du concept seulement (celles de R0 ne changent pas).
+
+**Fin de la phase 0 : 2 décembre 2026, 00:28.** 65 tests verts (112 s).
+
+## Phase 1 : comparaison
+
+**Début : 2 décembre 2026, 00:30.**
