@@ -3,3 +3,5 @@ __pycache__/
 .venv-1/
 .pytest_cache/
 coques_go/
+outputs/comparaison_concepts/
+checkpoints/

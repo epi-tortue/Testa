@@ -292,6 +292,95 @@ def largeur_hors_tout(p):
     return p["B_MAX"] + 2.0 * p["AILE_LARGEUR"]
 
 
+# ##############################################################################
+#  5) COMPARAISON DE CONCEPTS (concepts.py, composants.py, evaluation.py)
+#     Rien ici n'est lu par le modèle R0 historique (objectif.evaluer).
+#     [cdc]     = valeur donnée dans le cahier des charges de la comparaison
+#     [à caler] = estimation sans mesure, à vérifier
+# ##############################################################################
+
+# ---- 5.1 Propulsion commune : deux tuyères, direction différentielle, sans safran -----
+ECART_MOTEURS      = 0.30   # entraxe des tuyères [à caler]                     [m]
+TUYERE_DIAMETRE    = 0.10   # ordre de grandeur T200 [à caler sur la pièce]     [m]
+TUYERE_LONGUEUR    = 0.11   # idem [à caler sur la pièce]                       [m]
+TUYERE_X_FRAC      = 0.88   # même abscisse que le moteur de masses.py          [-]
+TUYERE_PROFONDEUR  = 0.09   # axe sous la quille locale : rayon + 4 cm [à caler] [m]
+M_TUYERE           = 1.0    # propulseur + support + câble, l'unité [à caler]   [kg]
+SUPPORT_CORDE      = 0.05   # support profilé [à caler]                         [m]
+SUPPORT_EPAISSEUR  = 0.012  # [à caler]                                         [m]
+TUYERE_EP_ANNEAU   = 0.008  # épaisseur frontale de l'anneau [à caler]          [m]
+TUYERE_D_MOYEU     = 0.035  # moyeu [à caler]                                   [m]
+CD_FORME_TUYERE    = 0.20   # traînée de forme, aire frontale anneau + moyeu [à caler]
+CD_FORME_SUPPORT   = 0.10   # traînée de forme, aire frontale du support [à caler]
+CD_FORME_QUILLON   = 0.05   # traînée de forme, aire frontale du quillon [à caler]
+AILERON_SURFACE    = 0.0    # dérives fixes : aucune dans la propulsion commune  [m2]
+FACTEUR_TRAINEE_APPENDICES = 1.0   # multiplicateur (étude de sensibilité)      [-]
+GITE_IMMERSION_MOTEURS = 15.0      # haut des tuyères immergé jusque-là [cdc : 15-20] [°]
+
+# ---- 5.2 Vent ------------------------------------------------------------------------
+ANTENNES_AIRE      = 0.02   # surface latérale des antennes [à caler]           [m2]
+ANTENNES_Z         = 0.25   # centre au-dessus du pont [à caler]                [m]
+CD_DERIVE          = 1.0    # traînée transversale de la carène (plaque) [à caler]
+SEUIL_FORCE_LATERALE = 40.0 # force latérale sous VENT_GITE au-delà de laquelle l'objectif
+                            # de la phase 2 est pénalisé [à caler]               [N]
+K_FORCE_LATERALE   = 5.0    # 40 N de trop = 200 points = 1 cm de GZ manquant [à caler] [points/N]
+
+# ---- 5.3 Règlement, flottaison ----------------------------------------------------------
+RESERVE_ANTENNES_LOA = 0.03 # longueur réservée à ce qui dépasse [à caler]      [m]
+B_HORS_TOUT_MAX_PLATEAUX = 0.90    # concepts à plateaux [cdc : ~0,90]          [m]
+ASSIETTE_MAX       = 5.0    # assiette au repos ; le modèle R0 ne la borne pas, or un
+                            # concept libre peut piquer du nez [à caler]         [°]
+
+# ---- 5.4 Crête, plateaux, quillon -----------------------------------------------------
+RHO_MOUSSE_CRETE   = RHO_MOUSSE    # même mousse que l'âme de coque            [kg/m3]
+M_SURF_PEAU_CRETE  = 0.001 * RHO_STRATIFIE   # peau de 1 mm [à caler]           [kg/m2]
+CRETE_DEPOUILLE    = 0.85   # largeur du dessus / largeur de base [à caler]      [-]
+CRETE_RAMPE        = 0.20   # longueur du biseau à chaque bout [à caler]         [m]
+CRETE_RAMPE_FRAC   = 0.35   # hauteur en bout de biseau / hauteur [à caler]      [-]
+EP_PLATEAU         = 0.018  # [cdc : 15-20 mm]                                  [m]
+M_SURF_PLATEAU     = EP_PLATEAU * RHO_MOUSSE + 2 * 0.0005 * RHO_STRATIFIE
+                            # âme mousse + 2 peaux de 0,5 mm [à caler]          [kg/m2]
+PLATEAU_X0_FRAC, PLATEAU_X1_FRAC = AILE_X0_FRAC, AILE_X1_FRAC
+QUILLON_LONGUEUR   = 0.50   # loge 2 blocs en file (0,36 m) + pointes [à caler]  [m]
+QUILLON_LARGEUR    = 0.10   # bloc de 77 mm + parois [à caler]                  [m]
+QUILLON_ELANCEMENT = 0.12   # recul du bord d'attaque sur la profondeur [à caler] [m]
+QUILLON_Z_BATTERIE = 0.094  # CG batteries au-dessus du dessous du quillon : bloc de 167 mm
+                            # debout + 10 mm de fond [à caler]                  [m]
+
+# ---- 5.5 Ouvertures et bouchage -----------------------------------------------------
+R0_N_TROUS, R0_DIAMETRE = 12, 0.008      # trous du modèle R0 (ailes.temps_vidange_s) [-, m]
+C3_N_FENTES        = 8      # fentes par aile [à caler]
+C3_FENTE_LARGEUR   = 0.020  # [cdc : >= 15-25 mm]                              [m]
+C3_FENTE_LONGUEUR  = 0.10   # [à caler]                                         [m]
+C3_N_EVENTS, C3_EVENT_DIAMETRE = 4, 0.020   # évents dédiés par aile [à caler]  [-, m]
+C3_RETRAIT_FENTE   = 0.015  # fente en retrait du bord intérieur de l'aile [à caler] [m]
+CD_ORIFICE         = 0.6    # même valeur que ailes.temps_vidange_s             [-]
+CROISSANCE_ANATIFES = 0.001 # [cdc : environ 1 mm/jour]                        [m/jour]
+
+# ---- 5.6 Ombrage et panneaux -----------------------------------------------------------
+OMBRAGE            = 1.0    # 1 = perte de vue du ciel par la crête / le dôme (ciel isotrope,
+                            # calculée sur la section) ; 0 = ignorée
+
+# ---- 5.7 Cas dégradés -------------------------------------------------------------------
+EAU_D3, EAU_D4     = 0.10, 0.25    # fraction du volume scellé [cdc]
+FOULING_FRAC       = 0.05   # D5, D6 [cdc]
+DECALAGE_LEST      = 0.03   # D7 [cdc]                                          [m]
+EAU_PONT_CLOISONNE = False  # D3/D4 du pont intérieur : False = l'eau court dans toute la coque
+                            # (un seul volume creux), True = elle reste sous le dôme
+ANGLE_DROIT        = 20.0   # un cas dissymétrique (D2, D7, D8...) laisse une gîte permanente :
+                            # l'équilibre doit être unique et à moins de cet angle [à caler] [°]
+PENALITE_CAS_DEGRADE = 300.0       # par cas en échec, plus 200 points par cm de GZ manquant :
+                            # l'ordre de grandeur d'un score entier (~300), donc un concept qui
+                            # échoue un cas est battu par un concept qui les passe tous
+
+# ---- 5.8 Maillage des concepts ----------------------------------------------------------
+MARGE_MAILLAGE     = 0.001  # surcote des critères GZ et longueurs sur le maillage rapide   [m]
+MARGE_MAILLAGE_DEG = 0.1    # surcote des critères d'angle                                 [°]
+                            # (l'optimiseur se cale sur les seuils : sans surcote un candidat
+                            #  GO sur le maillage rapide peut être NO-GO sur le complet)
+MAILLAGE_RAPIDE = dict(N_SECTIONS=41, M_FOND=6, M_BOUCHAIN=20, M_BORDE=6, M_PONT=9)
+
+
 if __name__ == "__main__":
     ok, msg = candidat_valide(DEFAUTS)
     print(f"Coque de référence : {msg}   largeur hors-tout = {largeur_hors_tout(DEFAUTS):.2f} m")
