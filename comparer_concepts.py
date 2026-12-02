@@ -299,6 +299,24 @@ def lire_convergence(chemin):
     return conv
 
 
+def avis_convergence(conv):
+    """dict(departs, meilleur, gain, proches, avis) à partir de {run: [(éval, meilleur score)]}."""
+    fins = {k: v[-1][1] for k, v in conv.items()}
+    kb = max(fins, key=fins.get)
+    p = np.array(conv[kb], dtype=float)
+    avant = p[p[:, 0] <= 0.75 * p[-1, 0], 1]
+    gain = float(p[-1, 1] - (avant[-1] if len(avant) else p[0, 1]))
+    best = fins[kb]
+    proches = sum(f >= best - 0.02 * abs(best) for f in fins.values())
+    if gain > max(1.0, 0.005 * abs(best)):
+        avis = "encore en progression"
+    elif proches >= 2:
+        avis = "convergé (optimum retrouvé par plusieurs départs)"
+    else:
+        avis = "plateau, optimum d'un seul départ"
+    return dict(departs=len(fins), meilleur=float(best), gain=gain, proches=int(proches), avis=avis)
+
+
 def recommander(rs):
     """Meilleur concept optimisé : tout tenu, puis le score."""
     tenus = [r for r in rs if r["tout_tenu"]] or sorted(rs, key=lambda r: r["n_echecs"])[:1]
@@ -356,6 +374,28 @@ def sorties_phase2():
           f"Variables en butée : {', '.join(b['butees']) or 'aucune'}.", "",
           "Incertitudes restantes : coefficients de traînée des tuyères, masse et densité de la crête et des plateaux, "
           "centre de gravité réel, eau embarquée en mouvement, vagues. Voir docs/07-hypotheses-et-limites.md.", ""]
+    crete = [r for r in rs if "D4mc" in r["degrades"] and "D8" in r["degrades"]]
+    if crete:
+        l += ["## Eau concentrée dans la crête : D4m (d'un bloc) et D4mc (cloisonnée)", "",
+              f"Tests extrêmes, non éliminatoires. D4mc : crête découpée en {P.TRONCONS_CRETE} tronçons de même longueur, "
+              f"{P.EAU_D4_MOUSSE * 100:.0f} % d'eau concentrée dans un seul (le pire des {P.TRONCONS_CRETE}). Alerte si le GZ "
+              f"minimal passe sous {P.ALERTE_D4_MOUSSE * 100:.0f} cm.", "",
+              "| Concept | D4m, GZ min | D4mc, GZ min |", "|---|---:|---:|"]
+        l += [f"| {r['code']} | {S.cellule_cas(r, 'D4m')} | {S.cellule_cas(r, 'D4mc')} |" for r in crete] + [""]
+    l += ["## Convergence", "", "Avis automatique : un run est « en progression » si son meilleur départ a encore gagné plus "
+          "de 1 point (ou 0,5 %) sur le dernier quart de ses évaluations ; sinon il est « convergé » si au moins deux départs "
+          "arrivent à 2 % du meilleur score, « plateau, optimum d'un seul départ » dans le cas contraire.", "",
+          "| Concept | Départs | Meilleur score pénalisé | Gain sur le dernier quart | Départs à 2 % du meilleur | Avis | Courbe |",
+          "|---|---:|---:|---:|---:|---|---|"]
+    for r in rs:
+        conv = S.lire(os.path.join(S.OPTIM, f"convergence_{r['code']}.json"))
+        if not conv:
+            continue
+        png = f"convergence_{r['code']}.png"
+        F.convergence(conv, r["code"], os.path.join(S.OPTIM, png))
+        a = avis_convergence(conv)
+        l.append(f"| {r['code']} | {a['departs']} | {a['meilleur']:.1f} | {a['gain']:+.1f} | {a['proches']} | {a['avis']} | {png} |")
+    l.append("")
     S.texte(os.path.join(S.OPTIM, "RESULTATS_PHASE2.md"), "\n".join(l))
     print("\n".join(l))
 
