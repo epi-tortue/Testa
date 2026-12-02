@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prédictions Testa pour la maquette 1:3 de validation du redressement : une coque, trois crêtes
+"""Prédictions Testa pour la maquette 1:3 de validation du redressement : une coque, quatre crêtes
 interchangeables (basse juste sous la limite de redressement prédite, 22 cm, 28 cm), crête en
 CLOISONS tronçons étanches (masse des cloisons comptée). Pour chaque crête : courbe GZ à l'échelle 1:3,
 se redresse ou non, et les cas de panne testables en piscine (D4mc, D5, D7, D8).
@@ -23,7 +23,8 @@ from coque.figures import COUL_CAS, ENCRE, ENCRE2, axe_gz, plt, sauver
 ECH = 3.0                         # échelle géométrique ; masses / ECH**3
 CAS_PISCINE = ("D4mc", "D5", "D7", "D8")
 CLOISONS = 8
-HAUTEURS = (0.22, 0.28)           # crêtes moyenne et haute ; la basse est réglée sur la limite
+CRETES = [(0.16, "basse"), (0.175, "basse, option"), (0.22, "optimum"), (0.28, "haute")]
+ERREURS_KG = (-0.02, -0.015, -0.01, -0.005, 0.0, 0.005, 0.01, 0.015, 0.02)   # KG réel - KG prédit, grandeur nature [m]
 PAS_SCAN = 0.01
 
 
@@ -53,6 +54,24 @@ def limite_redressement(code, val):
     return b, scan
 
 
+def limite_dkg(code, val, dkg, lo=0.08, hi=0.30):
+    """Hauteur de crête limite de redressement si le KG réel vaut KG prédit + dkg (dichotomie au mm)."""
+    sauve = P.MARGE_KG
+    P.MARGE_KG = dkg
+    try:
+        ok = lambda h: bool(evaluer_crete(code, val, h).get("intact", {}).get("ok"))
+        if ok(lo):
+            return lo
+        if not ok(hi):
+            return None
+        while hi - lo > 0.001:
+            m = (lo + hi) / 2
+            lo, hi = (lo, m) if ok(m) else (m, hi)
+        return hi
+    finally:
+        P.MARGE_KG = sauve
+
+
 def courbes(v):
     """[(bord, phi, GZ)] du verdict : tribord, et bâbord si le cas n'est pas symétrique."""
     d, g = v["bras"]
@@ -80,8 +99,11 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     h_lim, scan = limite_redressement(a.code, val)
-    h_bas = math.floor((h_lim - 0.01) * 200) / 200 if h_lim else 0.16      # 1 cm sous la limite, au 5 mm
-    cretes = [h_bas] + list(HAUTEURS)
+    lim_kg = [(dkg, limite_dkg(a.code, val, dkg)) for dkg in ERREURS_KG]
+    for dkg, h in lim_kg:
+        print(f"  KG {dkg * 100:+.1f} cm : crête limite {h * 100 if h else float('nan'):.1f} cm", flush=True)
+    cretes = [h for h, _ in CRETES]
+    nom = dict(CRETES)
     res = {}
     for h in cretes:
         r = evaluer_crete(a.code, val, h, degrades=True)
@@ -102,15 +124,16 @@ def main():
 
     # ---- figures
     fig, ax = plt.subplots(figsize=(7.5, 4))
-    for h, st in zip(cretes, ["-", "--", "-."]):
+    for h, st in zip(cretes, [":", "-.", "-", "--"]):
         pts = res[h]["intact"]["bras"][0].points()
         ax.plot(pts[:, 0], pts[:, 1] * 1000 / ECH, st, color=ENCRE, lw=2,
-                label=f"crête {h * 100:.1f} cm (maquette {h * 100 / ECH:.1f} cm)")
+                label=f"crête {nom[h]} {h * 100:.1f} cm (maquette {h * 100 / ECH:.1f} cm)")
     axe_gz(ax)
-    ax.set(xlabel="gîte (°)", ylabel="GZ maquette 1:3 (mm)", title=f"{a.code} : maquette 1:3, intact, trois crêtes")
+    ax.set(xlabel="gîte (°)", ylabel="GZ maquette 1:3 (mm)", title=f"{a.code} : maquette 1:3, intact, crêtes interchangeables")
     ax.grid(True, lw=0.5)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=8)
-    sauver(fig, os.path.join(out, "gz_intact_3_cretes.png"))
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=8)
+    sauver(fig, os.path.join(out, "gz_intact_cretes.png"))
     for h in cretes:
         r = res[h]
         fig, ax = plt.subplots(figsize=(7.5, 4))
@@ -130,7 +153,7 @@ def main():
         sauver(fig, os.path.join(out, f"gz_crete_{h * 1000:.0f}mm.png"))
 
     # ---- rapport
-    m_cl = sum(m.mass_kg for m in res[cretes[1]]["asm"].masses if m.name.startswith("cloison"))
+    m_cl = sum(m.mass_kg for m in res[0.22]["asm"].masses if m.name.startswith("cloison"))
     l = [f"# Maquette 1:3 de validation du redressement : {a.code}", "",
          f"Coque : optimum de phase 2 de {a.code} ({os.path.basename(a.dossier)}), lest et aménagement inchangés ; seule "
          f"la hauteur de crête change (crêtes interchangeables). Crête en {CLOISONS} tronçons étanches, masse des "
@@ -144,11 +167,26 @@ def main():
          "se transpose exactement ; seuls les effets dynamiques (vagues, roulis) ne se transposent pas.", "",
          "## Limite de redressement prédite", ""]
     if h_lim:
-        l += [f"Hauteur de crête minimale qui se redresse encore : **{h_lim * 100:.1f} cm** (maquette "
-              f"{h_lim * 100 / ECH:.1f} cm). Crête basse retenue : {h_bas * 100:.1f} cm, juste sous cette limite : la "
-              "maquette ne doit PAS se redresser avec elle (elle doit rester sur un équilibre stable retourné ou gîté).", ""]
+        l += [f"Avec le KG prédit, hauteur de crête minimale qui se redresse encore : **{h_lim * 100:.1f} cm** (maquette "
+              f"{h_lim * 100 / ECH:.1f} cm).", ""]
     else:
-        l += ["Pas de limite trouvée entre 6 et 30 cm : crête basse fixée à 16 cm.", ""]
+        l += ["Pas de limite trouvée entre 6 et 30 cm avec le KG prédit.", ""]
+    l += ["### La limite dépend du G réel", "",
+          "Un G plus haut que prévu relève la crête limite. Mesurer le KG de la maquette (avec la crête montée) et lire "
+          "la limite dans ce tableau ; une crête nettement sous la limite ne doit pas se redresser, une crête nettement "
+          "au-dessus doit se redresser. Écart de KG mesuré moins prédit, grandeur nature et maquette :", "",
+          "| Erreur de KG 1:1 (cm) | Erreur de KG maquette (mm) | Crête limite 1:1 (cm) | Crête limite maquette (cm) | "
+          "16 cm | 17,5 cm |", "|---:|---:|---:|---:|---|---|"]
+    for dkg, h in lim_kg:
+        f = lambda hc: "-" if h is None else ("se redresse" if hc >= h else "**ne se redresse pas**")
+        l.append(f"| {dkg * 100:+.1f} | {dkg * 1000 / ECH:+.1f} | " + (f"{h * 100:.1f} | {h * 100 / ECH:.2f}" if h else "> 30 | -")
+                 + f" | {f(0.16)} | {f(0.175)} |")
+    l += ["", f"La crête basse de **16 cm** (maquette {16 / ECH:.1f} cm) est la crête de validation : elle reste sous la "
+          "limite tant que le G réel n'est pas plus bas que prévu de plus de "
+          + next((f"{-dkg * 100:.1f} cm" for dkg, h in sorted(lim_kg, reverse=True) if h is not None and h <= 0.16), "2 cm")
+          + " (en grandeur réelle). La crête de 17,5 cm est une **option** : trop près de la limite (environ "
+          f"{(0.175 - h_lim) * 1000 / ECH:+.1f} mm sur la maquette), son résultat dépend surtout de l'erreur sur G.", "",
+          "Balayage de la hauteur de crête avec le KG prédit :", ""]
     l += ["| Crête 1:1 (cm) | Crête 1:3 (cm) | Se redresse | GZ min ]0°,180°[ 1:3 (mm) |", "|---:|---:|---|---:|"]
     l += [f"| {h * 100:.0f} | {h * 100 / ECH:.1f} | {'oui' if ok else 'non'} | {g * 1000 / ECH:+.1f} |" for h, ok, g in scan]
     l += ["", "## Prédictions par crête", "",
@@ -193,7 +231,7 @@ def main():
           "- **D8** : plateau tribord démonté (avec ses panneaux) : mesurer la gîte d'équilibre et le redressement.", "",
           "À mesurer sur la maquette, pour chaque crête et chaque cas : se redresse ou non depuis le chavirage complet "
           "(180°), gîte(s) d'équilibre, et si possible la courbe GZ (moment de redressement mesuré à gîte imposée / "
-          "poids). Courbes prédites : gz_intact_3_cretes.png, gz_crete_*mm.png ; valeurs : gz_maquette.csv (GZ en mm à "
+          "poids). Courbes prédites : gz_intact_cretes.png, gz_crete_*mm.png ; valeurs : gz_maquette.csv (GZ en mm à "
           "l'échelle 1:3).", ""]
     S.texte(os.path.join(out, "MAQUETTE.md"), "\n".join(l))
     print("\n".join(l))

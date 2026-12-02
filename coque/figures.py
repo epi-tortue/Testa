@@ -237,7 +237,7 @@ def convergence(conv, code, chemin):
     return sauver(fig, chemin)
 
 
-def sensibilite(data, chemin, titre, cle="score_prop"):
+def sensibilite(data, chemin, titre, cle="score_prop", xlabel="Score Testa"):
     """data : {hypothèse: {code: score}}, première entrée = base."""
     hyp = list(data)
     codes = [c for c in ORDRE if c in data[hyp[0]]]
@@ -251,7 +251,7 @@ def sensibilite(data, chemin, titre, cle="score_prop"):
     ax.set_yticks(range(len(hyp)), hyp)
     ax.set_ylim(len(hyp) - 0.5, -0.5)
     ax.grid(True, axis="x", lw=0.6)
-    ax.set_xlabel("Score Testa (rond = GO et tous les cas dégradés tenus ; croix = au moins un critère perdu)")
+    ax.set_xlabel(f"{xlabel} (rond = GO et tous les cas dégradés tenus ; croix = au moins un critère perdu)")
     ax.set_title(titre)
     hs, ls = ax.get_legend_handles_labels()
     ax.legend([plt.Line2D([], [], marker="o", ls="", ms=8, color=COULEUR[c]) for c in codes], codes,

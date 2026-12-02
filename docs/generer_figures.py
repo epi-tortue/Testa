@@ -112,12 +112,12 @@ def hypotheses():
     return s
 
 
-def sens_tableau(d):
+def sens_tableau(d, cle="score_prop"):
     codes = [c for c in F.ORDRE if c in d["base"]]
     s = "| Hypothèse | " + " | ".join(codes) + " | Ordre (GO et tous cas tenus) |\n|---|" + "---:|" * len(codes) + "---|\n"
     for h, x in d.items():
-        ok = sorted((c for c in codes if x[c]["ok"]), key=lambda c: -x[c]["score_prop"])
-        cel = [f"{x[c]['score_prop']:.0f}" + ("" if x[c]["ok"] else (" (NO-GO)" if not x[c]["go"] else f" ({x[c]['n_echecs']} éch.)"))
+        ok = sorted((c for c in codes if x[c]["ok"]), key=lambda c: -x[c][cle])
+        cel = [f"{x[c][cle]:.0f}" + ("" if x[c]["ok"] else (" (NO-GO)" if not x[c]["go"] else f" ({x[c]['n_echecs']} éch.)"))
                for c in codes]
         s += f"| {h} | " + " | ".join(cel) + f" | {' > '.join(ok) or 'aucun'} |\n"
     return s
@@ -306,6 +306,10 @@ def main():
             F.sensibilite(d, img(f"sensibilite_{nom}"), "Sensibilité du score aux hypothèses, coques figées "
                           + ("(phase 1)" if nom == "phase1" else "(optimisées)"))
             b[f"sens_{nom}"] = sens_tableau(d)
+            if all("score" in x for h in d.values() for x in h.values()):
+                F.sensibilite(d, img(f"sensibilite_{nom}_penalise"), "Sensibilité du score pénalisé (objectif), coques figées "
+                              + ("(phase 1)" if nom == "phase1" else "(optimisées)"), cle="score", xlabel="Score pénalisé")
+                b[f"sens_{nom}_penalise"] = sens_tableau(d, "score")
     if r2:
         blocs_campagne(b, r2, av)
     blocs_pages(b)

@@ -504,6 +504,7 @@ HYPOTHESES = [  # (libellé, {paramètre: facteur ou valeur absolue "="})
     ("sans ombrage", {"OMBRAGE": 0.0}), ("eau qui court dans toute la coque (D3/D4)", {"EAU_PONT_CLOISONNE": False}),
     ("sans marge vagues (×1)", {"MARGE_VAGUES": 1 / 1.5}), ("marge vagues ×2", {"MARGE_VAGUES": 2 / 1.5}),
     ("charge de bord 114 Wh/j (servo gardé)", {"CHARGE_BORD": 114 / 78}),
+    ("pénalités de vent ignorées", {"K_PUISSANCE_VENT": 0.0}),
     ("portance carène ×0,5", {"K_PORTANCE_CARENE": 0.5}),
     ("KG + 2 cm au lieu de 1", {"MARGE_KG": 2.0}),
 ]
@@ -516,11 +517,12 @@ def _sens(a):
     try:
         for k, f in mods.items():
             setattr(P, k, f if isinstance(f, bool) else sauve[k] * f)
-        r = evaluer(code, val, degrades=True, fin=True)
+        r = evaluer(code, val, fin=True, phase2=True)
     finally:
         for k, x in sauve.items():
             setattr(P, k, x)
-    return dict(score_prop=r.get("score_prop", 0.0), go=r["go"], n_echecs=r.get("n_echecs", 99),
+    return dict(score_prop=r.get("score_prop", 0.0), score=r.get("score", 0.0), penalite_vent=r.get("penalite_vent"),
+                v_utile=r.get("v_utile"), go=r["go"], n_echecs=r.get("n_echecs", 99),
                 ok=bool(r["go"] and r.get("n_echecs", 99) == 0), raison=r["raison"], F_lat=r.get("F_lat"))
 
 
