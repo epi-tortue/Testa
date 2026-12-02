@@ -140,10 +140,11 @@ def cmaes_un_run(x0, sigma0=0.3, budget=5000, popsize=16, seed=1, verbose=True,
 
 
 def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verbose=True,
-                     score_fn=_score_muet, valider=None, noms=None, dossier=CHECKPOINT_DIR, sigma0=0.3):
+                     score_fn=_score_muet, valider=None, noms=None, dossier=CHECKPOINT_DIR, sigma0=0.3, premier=0):
     """Plusieurs départs = protection contre les optima locaux.
     Autre problème (concepts) : score_fn(curseur), valider(curseur) -> dict(score, go), noms des
     variables et dossier de checkpoints propre. Par défaut : R0 historique.
+    `premier` : départs supplémentaires numérotés (graine et journal) à partir de premier + 1.
     Retourne un dict : best_x, best_f (meilleur score de validation fine, GO ou non),
     go_x, go_f (meilleure coque GO au pas fin ; None si aucun run n'en a produit)."""
     multi_state, run_state = os.path.join(dossier, "multistart_state.pkl"), os.path.join(dossier, "run_state.pkl")
@@ -152,6 +153,8 @@ def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verb
     budget_par_run = budget_total // n_runs
     setup = dict(variables=list(noms or P.VARIABLES_LIBRES), x0=x0.tolist(), n_runs=n_runs,
                  budget_total=budget_total)
+    if premier:
+        setup["premier"] = premier
 
     raw = _load(multi_state)
     state = pickle.loads(raw) if raw else None
@@ -177,8 +180,8 @@ def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verb
 
     for k in range(k_start, n_runs):
         try:
-            x, v, info = cmaes_un_run(x0, sigma0, budget_par_run, seed=k + 1, verbose=verbose,
-                                      resume_es=resume_es, executor=executor, run=k + 1,
+            x, v, info = cmaes_un_run(x0, sigma0, budget_par_run, seed=premier + k + 1, verbose=verbose,
+                                      resume_es=resume_es, executor=executor, run=premier + k + 1,
                                       score_fn=score_fn, dossier=dossier)
         except KeyboardInterrupt:
             print("\n    interrompu : progression sauvegardée, relancez pour reprendre.")

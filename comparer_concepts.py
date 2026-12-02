@@ -266,17 +266,47 @@ def optimiser(a):
                                  valider=functools.partial(_valider2, code), noms=con.variables, dossier=dossier)
             # le point de départ (run court) et l'optimum de phase 1 restent candidats
             cand = [m["go_x"], m["best_x"], x0[code], con.valeurs_vers_curseur(avant[code]["valeurs"])]
-            res = [_valider2(code, np.clip(u, 0, 1)) for u in cand if u is not None]
-            r = max(res, key=lambda r: (r["go"], r["score"]))
-            d = S.serialiser({**r, "go": r["go_intact"]})
-            d["tout_tenu"], d["duree_s"] = r["go"], time.time() - t0
-            S.ecrire(os.path.join(S.OPTIM, f"convergence_{code}.json"), lire_convergence(os.path.join(dossier, "essais.jsonl")))
-            S.exporter_stl(r["asm"], os.path.join(S.OPTIM, f"optim_{code}.stl"))
-            S.ecrire(os.path.join(S.OPTIM, f"valeurs_{code}.json"), r["valeurs"])
-            S.ecrire(p, d)
-            print(f"  {code} : GO={d['go']} tout tenu={d['tout_tenu']} score {d['score_prop']:.1f} pénalisé {d['score']:.1f} "
-                  f"({d['duree_s'] / 60:.0f} min)", flush=True)
+            finir_optim(code, cand, [dossier], time.time() - t0)
+        # 4. départs supplémentaires sur un concept déjà optimisé : graines suivantes, même budget par
+        #    départ, checkpoints à part (reprise possible) ; l'optimum précédent reste candidat
+        sup = dict(x.split("=") for x in a.departs_sup) if a.departs_sup else {}
+        for code, n in sup.items():
+            n, p = int(n), os.path.join(S.OPTIM, f"optim_{code}.json")
+            d0 = S.lire(p)
+            if d0 is None:
+                sys.exit(f"{code} : pas encore optimisé, départs supplémentaires impossibles")
+            if d0.get("departs_sup", 0) >= n:
+                print(f"  {code} : {n} départs supplémentaires déjà faits", flush=True)
+                continue
+            con, t0 = CONCEPTS[code], time.time()
+            base = os.path.join(CHECK, os.path.basename(S.OPTIM), "complet", code)
+            dossier = base + "_sup"
+            premier = len(lire_convergence(os.path.join(base, "essais.jsonl")))
+            print(f"  === {code} : {n} départs supplémentaires (départs {premier + 1} à {premier + n}) ===", flush=True)
+            m = cmaes_multistart(np.array(x0[code]), n_runs=n, budget_total=n * pl["budget"],
+                                 executor=ex, verbose=False, score_fn=functools.partial(_score2, code),
+                                 valider=functools.partial(_valider2, code), noms=con.variables, dossier=dossier,
+                                 premier=premier)
+            cand = [m["go_x"], m["best_x"], con.valeurs_vers_curseur(d0["valeurs"])]
+            finir_optim(code, cand, [base, dossier], d0.get("duree_s", 0.0) + time.time() - t0, departs_sup=n)
     sorties_phase2()
+
+
+def finir_optim(code, cand, dossiers, duree, **extra):
+    """Valide les candidats, garde le meilleur (tout tenu, puis score) et écrit les sorties du concept."""
+    res = [_valider2(code, np.clip(u, 0, 1)) for u in cand if u is not None]
+    r = max(res, key=lambda r: (r["go"], r["score"]))
+    d = S.serialiser({**r, "go": r["go_intact"]})
+    d.update(tout_tenu=r["go"], duree_s=duree, **extra)
+    conv = {}
+    for dos in dossiers:
+        conv.update(lire_convergence(os.path.join(dos, "essais.jsonl")))
+    S.ecrire(os.path.join(S.OPTIM, f"convergence_{code}.json"), conv)
+    S.exporter_stl(r["asm"], os.path.join(S.OPTIM, f"optim_{code}.stl"))
+    S.ecrire(os.path.join(S.OPTIM, f"valeurs_{code}.json"), r["valeurs"])
+    S.ecrire(os.path.join(S.OPTIM, f"optim_{code}.json"), d)
+    print(f"  {code} : GO={d['go']} tout tenu={d['tout_tenu']} score {d['score_prop']:.1f} pénalisé {d['score']:.1f} "
+          f"({d['duree_s'] / 60:.0f} min)", flush=True)
 
 
 def lire_convergence(chemin):
@@ -323,6 +353,47 @@ def recommander(rs):
     return max(tenus, key=lambda r: r["score_prop"])
 
 
+def tableau_cotes(cotes):
+    """Cotes grandeur nature et maquette 1:3, une paire de colonnes par (libellé, résultat)."""
+    def echelle(k, x):
+        return x / 9 if k in AIRES else x if k in SANS_ECHELLE else x / 3
+    l = ["| Cote | " + " | ".join(f"{lib} 1:1 | {lib} 1:3" for lib, _ in cotes) + " |", "|---|" + "---:|---:|" * len(cotes)]
+    for k in cotes[0][1]["valeurs"]:
+        if k == "LEST":
+            continue
+        l.append(f"| {k} | " + " | ".join(f"{r['valeurs'][k]:.3f} | {echelle(k, r['valeurs'][k]):.4f}" for _, r in cotes) + " |")
+    lignes = [("Tirant d'eau coque (m)", lambda r: r["T"], 3), ("Tirant d'eau maxi, aileron compris (m)",
+              lambda r: r["tirant_eau_max"], 3), ("Largeur hors-tout (m)", lambda r: r["largeur"], 3),
+              ("LOA (m)", lambda r: r["LOA"], 3), ("Masse totale (kg)", lambda r: r["M"], 27),
+              ("Lest (kg)", lambda r: r["valeurs"]["LEST"], 27), ("KG (m)", lambda r: r["KG"], 3),
+              ("LCG (m)", lambda r: r["LCG"], 3)]
+    for lib, f, k in lignes:
+        l.append(f"| {lib} | " + " | ".join(f"{f(r):.3f} | {f(r) / k:.4f}" for _, r in cotes) + " |")
+    return l
+
+
+def comparabilite_scores(rs, avant):
+    """Section du rapport : quel score comparer entre phase 1 et phase 2."""
+    l = ["## Scores de phase 1 et de phase 2 : comparer la même colonne", "",
+         "Deux scores coexistent. Le **score Testa brut** (production solaire / énergie par km, en km/j) est la "
+         "colonne « Score » des tableaux de phase 1 (243 pour C1-bas). Le **score pénalisé** est ce que les "
+         "optimiseurs maximisent : score brut moins les pénalités (contraintes, manques de puissance au vent). La "
+         "phase 2 y retire en plus les pénalités des cas dégradés éliminatoires, nulles pour un concept qui les tient "
+         "tous (c'est le cas de tous les concepts à crête optimisés). Le 208,5 de C1-bas en phase 2 est ce score "
+         "pénalisé : il n'est **pas comparable** au 243 de la phase 1, qui est un score brut. À colonne égale, les "
+         "deux phases se comparent :", "",
+         "| Concept | Phase 1 brut | Phase 2 brut | Phase 1 pénalisé | Phase 2 pénalisé | dont pénalité vent (ph. 2) | "
+         "dont cas dégradés (ph. 2) |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for r in rs:
+        a = avant.get(r["code"])
+        if a is None:
+            continue
+        l.append(f"| {r['code']} | {a['score_prop']:.1f} | {r['score_prop']:.1f} | {a['score']:.1f} | {r['score']:.1f} | "
+                 f"{r['penalite_vent']:.1f} | {r.get('penalite_degrades', 0.0):.1f} |")
+    return l + ["", "Le pénalisé de phase 1 ne contient pas les cas dégradés (même s'il en manque, il ne baisse pas) : "
+                "pour un concept qui ne les tient pas tous (R0), seuls les scores bruts se comparent.", ""]
+
+
 def sorties_phase2():
     rs = charger(S.OPTIM, "optim_")
     avant = {r["code"]: r for r in charger()}
@@ -359,19 +430,36 @@ def sorties_phase2():
         l += [f"> **Variante plateaux larges (jusqu'à {P.B_HORS_TOUT_MAX_PLATEAUX:.2f} m hors-tout).** La tenue "
               "structurelle des plateaux n'est PAS modélisée : ni les chocs de vagues sur les plateaux en porte-à-faux, "
               "ni leur flexion, ni le renfort qu'il faudrait (seule la masse surfacique des plateaux est comptée).", ""]
-    l += [S.tableau_transpose(rs), "",
-         f"## Concept recommandé pour la maquette 1:3 : {b['code']} – {b['nom']}", "",
-         "Règle : tous les cas dégradés tenus, puis meilleur score Testa (un écart de moins de 5 % est dans "
-         "l'incertitude du modèle). Appliquée à tous les concepts optimisés, y compris ceux optimisés en complément (budget plus petit).", "",
-         f"Parmi les seuls concepts retenus en phase 1 ({', '.join(sel)}), la même règle désigne **{regle['code']}**.", ""]
+    l += [S.tableau_transpose(rs), ""]
+    l += comparabilite_scores(rs, avant)
+    duo = {r["code"]: r for r in rs if r["code"] in ("C1", "C1-bas") and r["tout_tenu"]}
+    if len(duo) == 2 and b["code"] in duo:
+        l += ["## Recommandation pour la maquette 1:3 : C1 et C1-bas, deux variantes d'un même concept", "",
+              "C1 et C1-bas partagent la même coque de base, les mêmes plateaux et la même crête en mousse ; ils ne "
+              "diffèrent que par la forme et la position de la crête. Leurs scores optimisés sont dans l'incertitude du "
+              f"modèle (score Testa brut {duo['C1']['score_prop']:.1f} contre {duo['C1-bas']['score_prop']:.1f}, pénalisé "
+              f"{duo['C1']['score']:.1f} contre {duo['C1-bas']['score']:.1f}) : le calcul ne peut pas les départager. "
+              "**Les deux sont à tester sur la maquette 1:3, avec des crêtes interchangeables sur une même coque** "
+              "(fixation démontable, même plan de pont).", ""]
+        cotes = [("C1", duo["C1"]), ("C1-bas", duo["C1-bas"])]
+    else:
+        l += [f"## Concept recommandé pour la maquette 1:3 : {b['code']} – {b['nom']}", "",
+              "Règle : tous les cas dégradés tenus, puis meilleur score Testa (un écart de moins de 5 % est dans "
+              "l'incertitude du modèle).", "",
+              f"Parmi les seuls concepts retenus en phase 1 ({', '.join(sel)}), la même règle désigne **{regle['code']}**.", ""]
+        cotes = [(b["code"], b)]
     if not b["tout_tenu"]:
         l += ["**Attention : aucun concept optimisé ne tient tous les cas dégradés.**", ""]
-    l += ["| Cote | Grandeur nature | Maquette 1:3 |", "|---|---:|---:|"]
-    l += [f"| {k} | {x:.3f} | {x / 3:.3f} |" if k not in SANS_ECHELLE else f"| {k} | {x:.3f} | {x:.3f} |" for k, x in v.items() if k != "LEST"]
-    l += [f"| Tirant d'eau (m) | {b['T']:.3f} | {b['T'] / 3:.3f} |", f"| Masse totale (kg) | {b['M']:.1f} | {b['M'] / 27:.3f} |",
-          f"| Lest (kg) | {v['LEST']:.2f} | {v['LEST'] / 27:.3f} |", f"| KG (m) | {b['KG']:.3f} | {b['KG'] / 3:.4f} |",
-          f"| LCG (m) | {b['LCG']:.3f} | {b['LCG'] / 3:.3f} |", "",
-          f"Variables en butée : {', '.join(b['butees']) or 'aucune'}.", "",
+    large = S.lire(os.path.join(S.SORTIE, "optim_plateaux110", "optim_C1-bas.json"))
+    if large and os.path.basename(S.OPTIM) != "optim_plateaux110":
+        cotes.append(("C1-bas plateaux 1,1 m (option)", large))
+    l += tableau_cotes(cotes)
+    if len(cotes) > 2:
+        l += ["", "> **Option C1-bas à plateaux de 1,1 m : la tenue structurelle des plateaux n'est pas modélisée** "
+              "(chocs de vagues sur les plateaux en porte-à-faux, flexion, renfort nécessaire). À ne construire qu'avec "
+              "un essai de tenue des plateaux."]
+    l += ["", "Échelle 1:3 (similitude de Froude) : longueurs /3, surfaces /9, masses /27 ; angles et rapports "
+          "sans dimension inchangés.", "",
           "Incertitudes restantes : coefficients de traînée des tuyères, masse et densité de la crête et des plateaux, "
           "centre de gravité réel, eau embarquée en mouvement, vagues. Voir docs/07-hypotheses-et-limites.md.", ""]
     crete = [r for r in rs if "D4mc" in r["degrades"] and "D8" in r["degrades"]]
@@ -400,6 +488,7 @@ def sorties_phase2():
     print("\n".join(l))
 
 
+AIRES = {"AILERON_AIRE"}   # surfaces : échelle 1/9
 SANS_ECHELLE = {"DEADRISE", "FLARE", "F_BOUCHAIN", "W_BOUCHAIN", "X_MAITRE", "REMPL_AV", "REMPL_AR", "B_ETRAVE", "B_TABLEAU", "CRETE_X"}
 
 
@@ -479,6 +568,8 @@ def main():
     ap.add_argument("--heures", type=float, default=4.0, help="durée visée de la phase 2")
     ap.add_argument("--court-seulement", action="store_true")
     ap.add_argument("--departs-concept", nargs="*", metavar="CODE=N", help="départs par concept (phase 2)")
+    ap.add_argument("--departs-sup", nargs="*", metavar="CODE=N",
+                    help="phase 2 : N départs de plus sur un concept déjà optimisé")
     ap.add_argument("--estimer", action="store_true", help="phase 2 : runs courts, plan et estimation, puis arrêt")
     ap.add_argument("--replanifier", action="store_true")
     ap.add_argument("--workers", type=int, default=int(os.environ.get("WORKERS") or max(1, (os.cpu_count() or 2) - 2)))
