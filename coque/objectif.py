@@ -33,24 +33,28 @@ def largeur_mesuree(coque, ailes):
 
 def evaluer(valeurs, pas=P.PAS_GZ_OPTIM, assiette_libre=False, courbes_AB=False):
     """Dict complet : géométrie, masses, stabilité, hydro, énergie, score."""
-    res = dict(valeurs=dict(valeurs), valide=False, score=SCORE_INVALIDE, raison="")
+    # `stab` existe dès le départ : une sortie anticipée (candidat invalide, maillage, aménagement)
+    # rend un verdict NO-GO lisible au lieu d'un dict sans clé "stab"
+    res = dict(valeurs=dict(valeurs), valide=False, score=SCORE_INVALIDE, raison="",
+               stab=dict(go=False, raison=""))
+
+    def sortie(raison):
+        res["raison"] = res["stab"]["raison"] = raison
+        return res
     ok, msg = P.candidat_valide(valeurs)
     if not ok:
-        res["raison"] = f"candidat invalide : {msg}"
-        return res
+        return sortie(f"candidat invalide : {msg}")
     kc, ka, km = P.separer(valeurs)
 
     coque = CoqueMesh(**kc)
     mesh = coque.generate()
     if not mesh.is_watertight:
-        res["raison"] = "maillage non étanche"
-        return res
+        return sortie("maillage non étanche")
     ailes = Ailes.depuis_coque(coque, **ka)
     try:
         masses = modele_masses(coque, ailes, **km)
     except NeLogePas as exc:
-        res["raison"] = f"aménagement impossible : {exc}"
-        return res
+        return sortie(f"aménagement impossible : {exc}")
     res.update(coque=coque, ailes=ailes, masses=masses,
                largeur_hors_tout=largeur_mesuree(coque, ailes),
                volume_ailes_L=ailes.volume_total() * 1000.0)

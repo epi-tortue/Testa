@@ -10,6 +10,9 @@ from coque.stabilite import penalite
 # pour les critères panneaux : B_MAX 0.44, CREUX +3 cm, ailes 5 cm) : GM0 13.4 cm, gîte 3.9°
 # sous 7 m/s et 12.0° sous 10 m/s, inondation 30°, GZ_min[90,170] 3.1 cm, score ≈ 305.
 # GO sur la grille à 10° comme au pas de 5°. Copie de references/go_reference.json.
+# 2026-12-02 (pont trapèze) : la largeur hors-tout est désormais MESURÉE sur les maillages
+# (tumblehome + jeu coque/aile, +3,7 cm) : ailes ramenées de 18 à 16 cm pour tenir 0,80 m
+# (0,797 m mesurés). Cette coque-là n'a plus de piège ailes sèches : voir PIEGE_CONNU.
 GO_CONNUE = {
     "L_COQUE": 2.0134,
     "B_MAX": 0.44,
@@ -26,22 +29,31 @@ GO_CONNUE = {
     "ROCKER_AV": 0.1303,
     "ROCKER_AR": 0.0853,
     "HAUTEUR_BOMBE": 0.2,
-    "AILE_LARGEUR": 0.18,
+    "AILE_LARGEUR": 0.16,
     "AILE_EPAISSEUR": 0.05,
     "AILE_BORD": 0.05,
     "LEST": 9.981,
 }
 
+# L'ancienne GO_CONNUE (ailes 18 cm, 0,837 m mesurés : NO-GO pour la seule largeur) garde un
+# équilibre stable ailes sèches couché sur une aile, vers 145° au pas de 1° (GZ < 0 de 139° à
+# 145°, minimum -1,75 mm à 142°) : elle sert à tester la détection du piège.
+PIEGE_CONNU = {**GO_CONNUE, "AILE_LARGEUR": 0.18}
+
 # Optimum CMA-ES du 2026-09 (score grille 728.9) : GM0 réel ~0, aile basse noyée à 12°.
 # Il n'existait que grâce au GM0 tiré du 1er point de la grille à 10° (l'aile touchait
 # l'eau pile à 10°) : il doit maintenant être rejeté, sur la grille comme au pas fin.
 EXPLOIT_GRILLE = {
-    "L_COQUE": min(2.4, P.VARIABLES_LIBRES["L_COQUE"][1]), "B_MAX": 0.25, "CREUX": 0.22707, "DEADRISE": 20.707, "FLARE": 14.232,
+    "L_COQUE": min(2.4, P.VARIABLES_LIBRES["L_COQUE"][1]), "B_MAX": 0.27, "CREUX": 0.22707, "DEADRISE": 20.707, "FLARE": 14.232,
     "F_BOUCHAIN": 0.87673, "W_BOUCHAIN": 2.0078, "X_MAITRE": 0.69957, "REMPL_AV": 0.3252,
     "REMPL_AR": 0.48529, "B_ETRAVE": 0.29327, "B_TABLEAU": 0.50394, "ROCKER_AV": 0.14995,
     "ROCKER_AR": 0.099853, "AILE_LARGEUR": 0.27498, "LEST": 0.36483,
     # bornes constructibles relevées depuis : on prend les minima (l'artefact subsiste)
-    "HAUTEUR_BOMBE": P.VARIABLES_LIBRES["HAUTEUR_BOMBE"][0],
+    # 2026-12-02 (pont trapèze, masses logées) : B_MAX 0,25 -> 0,27 pour que le boîtier
+    # électronique (250 x 150 x 100 mm) se loge, et bombé 3 -> 10 cm pour que le dessus plat
+    # du trapèze ne rende pas la coque stable retournée (rejet par le filtre rapide AVANT le
+    # calcul du GM0). L'artefact reste entier : GM0 grille 18,9 cm, réel -4,4 cm, aile noyée à 14°.
+    "HAUTEUR_BOMBE": 0.10,
     "AILE_EPAISSEUR": P.VARIABLES_LIBRES["AILE_EPAISSEUR"][0],
     "AILE_BORD": P.VARIABLES_LIBRES["AILE_BORD"][0],
 }
@@ -56,6 +68,16 @@ def res_go():
 def res_go_fin():
     """Même coque GO, pas fin (assiette bloquée pour comparer GM0 avec res_go)."""
     return evaluer(GO_CONNUE, pas=P.PAS_GZ_RAPPORT, courbes_AB=True)
+
+
+@pytest.fixture(scope="module")
+def res_piege():
+    return evaluer(PIEGE_CONNU, courbes_AB=True)
+
+
+@pytest.fixture(scope="module")
+def res_piege_fin():
+    return evaluer(PIEGE_CONNU, pas=P.PAS_GZ_RAPPORT, courbes_AB=True)
 
 
 @pytest.fixture(scope="module")
@@ -326,22 +348,23 @@ def test_equilibres_stables_analytique():
     assert equilibres_stables(phi, np.array([1.0, 1.0, 1.0, 1.0, 1.0, 0.0])) == []
 
 
-def test_piege_ailes_seches(res_go, res_go_fin):
-    """La coque de référence a un équilibre stable ailes sèches vers 155° (couchée sur une
-    aile) ; les trous y sont franchement sous l'eau, donc l'aile se remplit et le bateau en
-    sort. Le verdict porte sur le trou le plus profond des deux ailes."""
-    for r in (res_go, res_go_fin):
+def test_piege_ailes_seches(res_piege, res_piege_fin):
+    """PIEGE_CONNU a un équilibre stable ailes sèches couché sur une aile (145° au pas de 1°) ;
+    les trous y sont franchement sous l'eau, donc l'aile se remplit et le bateau en sort. Le
+    verdict porte sur le trou le plus profond des deux ailes."""
+    for r in (res_piege, res_piege_fin):
         st = r["stab"]
         assert st["pieges"], "l'état A doit avoir un équilibre stable entre 90° et 180°"
         assert all(P.PHI_PIEGE_MIN <= p["phi"] <= 180.0 for p in st["pieges"])
         assert st["profondeur_trou_min"] == pytest.approx(min(p["profondeur_trou"] for p in st["pieges"]))
         assert st["profondeur_trou_min"] >= P.PROFONDEUR_TROU_MIN + st["marge"]
-        # la position couchée est bien entre 150° et 160° et n'est pas 180° : l'inversion
-        # complète est instable ailes sèches comme ailes noyées (pont bombé porteur)
-        assert 145.0 < st["pieges"][0]["phi"] < 165.0 and 180.0 not in [p["phi"] for p in st["pieges"]]
+        # couché sur une aile, pas à 180° : l'inversion complète est instable ailes sèches comme
+        # ailes noyées. Le puits est peu profond (2 mm de GZ) : la grille à 10° le place à 141°,
+        # le pas de 5° à 145° (pont parabolique : ~153°, d'où l'ancienne plage 145-165°)
+        assert 135.0 < st["pieges"][0]["phi"] < 165.0 and 180.0 not in [p["phi"] for p in st["pieges"]]
         assert st["dGZ180"] < 0 and st["GM0_A"] > 0
-    # cohérence grille / pas fin
-    assert abs(res_go["stab"]["pieges"][0]["phi"] - res_go_fin["stab"]["pieges"][0]["phi"]) < 3.0
+    # cohérence grille / pas fin : à une demi-maille de la grille à 10° près
+    assert abs(res_piege["stab"]["pieges"][0]["phi"] - res_piege_fin["stab"]["pieges"][0]["phi"]) < 5.0
 
 
 def test_penalite_filtre_rapide():
