@@ -39,6 +39,7 @@ class Ailes:
     x1: float = 0.0
     z_top: float = 0.0
     meshes: dict = field(default_factory=dict)      # {+1: tribord, -1: bâbord}
+    vides: dict = field(default_factory=dict)       # volume intérieur (paroi EP_PAROI_AILE)
     trous: dict = field(default_factory=dict)       # {+1: point (x,y,z), -1: ...}
     _aire_plan: float = 0.0                         # dessus d'UNE aile [m2]
 
@@ -67,6 +68,18 @@ class Ailes:
             ], axis=1)                                   # (n, 4, 3)
             v, f, _ = loft(rings)
             a.meshes[s] = maillage(v, f)
+            e = P.EP_PAROI_AILE
+            Xi = X.copy()
+            Xi[0] += e
+            Xi[-1] -= e
+            vide = np.stack([
+                np.column_stack([Xi, s * (y_in + e), np.full_like(X, z_top - e)]),
+                np.column_stack([Xi, s * (y_out - e), np.full_like(X, z_top - e)]),
+                np.column_stack([Xi, s * (y_out - e), np.full_like(X, z_bot_out + e)]),
+                np.column_stack([Xi, s * (y_in + e), np.full_like(X, z_bot_in + e)]),
+            ], axis=1)
+            vv, fv, _ = loft(vide)
+            a.vides[s] = maillage(vv, fv)
             i_mid = len(X) // 2
             z_trou = z_bot_out + P.TROUS_Z_FRAC * (z_top - z_bot_out)
             a.trous[s] = np.array([X[i_mid], s * y_out[i_mid], z_trou])

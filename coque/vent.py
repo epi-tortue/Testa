@@ -49,6 +49,11 @@ def surfaces_fardage(coque, ailes, franc_bord, T, a_pont):
     poussée au-dessus du centre de dérive (mi-tirant d'eau) [m]."""
     A_lat = coque.L_COQUE * franc_bord + (ailes.x1 - ailes.x0) * (ailes.epaisseur + ailes.bord)
     h_lat = 0.5 * franc_bord + 0.5 * T
+    if P.FARDAGE_FLANCS:
+        A_b = coque.L_COQUE * coque.HAUTEUR_BOMBE
+        h_b = franc_bord + 0.5 * coque.HAUTEUR_BOMBE + 0.5 * T
+        h_lat = (A_lat * h_lat + A_b * h_b) / (A_lat + A_b)
+        A_lat += A_b
     h_pont = franc_bord + 0.5 * T
     return A_lat, h_lat, a_pont, h_pont
 

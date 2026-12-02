@@ -15,7 +15,7 @@ import math
 
 from .mesh import CoqueMesh
 from .ailes import Ailes
-from .masses import modele_masses
+from .masses import modele_masses, NeLogePas
 from .stabilite import verdict_auto_redressement, penalite
 from .propulsion import Propulsion
 from .energie import production_journaliere, surface_panneaux
@@ -23,6 +23,12 @@ from . import params as P
 
 SCORE_INVALIDE = -1.0e4
 K_PENALITE = 20000.0          # [points/m] même échelle que stabilite.penalite
+
+
+def largeur_mesuree(coque, ailes):
+    """Largeur hors-tout réelle [m] : compte le tumblehome et le jeu coque/aile, que
+    B_MAX + 2 AILE_LARGEUR oublie."""
+    return 2.0 * max(float(abs(m.bounds[:, 1]).max()) for m in (coque.mesh, *ailes.meshes.values()))
 
 
 def evaluer(valeurs, pas=P.PAS_GZ_OPTIM, assiette_libre=False, courbes_AB=False):
@@ -40,9 +46,13 @@ def evaluer(valeurs, pas=P.PAS_GZ_OPTIM, assiette_libre=False, courbes_AB=False)
         res["raison"] = "maillage non étanche"
         return res
     ailes = Ailes.depuis_coque(coque, **ka)
-    masses = modele_masses(coque, ailes, **km)
+    try:
+        masses = modele_masses(coque, ailes, **km)
+    except NeLogePas as exc:
+        res["raison"] = f"aménagement impossible : {exc}"
+        return res
     res.update(coque=coque, ailes=ailes, masses=masses,
-               largeur_hors_tout=P.largeur_hors_tout(valeurs),
+               largeur_hors_tout=largeur_mesuree(coque, ailes),
                volume_ailes_L=ailes.volume_total() * 1000.0)
 
     grossier = pas > P.PAS_GZ_RAPPORT

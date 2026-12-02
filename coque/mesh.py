@@ -13,6 +13,7 @@ import numpy as np
 import trimesh
 
 from .geometrie import bezier_rationnelle, loft, maillage
+from . import params as P
 
 
 class CoqueMesh:
@@ -38,6 +39,7 @@ class CoqueMesh:
             ROCKER_AR=0.025,     # [m] relèvement de la quille au tableau
             # --- pont -----------------------------------------------------------
             HAUTEUR_BOMBE=0.01,  # [m] flèche du pont bombé au centre
+            PONT_DESSUS=P.PONT_DESSUS,  # [m] dessus du trapèze (0 = pont parabolique)
             # --- discrétisation ---------------------------------------------------
             N_SECTIONS=61, M_FOND=20, M_BOUCHAIN=80, M_BORDE=20, M_PONT=9,
     ):
@@ -48,11 +50,13 @@ class CoqueMesh:
         self.B_ETRAVE, self.B_TABLEAU = B_ETRAVE, B_TABLEAU
         self.ROCKER_AV, self.ROCKER_AR = ROCKER_AV, ROCKER_AR
         self.HAUTEUR_BOMBE = HAUTEUR_BOMBE
+        self.PONT_DESSUS = PONT_DESSUS
         self.N_SECTIONS, self.M_FOND, self.M_BOUCHAIN = N_SECTIONS, M_FOND, M_BOUCHAIN
         self.M_BORDE, self.M_PONT = M_BORDE, M_PONT
 
         self.mesh = None
         self.face_pont = None
+        self.demi_dessus = None  # demi-largeur du dessus du trapèze par station
         self.X = None            # abscisses des stations
         self.B_loc = None        # demi-largeur au pont par station
         self.z_quille = None     # cote de la quille par station
@@ -110,11 +114,19 @@ class CoqueMesh:
         # anneaux fermés : [tribord (quille -> livet) | pont | bâbord (livet -> quille)]
         n_droite, n_pont = len(profil), self.M_PONT - 2
         anneaux = []
+        demi_dessus = np.minimum(self.PONT_DESSUS / 2, P.PONT_DESSUS_FRAC * B_loc)
         for i in range(self.N_SECTIONS):
             droite = np.column_stack([profil[:, 0] * B_loc[i], z_quille[i] + profil[:, 1] * h_loc[i]])
             gauche = droite[::-1][:-1] * np.array([-1, 1])
-            y_pont = np.linspace(B_loc[i], -B_loc[i], self.M_PONT)[1:-1]
-            fleche = self.HAUTEUR_BOMBE * (1.0 - (y_pont / max(B_loc[i], 1e-9)) ** 2)
+            if self.PONT_DESSUS > 0:
+                # trapèze : livet -> flanc droit -> dessus bombé (pente PONT_PENTE_BORD au bord)
+                d = demi_dessus[i]
+                y_pont = np.linspace(d, -d, self.M_PONT - 2)
+                creux_bord = d * np.tan(np.radians(P.PONT_PENTE_BORD)) / 2.0
+                fleche = self.HAUTEUR_BOMBE - creux_bord * (y_pont / d) ** 2
+            else:
+                y_pont = np.linspace(B_loc[i], -B_loc[i], self.M_PONT)[1:-1]
+                fleche = self.HAUTEUR_BOMBE * (1.0 - (y_pont / max(B_loc[i], 1e-9)) ** 2)
             pont = np.column_stack([y_pont, self.CREUX + fleche])
             yz = np.vstack([droite, pont, gauche])
             anneaux.append(np.column_stack([np.full(len(yz), X[i]), yz]))
@@ -123,6 +135,8 @@ class CoqueMesh:
         vertices, faces, j_face = loft(anneaux, centre_sur_axe=True)
         j_pont = set(range(n_droite - 1, n_droite + n_pont))
         face_pont = np.array([j in j_pont for j in j_face], dtype=bool)
+
+        self.demi_dessus = demi_dessus
 
         mesh = maillage(vertices, faces)
         assert len(mesh.faces) == len(face_pont), "faces perdues au traitement : masque du pont invalide"

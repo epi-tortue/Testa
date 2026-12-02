@@ -10,9 +10,9 @@ Le volume immergé est la somme des morceaux de chaque corps flottant ACTIF coup
 (trimesh.slice_mesh_plane, cap=True). GZ = y_B - y_G dans le repère incliné ; GZ > 0 ramène
 vers la position droite.
 
-Les corps flottants sont indexés : 0 = coque, puis les ailes. Une aile inondée n'est plus
-"active" (l'eau intérieure a la densité de l'eau extérieure : poussée nette nulle) ; seule sa
-masse de structure compte, elle est dans la liste des masses ponctuelles.
+Les corps flottants sont indexés : 0 = coque, puis les ailes. Une aile inondée ne
+porte plus que par sa paroi : on garde l'enveloppe extérieure et on retranche le vide intérieur
+(corps de signe -1, rempli d'eau). Sa masse est dans la liste des masses ponctuelles.
 """
 from __future__ import annotations
 
@@ -52,8 +52,9 @@ class Vessel:
     """Corps flottants + masses ponctuelles. `actifs` = indices des corps qui portent."""
 
     def __init__(self, bodies: list[trimesh.Trimesh], masses: list[PointMass],
-                 rho: float = RHO_EAU, label: str = ""):
+                 rho: float = RHO_EAU, label: str = "", signes=None):
         self.bodies = bodies
+        self.signes = [1.0] * len(bodies) if signes is None else list(signes)   # -1 = vide (eau)
         self.masses = list(masses)
         self.rho = rho
         self.label = label
@@ -61,16 +62,16 @@ class Vessel:
 
     def flotte(self, actifs=None) -> bool:
         actifs = range(len(self.bodies)) if actifs is None else actifs
-        return self.M <= self.rho * sum(abs(self.bodies[i].volume) for i in actifs)
+        return self.M <= self.rho * sum(self.signes[i] * abs(self.bodies[i].volume) for i in actifs)
 
     # -- volume immergé pour un plan donné, dans le repère incliné
     @staticmethod
-    def _immersed(bodies_rot, zw, theta):
+    def _immersed(bodies_rot, zw, theta, signes=None):
         """(volume, centroïde) sous le plan passant par (0,0,zw), de normale
         (sin theta, 0, cos theta) ; l'eau est du côté -normale."""
         n = np.array([math.sin(theta), 0.0, math.cos(theta)])
         V, C = 0.0, np.zeros(3)
-        for b in bodies_rot:
+        for k, b in enumerate(bodies_rot):
             try:
                 s = trimesh.intersections.slice_mesh_plane(b, plane_normal=-n,
                                                            plane_origin=[0, 0, zw], cap=True)
@@ -81,6 +82,7 @@ class Vessel:
             v = abs(s.volume)
             if v < 1e-12:
                 continue
+            v *= 1.0 if signes is None else signes[k]
             V += v
             C += v * s.center_mass
         return V, (C / V if V > 0 else C)
@@ -95,6 +97,7 @@ class Vessel:
         actifs = list(range(len(self.bodies))) if actifs is None else list(actifs)
         R = trimesh.transformations.rotation_matrix(math.radians(-phi_deg), [1, 0, 0], [0, 0, 0])
         bodies_rot = [self.bodies[i].copy().apply_transform(R) for i in actifs]
+        signes = [self.signes[i] for i in actifs]
         g_rot = R[:3, :3] @ self.cg
         target = self.M / self.rho
         zmin = min(b.bounds[0, 2] for b in bodies_rot)
@@ -103,7 +106,7 @@ class Vessel:
         theta = 0.0 if free_trim else float(theta0)
 
         def vol_err(zw, th=theta):
-            return self._immersed(bodies_rot, zw, th)[0] - target
+            return self._immersed(bodies_rot, zw, th, signes)[0] - target
 
         # le plan passe par (0, 0, zw) : incliné de theta, il monte/descend de x·tan(theta)
         # sur la longueur du bateau ; l'encadrement de zw doit en tenir compte
@@ -115,12 +118,12 @@ class Vessel:
         zw = brentq(vol_err, zmin - marge, zmax + marge, xtol=1e-6)
         if free_trim:
             def resid(p):
-                V, C = self._immersed(bodies_rot, p[0], p[1])
+                V, C = self._immersed(bodies_rot, p[0], p[1], signes)
                 return [(V - target) / target, (C[0] - g_rot[0])]
             sol, info, ier, _ = fsolve(resid, [zw, theta0], full_output=True, xtol=1e-7)
             if ier == 1 and abs(sol[1]) < math.radians(25):
                 zw, theta = float(sol[0]), float(sol[1])
-        V, B = self._immersed(bodies_rot, zw, theta)
+        V, B = self._immersed(bodies_rot, zw, theta, signes)
         return dict(phi=phi_deg, GZ=float(B[1] - g_rot[1]), V=V, B=B.tolist(), G=g_rot.tolist(),
                     zw=zw, theta=theta, trim_deg=math.degrees(theta), R=R, actifs=actifs)
 

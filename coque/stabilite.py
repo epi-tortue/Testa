@@ -44,20 +44,23 @@ import math
 import numpy as np
 
 from .gz import Vessel, metrics, total_mass_and_cg, roll_inertia
-from .energie import surface_panneaux
+from .geometrie import aire_projetee_z
 from . import vent as W
 from . import params as P
 
 I_COQUE = 0
 I_AILE = {+1: 1, -1: 2}          # index des corps flottants dans le Vessel
+I_VIDE = {+1: 3, -1: 4}          # vide intérieur des ailes (retranché quand elles sont noyées)
 
 
 def construire_vessel(coque, ailes, masses, label="S1") -> Vessel:
-    return Vessel([coque.mesh, ailes.meshes[+1], ailes.meshes[-1]], masses, label=label)
+    return Vessel([coque.mesh, ailes.meshes[+1], ailes.meshes[-1],
+                   ailes.vides[+1], ailes.vides[-1]], masses, label=label,
+                  signes=(1.0, 1.0, 1.0, -1.0, -1.0))
 
 
 def actifs_pour(inondees=()):
-    return [I_COQUE] + [I_AILE[s] for s in (+1, -1) if s not in inondees]
+    return [I_COQUE, I_AILE[+1], I_AILE[-1]] + [I_VIDE[s] for s in (+1, -1) if s in inondees]
 
 
 # ------------------------------------------------------------------ courbes
@@ -133,7 +136,7 @@ def courbe_reelle(vessel, ailes, angles, free_trim=False, affiner=True):
 
 def test_180(vessel, phi_test=172.0):
     """Filtre rapide : GZ à phi_test coque seule (ailes noyées). < 0 => retourné stable."""
-    return vessel.equilibrium(phi_test, free_trim=False, actifs=[I_COQUE])["GZ"]
+    return vessel.equilibrium(phi_test, free_trim=False, actifs=actifs_pour((+1, -1)))["GZ"]
 
 
 def equilibres_stables(phi, gz):
@@ -314,7 +317,8 @@ def verdict_auto_redressement(coque, ailes, masses, pas=P.PAS_GZ_OPTIM, assiette
     # en GM0·sin(phi) tant que l'aile ne touche pas l'eau)
     contact = angle_contact_aile(ailes, e0)
     pd, gd = courbe_dense(phi, gz_rob, gm0, phi_inond, gz_apres_rob, contact=contact)
-    a_pont = surface_panneaux(coque, ailes) / P.TAUX_COUVERTURE
+    # plateau exposé au vent : tout le pont, pas seulement les panneaux
+    a_pont = aire_projetee_z(mesh, coque.face_pont) + ailes.aire_plan_totale()
     fard = W.surfaces_fardage(coque, ailes, franc_bord, T, a_pont)
     gite_moy = W.gite_sous_vent(pd, gd, P.VENT_MOYEN, M, *fard)
     gite_fort = W.gite_sous_vent(pd, gd, P.VENT_GITE, M, *fard)

@@ -42,14 +42,27 @@ RHO_STRATIFIE  = 1600.0   # stratifié verre/époxy                       [kg/m3
 EP_STRATIFIE   = 0.003    # épaisseur stratifié de coque                [m]
 EP_MOUSSE      = 0.020    # épaisseur âme mousse de coque               [m]
 M_SURF_COQUE   = EP_STRATIFIE * RHO_STRATIFIE + EP_MOUSSE * RHO_MOUSSE  # [kg/m2] ≈ 5,7
-M_SURF_AILE    = 2.5      # caisson d'aile : peau verre légère + âme    [kg/m2]
+EP_PAROI_AILE  = 0.0015   # peau verre/époxy des ailes, SANS mousse      [m]
+                          # (une paroi en mousse flotte encore aile noyée et
+                          #  réduit le redressement)
+M_SURF_AILE    = 2.5      # caisson d'aile : 1,5 mm × 1600 + cloisons   [kg/m2]
 M_SURF_SOLAIRE = 2.0      # panneaux souples + câblage, par m² de pont  [kg/m2]
 
 # ---- 1.4 Budget de masse embarquée (matériel à transporter) -------------------
 M_BATTERIES    = 8.0      # pack LiFePO4 (~480 Wh + marge)              [kg]
-M_MOTEUR       = 1.5      # moteur brushless + pod                      [kg]
+M_MOTEUR       = 1.0      # T200 (0,43 kg) + embase, pylône, câble : estimé [kg]
+Z_MOTEUR       = 0.09     # axe du T200 sous la quille locale (Ø100 + pylône) [m]
 M_ELECTRONIQUE = 2.0      # calculateur, capteurs, Iridium, AIS         [kg]
 M_DIVERS       = 1.5      # câblage, fixations, étanchéité, marge       [kg]
+# Encombrements [m] (longueur, largeur, hauteur) : le z de ces masses est CALCULÉ en les
+# logeant au plus bas dans la section intérieure (masses.py).
+EP_COQUE       = EP_STRATIFIE + EP_MOUSSE   # paroi de coque              [m]
+N_BATTERIES    = 2                          # en file dans l'axe
+BATTERIE_POSES = ((0.181, 0.167, 0.077), (0.167, 0.181, 0.077), (0.181, 0.077, 0.167))
+ELEC_BOITIER   = (0.250, 0.150, 0.100)      # boîtier électronique (à confirmer)
+JEU_ELEC       = 0.02                       # jeu batteries / boîtier     [m]
+RHO_PLOMB      = 11340.0                    # [kg/m3]
+LEST_LONG_FRAC = 0.42                       # longueur du lest / L        [-]
 # Structure (coque + ailes) et panneaux : CALCULÉS sur la géométrie (masses.py).
 # Lest interne : VARIABLE (cat. 2, groupe MASSES).
 
@@ -70,6 +83,8 @@ PHI_INONDATION_MIN = 25.0 # gîte mini avant immersion des trous de l'aile basse
                           #  premier coup de gîte et la coque perd sa raideur)
 # Tenue au vent (vent.py) : le plateau solaire est une voile dès que le bateau gîte.
 CD_FARDAGE      = 1.1     # Cd de plaque plane (œuvres mortes + plateau)  [-]
+FARDAGE_FLANCS  = False  # True = compter la face latérale du pont bombé/trapèze dans
+                         # le couple de gîte (L x HAUTEUR_BOMBE) : bien plus sévère
 VENT_MOYEN      = 7.0     # vent vrai moyen Atlantique N. -> gîte moyenne,
                           # production solaire × cos(gîte)               [m/s]
 VENT_GITE       = 10.0    # vent de calcul (~20 nds, la moitié du temps) [m/s]
@@ -110,6 +125,13 @@ RENDEMENT_CHAINE   = 0.85   # moteur + variateur + réducteur               [-]
 VENT_APPARENT      = 2.0    # vent apparent moyen pour la traînée aérienne [m/s]
                             # (0 = ignorer le fardage ; valeur à caler)
 CD_AIR             = 0.8    # coefficient de traînée aérienne des œuvres mortes [-]
+
+# Pont trapézoïdal : dessus presque plat qui porte la bande de panneaux, flancs sans panneaux.
+PONT_DESSUS        = 0.195  # largeur du dessus                            [m]
+PONT_DESSUS_FRAC   = 0.60   # ... limitée à cette fraction de la largeur locale [-]
+PONT_PENTE_BORD    = 5.0    # pente du bombé au bord du dessus             [°]
+LONG_TRAPPE        = 0.36   # longueur de dessus réservée à la trappe, à
+                            # l'avant de la bande (hors panneaux)          [m]
 
 # ---- 1.7 Ailes : ce qui n'est PAS optimisé ------------------------------------------
 AILE_X0_FRAC   = 0.13     # début des ailes, fraction de L depuis l'étrave [-]
@@ -265,6 +287,8 @@ def candidat_valide(p):
 
 
 def largeur_hors_tout(p):
+    """Largeur NOMINALE. La vraie (tumblehome, jeu) est mesurée sur les maillages :
+    voir objectif.largeur_mesuree."""
     return p["B_MAX"] + 2.0 * p["AILE_LARGEUR"]
 
 
