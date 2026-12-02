@@ -27,7 +27,7 @@ IMG, DON = os.path.join(ICI, "img"), os.path.join(ICI, "donnees")
 
 def recopier():
     """outputs/ -> docs/donnees/ (JSON seulement)."""
-    for src in glob.glob(os.path.join(S.SORTIE, "*.json")) + glob.glob(os.path.join(S.OPTIM, "*.json")):
+    for src in glob.glob(os.path.join(S.SORTIE, "*.json")) + glob.glob(os.path.join(S.SORTIE, "optim*", "*.json")):
         rel = os.path.relpath(src, S.SORTIE)
         S.ecrire(os.path.join(DON, rel), S.lire(src))
 
@@ -190,6 +190,41 @@ def main():
         b["cotes"] = cotes(e)
         b["volumes"] = "| Volume | Litres (réel) | Litres (1:3) |\n|---|---:|---:|\n" + "\n".join(
             f"| {k} | {x:.1f} | {x / 27:.2f} |" for k, x in e["volumes_L"].items())
+    sel = S.lire(os.path.join(DON, "selection.json"))["retenus"]
+    comp = []
+    for r in r2:
+        c = r["code"]
+        if c in sel:
+            continue
+        comp += [f"### {c} – {r['nom']}", "",
+                 f"Après optimisation : {'GO' if r['go'] else 'NO-GO'}, "
+                 f"{'tient tous les cas dégradés' if r['tout_tenu'] else 'échoue ' + ', '.join(k for k, d in r['degrades'].items() if not d['ok'])}"
+                 f", score Testa {r['score_prop']:.0f}, force latérale {r['F_lat']:.0f} N, masse {r['M']:.1f} kg. "
+                 f"Variables en butée : {', '.join(r['butees']) or 'aucune'}.", "",
+                 "| Coupes | Courbes GZ |", "|---|---|",
+                 f"| ![coupes {c}](img/optim_coupes_{c}.png) | ![GZ {c}](img/optim_gz_degrades_{c}.png) |", "",
+                 f"![Convergence {c}](img/convergence_{c}.png)", "",
+                 "<details><summary>Variables et marges</summary>", "", variables(av[c], r), "", bilan(r), "", "</details>", ""]
+    b["complements"] = "\n".join(comp) or "Aucun."
+    # variantes et seuil de force
+    var = [d for d in (S.lire(os.path.join(DON, "optim", f"variante_{c}.json")) for c in ("R0-S", "R0-SC")) if d]
+    r0 = next((r for r in r2 if r["code"] == "R0"), None)
+    if var and r0:
+        b["variantes"] = S.tableau_transpose([r0] + var, colonnes=("go", "n_echecs", "GZ_min", "GZ_min_tot", "M", "KG",
+                                                                    "score_prop", "n_ouvertures"))
+    sf = charger("optim_", os.path.join(DON, "optim_sans_force"))
+    if sf:
+        lignes = "| Concept | Seuil de force | Score Testa | Force latérale (N) | Production (Wh/j) | Wh/km | L_COQUE (m) | Masse (kg) | Tous cas tenus |\n|---|---|---:|---:|---:|---:|---:|---:|---|\n"
+        avec = {r["code"]: r for r in r2}
+        for r in sf:
+            for lib, x in (("40 N", avec.get(r["code"])), ("aucun", r)):
+                if x:
+                    lignes += (f"| {x['code']} | {lib} | {x['score_prop']:.0f} | {x['F_lat']:.0f} | {x['production']:.0f} | "
+                               f"{x['E_Wh_km']:.2f} | {x['valeurs']['L_COQUE']:.2f} | {x['M']:.1f} | {'oui' if x['tout_tenu'] else 'non'} |\n")
+        b["seuil_force"] = lignes
+        F.barres([avec[r["code"]] for r in sf if r["code"] in avec] + sf, img("seuil_force"),
+                 [("score_prop", "Score Testa", 1, ".0f"), ("F_lat", "Force latérale 10 m/s (N)", 1, ".0f")],
+                 "Avec (haut) et sans (bas) pénalité de force latérale")
     for nom in ("phase1", "phase2"):
         d = S.lire(os.path.join(DON, f"sensibilite_{nom}.json"))
         if d:

@@ -3,6 +3,7 @@
 [Sommaire](README.md) · Précédent : [3. Concepts](03-concepts.md) · Suivant : [5. Optimisation](05-resultats-optimisation.md)
 
 <!-- auto:entete1 -->
+> **Phase 1** : calculé le 2026-12-02 01:23, commit `1be45ba`, graine = 20261202, n_sobol = 8192, budget_affinage = 3200.
 <!-- fin -->
 
 ## Comment les candidats ont été choisis
@@ -21,6 +22,16 @@ Le cahier des charges proposait 64 tirages. Avec les 8192 tirages, R0, C3 et C4 
 faisable des concepts à ailes est très étroite. 64 tirages n'auraient rien donné.
 
 <!-- auto:balayage -->
+| Concept | Tirages | GO | Tiennent tous les cas (sur les meilleurs GO testés) | Butées |
+|---|---:|---:|---:|---|
+| R0 | 8193 | 0 | 0 / 0 | L_COQUE maxi (2.35), FLARE mini (-9.99), F_BOUCHAIN mini (0.066), REMPL_AV mini (0.305), HAUTEUR_BOMBE maxi (0.2), AILE_EPAISSEUR mini (0.0401), LEST maxi (9.95) |
+| C3 | 8193 | 0 | 0 / 0 | L_COQUE maxi (2.35), FLARE mini (-9.96), B_ETRAVE maxi (0.299), ROCKER_AR maxi (0.0986), HAUTEUR_BOMBE maxi (0.199), AILE_BORD mini (0.0112), LEST maxi (9.99) |
+| C4 | 8193 | 0 | 0 / 0 | L_COQUE maxi (2.35), X_MAITRE mini (0.4), ROCKER_AR maxi (0.0999), HAUTEUR_BOMBE maxi (0.2), AILE_EPAISSEUR mini (0.0402), AILE_BORD mini (0.01), LEST maxi (9.95) |
+| C2 | 8193 | 194 | 64 / 64 | L_COQUE maxi (2.35), FLARE maxi (30), X_MAITRE mini (0.4), REMPL_AV mini (0.309), B_TABLEAU maxi (1), ROCKER_AR maxi (0.0999), LEST maxi (10) |
+| C1 | 8193 | 15 | 3 / 15 | L_COQUE maxi (2.35), B_TABLEAU mini (0.3), HAUTEUR_BOMBE mini (0.0304), CRETE_LONGUEUR maxi (2.2), PLATEAUX_LARGEUR maxi (0.9) |
+| C1-court | 8193 | 128 | 11 / 64 | L_COQUE maxi (2.35), FLARE mini (-10), HAUTEUR_BOMBE mini (0.0301), CRETE_LONGUEUR maxi (1.3), PLATEAUX_LARGEUR maxi (0.899) |
+| C1-bas | 8193 | 49 | 8 / 49 | L_COQUE maxi (2.35), FLARE mini (-9.37), F_BOUCHAIN mini (0.0505), REMPL_AV maxi (0.793), REMPL_AR maxi (0.899), HAUTEUR_BOMBE mini (0.0307), CRETE_LARGEUR mini (0.221), CRETE_HAUTEUR maxi (0.22), CRETE_LONGUEUR maxi (2.2), PLATEAUX_LARGEUR maxi (0.9) |
+| C5 | 8193 | 17 | 3 / 17 | L_COQUE maxi (2.35), HAUTEUR_BOMBE mini (0.03), CRETE_LONGUEUR maxi (2.2), PLATEAUX_LARGEUR maxi (0.9), QUILLON_PROFONDEUR mini (0.1) |
 <!-- fin -->
 
 *La colonne « tiennent tous les cas » compte, parmi les 64 meilleurs GO du balayage, ceux qui se redressent
@@ -30,6 +41,50 @@ pas de GO à tester.*
 ## Tableau de comparaison
 
 <!-- auto:tableau1 -->
+| Indicateur | R0 | C3 | C4 | C2 | C1 | C1-court | C1-bas | C5 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GO | oui | oui | oui | oui | oui | oui | oui | oui |
+| Échecs cas dégradés | 0 | 6 | 1 | 0 | 1 | 1 | 1 | 1 |
+| GZ max (cm) | 9.8 | 14.7 | 9.7 | 11.2 | 10.5 | 11.1 | 10.3 | 9.9 |
+| GZ min 90-170° (cm) | 3.0 | 3.0 | 3.0 | 3.0 | 3.1 | 3.1 | 3.0 | 3.1 |
+| AVS (°) | 180 | 180 | 180 | 180 | 180 | 180 | 180 | 180 |
+| GM0 (cm) | 24.7 | 24.9 | 28.0 | 25.1 | 17.5 | 17.1 | 17.2 | 15.8 |
+| Aire GZ 0-60° (mm.rad) | 57 | 93 | 67 | 87 | 78 | 82 | 76 | 74 |
+| Gîte 7 m/s (°) | 4.9 | 4.9 | 4.9 | 4.8 | 4.7 | 4.8 | 4.9 | 4.9 |
+| Gîte 10 m/s (°) | 11.0 | 10.9 | 10.9 | 10.7 | 10.7 | 10.8 | 10.8 | 10.9 |
+| Stable à 90° | non | non | non | non | non | non | non | non |
+| Flottaison retournée (m) | 0.34 | 0.35 | 0.37 | 0.36 | 0.20 | 0.19 | 0.21 | 0.20 |
+| Panneaux proj. (m²) | 1.60 | 1.55 | 1.53 | 1.41 | 1.69 | 1.55 | 1.69 | 1.69 |
+| Panneaux dév. (m²) | 2.06 | 2.00 | 1.97 | 2.33 | 1.69 | 1.55 | 1.69 | 1.69 |
+| Perte ombrage (%) | 4 | 4 | 4 | 0 | 15 | 21 | 16 | 16 |
+| Production (Wh/j) | 796 | 776 | 765 | 735 | 747 | 635 | 742 | 738 |
+| Wh/km | 3.42 | 3.45 | 3.53 | 3.49 | 2.77 | 2.66 | 2.75 | 3.17 |
+| Carène (N) | 2.92 | 2.89 | 2.96 | 2.86 | 2.34 | 2.16 | 2.34 | 2.31 |
+| Appendices (N) | 1.39 | 1.39 | 1.39 | 1.39 | 1.39 | 1.39 | 1.39 | 2.04 |
+| Air (N) | 0.93 | 1.00 | 1.05 | 1.10 | 0.51 | 0.52 | 0.48 | 0.50 |
+| Score Testa | 233 | 225 | 217 | 211 | 270 | 239 | 270 | 233 |
+| Surface au vent (m²) | 1.03 | 1.04 | 1.11 | 1.06 | 0.75 | 0.63 | 0.74 | 0.74 |
+| Force lat. 10 m/s (N) | 70 | 70 | 75 | 72 | 50 | 43 | 50 | 50 |
+| Dérive (°) | 38 | 38 | 39 | 37 | 33 | 31 | 32 | 30 |
+| Masse (kg) | 54.1 | 54.6 | 55.0 | 52.4 | 46.1 | 40.0 | 46.9 | 49.4 |
+| Masse panneaux (kg) | 4.11 | 4.00 | 3.94 | 4.65 | 3.38 | 3.10 | 3.37 | 3.38 |
+| KG (cm) | 18.6 | 18.9 | 20.2 | 18.4 | 14.7 | 14.4 | 15.2 | 13.0 |
+| Stratifié (m²) | 5.63 | 5.85 | 5.55 | 4.26 | 6.97 | 6.24 | 6.97 | 7.18 |
+| Volumes creux | 3 | 3 | 2 | 1 | 1 | 1 | 1 | 2 |
+| Ouvertures vitales | 24 | 24 | 12 | 0 | 0 | 0 | 0 | 0 |
+| Immersion tuyères 15° (cm) | 4.8 | 5.0 | 4.2 | 4.2 | 6.2 | 7.3 | 8.5 | 9.3 |
+| LOA (m) | 2.38 | 2.38 | 2.38 | 2.38 | 2.38 | 2.38 | 2.38 | 2.38 |
+| Largeur (m) | 0.80 | 0.80 | 0.77 | 0.66 | 0.90 | 0.90 | 0.90 | 0.90 |
+| Remplissage aile (s) | 119.4 | 2.9 | 93.2 | - | - | - | - | - |
+| Bouchage (jours) | 4 | 10 | 4 | - | - | - | - | - |
+| D1 Tous les trous bouchés | OK | ÉCHEC | OK | - | - | - | - | - |
+| D2 Trous d'une seule aile bouchés | OK | ÉCHEC | - | - | - | - | - | - |
+| D3 Volume scellé : 10 % d'eau | OK | ÉCHEC | OK | OK | OK | OK | OK | OK |
+| D4 Volume scellé : 25 % d'eau | OK | ÉCHEC | ÉCHEC | OK | ÉCHEC | ÉCHEC | ÉCHEC | ÉCHEC |
+| D5 +5 % de masse sur le pont | OK | ÉCHEC | OK | OK | OK | OK | OK | OK |
+| D6 +5 % de masse sous la coque | OK | OK | OK | OK | OK | OK | OK | OK |
+| D7 Lest décalé de 3 cm | OK | ÉCHEC | OK | OK | OK | OK | OK | OK |
+| D8 Un plateau arraché | - | - | - | - | OK | OK | OK | OK |
 <!-- fin -->
 
 *Tous les candidats sont GO à l'état intact. Leurs critères de raideur (GZ minimal entre 90° et 170°, gîte
@@ -112,6 +167,8 @@ Règle du cahier des charges, appliquée telle quelle :
 5. R0 est toujours gardé comme référence.
 
 <!-- auto:selection -->
+- Filtre (GO intact et tous les cas dégradés) : R0, C2.
+- Classement par score Testa (écart < 5 % : plus faible force latérale) : R0 (233, 70 N), C2 (211, 72 N).
 <!-- fin -->
 
 **Hors règle**, les six autres concepts ont aussi été optimisés, avec un budget plus petit. Le candidat de phase

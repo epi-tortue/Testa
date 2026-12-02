@@ -1,0 +1,1058 @@
+{
+ "base": {
+  "R0": {
+   "score_prop": 171.2418622,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 159.0659584,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.6591941,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 189.7652077,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 193.8841174,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 210.984808,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 178.6628275,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "panneaux ×0,5 (1 kg/m²)": {
+  "R0": {
+   "score_prop": 173.2420188,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.2480134
+  },
+  "C3": {
+   "score_prop": 160.734271,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1248342
+  },
+  "C4": {
+   "score_prop": 155.2094786,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1989417
+  },
+  "C2": {
+   "score_prop": 134.8676872,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.2113518
+  },
+  "C1": {
+   "score_prop": 191.3240278,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8385256
+  },
+  "C1-court": {
+   "score_prop": 195.0934198,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8497222
+  },
+  "C1-bas": {
+   "score_prop": 212.9350993,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 41.0903183
+  },
+  "C5": {
+   "score_prop": 179.8446962,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.404777
+  }
+ },
+ "panneaux ×1,5 (3 kg/m²)": {
+  "R0": {
+   "score_prop": 169.3068918,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; inondation aile basse",
+   "F_lat": 39.7852008
+  },
+  "C3": {
+   "score_prop": 157.4405272,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm)",
+   "F_lat": 39.6646712
+  },
+  "C4": {
+   "score_prop": 152.1482432,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm)",
+   "F_lat": 39.7510728
+  },
+  "C2": {
+   "score_prop": 132.7550497,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
+   "F_lat": 39.7928026
+  },
+  "C1": {
+   "score_prop": 188.2491659,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.3752753
+  },
+  "C1-court": {
+   "score_prop": 192.7083883,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.3226672
+  },
+  "C1-bas": {
+   "score_prop": 209.0679705,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "franc-bord",
+   "F_lat": 40.5575038
+  },
+  "C5": {
+   "score_prop": 177.3126202,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "franc-bord",
+   "F_lat": 39.8862103
+  }
+ },
+ "traînée appendices ×0,5": {
+  "R0": {
+   "score_prop": 200.3609931,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 187.5989016,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 181.2497209,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 153.8365741,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 224.9703766,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 229.9001238,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 251.9364886,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 225.9656147,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "traînée appendices ×2": {
+  "R0": {
+   "score_prop": 132.6770627,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 121.965238,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 117.7963661,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 106.1405542,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 144.5305945,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 147.629143,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 159.2223688,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 125.9366314,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "mousse crête 30 kg/m³": {
+  "R0": {
+   "score_prop": 171.2418622,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 159.0659584,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.6591941,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 191.5220791,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8691843
+  },
+  "C1-court": {
+   "score_prop": 195.200686,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8587375
+  },
+  "C1-bas": {
+   "score_prop": 213.0837619,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 41.1309806
+  },
+  "C5": {
+   "score_prop": 180.0455882,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.4426389
+  }
+ },
+ "mousse crête 80 kg/m³": {
+  "R0": {
+   "score_prop": 171.2418622,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 159.0659584,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.6591941,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 185.8633701,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; franc-bord",
+   "F_lat": 39.0002612
+  },
+  "C1-court": {
+   "score_prop": 190.950697,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 39.9527343
+  },
+  "C1-bas": {
+   "score_prop": 206.2237836,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s ; franc-bord",
+   "F_lat": 40.1174084
+  },
+  "C5": {
+   "score_prop": 175.0475566,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
+   "F_lat": 39.4619512
+  }
+ },
+ "peau de crête ×2": {
+  "R0": {
+   "score_prop": 171.2418622,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 159.0659584,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.6591941,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 186.3289225,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "franc-bord",
+   "F_lat": 39.0738271
+  },
+  "C1-court": {
+   "score_prop": 191.6966524,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 40.1167948
+  },
+  "C1-bas": {
+   "score_prop": 206.8374896,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s ; franc-bord",
+   "F_lat": 40.211145
+  },
+  "C5": {
+   "score_prop": 175.4517465,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "franc-bord",
+   "F_lat": 39.5388975
+  }
+ },
+ "plateaux ×1,5": {
+  "R0": {
+   "score_prop": 171.2418622,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 159.0659584,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.6591941,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 188.432208,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.4019086
+  },
+  "C1-court": {
+   "score_prop": 192.7562357,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.3270136
+  },
+  "C1-bas": {
+   "score_prop": 209.2713115,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "franc-bord",
+   "F_lat": 40.5867899
+  },
+  "C5": {
+   "score_prop": 177.5520785,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9323866
+  }
+ },
+ "vent apparent 0 m/s": {
+  "R0": {
+   "score_prop": 198.994382,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 184.9369486,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 178.1058249,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 167.0500637,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 215.2862214,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 224.3147227,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 235.287813,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 199.6958868,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "vent apparent 5 m/s": {
+  "R0": {
+   "score_prop": 116.4363736,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 108.0514474,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 105.0123215,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 80.0279595,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 135.5380631,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 132.9928626,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 156.4466387,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 131.8084355,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "Cd fardage 0,8": {
+  "R0": {
+   "score_prop": 171.5406325,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.1022726
+  },
+  "C3": {
+   "score_prop": 159.3530018,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.01361
+  },
+  "C4": {
+   "score_prop": 153.9256991,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.0720794
+  },
+  "C2": {
+   "score_prop": 134.0165782,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.0910829
+  },
+  "C1": {
+   "score_prop": 190.0841395,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 28.8044395
+  },
+  "C1-court": {
+   "score_prop": 194.1811187,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.5168044
+  },
+  "C1-bas": {
+   "score_prop": 211.3547501,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.6892918
+  },
+  "C5": {
+   "score_prop": 178.9264293,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 29.1955
+  }
+ },
+ "Cd fardage 1,4": {
+  "R0": {
+   "score_prop": 170.8591008,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 50.928977
+  },
+  "C3": {
+   "score_prop": 158.7309544,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 50.7738176
+  },
+  "C4": {
+   "score_prop": 153.3396179,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 50.876139
+  },
+  "C2": {
+   "score_prop": 133.5199237,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 50.9093952
+  },
+  "C1": {
+   "score_prop": 189.3635388,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 50.4077691
+  },
+  "C1-court": {
+   "score_prop": 193.4701293,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 51.6544077
+  },
+  "C1-bas": {
+   "score_prop": 210.5163155,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 51.9562607
+  },
+  "C5": {
+   "score_prop": 178.3032546,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 51.0921251
+  }
+ },
+ "sans ombrage": {
+  "R0": {
+   "score_prop": 179.6083017,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 166.474685,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 160.8280819,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 226.3563585,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 242.9048063,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 248.4331071,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 209.2390457,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "eau cloisonnée sous le dôme (D3/D4)": {
+  "R0": {
+   "score_prop": 171.2418622,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 159.0659584,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.6591941,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7954981,
+   "go": true,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 189.7652077,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 193.8841174,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 210.984808,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 178.6628275,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ },
+ "KG + 2 cm au lieu de 1": {
+  "R0": {
+   "score_prop": 171.1541332,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
+   "F_lat": 40.0156248
+  },
+  "C3": {
+   "score_prop": 158.9836441,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
+   "F_lat": 39.8937138
+  },
+  "C4": {
+   "score_prop": 153.5770226,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
+   "F_lat": 39.9741092
+  },
+  "C2": {
+   "score_prop": 133.7428573,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
+   "F_lat": 40.0002391
+  },
+  "C1": {
+   "score_prop": 189.6403661,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 39.6061043
+  },
+  "C1-court": {
+   "score_prop": 193.7719192,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 40.5856061
+  },
+  "C1-bas": {
+   "score_prop": 210.8608688,
+   "go": false,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 40.8227762
+  },
+  "C5": {
+   "score_prop": 178.5559799,
+   "go": true,
+   "n_echecs": 1,
+   "ok": false,
+   "raison": "",
+   "F_lat": 40.1438126
+  }
+ }
+}

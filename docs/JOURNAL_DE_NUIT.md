@@ -1,5 +1,60 @@
 # Journal de nuit
 
+## Résumé (à lire en premier)
+
+Travail fait seul dans la nuit du 1er au 2 décembre 2026, de 00:05 à 05:00. Branche locale
+`comparaison-concepts`, dans le worktree `.claude/worktrees/comparaison-concepts`. Aucun push, aucune PR.
+Ton arbre de travail principal (modifications non commitées) **n'a pas été touché**.
+
+### Ce qui marche
+- `python comparer_concepts.py` (phase 1), `--optimiser` (phase 2, reprise sur checkpoint), `--sensibilite`,
+  `--variantes`, `--tableaux` ; `python docs/generer_figures.py` (53 figures, tableaux des pages).
+- `pytest` : **69 tests verts** (34 d'origine + 35 nouveaux), 3 min. Le R0 historique (`objectif.evaluer`) donne
+  exactement le même score (305,503) et le même verdict (GO) qu'avant.
+- Nouveau moteur hydrostatique `coque/flottaison.py` (numba) : mêmes équilibres que `gz.py` à 5 µm près, environ
+  300 fois plus rapide. C'est lui qui a rendu possible le balayage et l'optimisation avec les cas dégradés.
+- Documentation complète dans `docs/` (8 pages + ce journal), commitée avec ses images et ses données.
+
+### Résultats principaux
+- Phase 1 (meilleur GO intact par concept, 8192 tirages Sobol + affinage CMA-ES commun) : seuls **R0 et C2** tiennent
+  tous les cas dégradés. Les variantes à crête échouent D4, C3 échoue six cas. La règle retient R0 et C2.
+- Le R0 GO du modèle commun a un **dôme de 20 cm** (la borne) : c'est le dôme qui le redresse, même trous bouchés
+  (D1 tenu). Le R0 de référence, lui, n'est plus GO dans le modèle commun (fardage complet, largeur mesurée).
+- Phase 2 : **les huit concepts optimisés tiennent tous les cas dégradés**. Score Testa : C1-bas 211, C1-court 194,
+  C1 190, C5 179, R0 171, C3 159, C4 154, C2 134.
+- **Concept recommandé pour la maquette 1:3 : C1-bas, crête basse et large**, sans aucune ouverture. Avec la règle
+  stricte (R0 et C2 seulement), ce serait R0.
+- Sensibilité : C1-bas reste en tête sous les 15 hypothèses testées. Si l'eau d'une voie d'eau reste sous le dôme,
+  les 4 concepts à dôme ne se redressent plus ; les crêtes, si.
+- Sans pénalité de force latérale : C1-bas 239, R0 233 (à moins de 5 %, départagés par la force latérale :
+  48 N contre 70 N). Même recommandation.
+
+### Ce qui n'a pas pu être fait, ou pas comme demandé
+- **Balayage de 8192 tirages au lieu de 64**, plus un affinage CMA-ES commun : 64 tirages ne donnaient aucun GO
+  pour les concepts à ailes.
+- **Phase 2 sur la sélection stricte (R0, C2), plus un complément hors règle** sur les 6 autres, avec un budget
+  plus petit (2 × 3000 évaluations au lieu de 4 × 4000). La recommandation porte sur tous.
+- Les budgets d'optimisation sont modestes (convergence encore en pente pour certains concepts). Les calculs ont
+  duré environ 3 h en tout (phases 1 et 2), au lieu des 8 h disponibles : plus de départs seraient utiles avant de figer les cotes.
+- Les modifications locales non commitées (pont trapèze, lest logé…) ne sont **pas** intégrées : la comparaison
+  est faite sur le modèle de `origin/main`.
+
+### À vérifier en priorité demain
+1. **La base de travail** : accepter que la comparaison soit faite sur `origin/main` sans ton travail en cours, ou
+   le rebaser (le moteur rapide et les concepts devraient s'y brancher).
+2. **Le seuil de force latérale (40 N)**, choisi par moi sans base : il fixe la longueur du bateau. À relier à une
+   exigence réelle (dérive, tenue de cap).
+3. **La traînée des tuyères** (`CD_FORME_TUYERE`, environ un tiers de la traînée) et **la masse de la crête**
+   (mousse, peau) : estimées, et elles décident des marges de C1-bas.
+4. **Le modèle D3/D4** : 25 % d'eau absorbée par une mousse à cellules fermées est très pessimiste ; l'eau du
+   pont intérieur qui court dans toute la coque est un choix (l'autre choix fait échouer les concepts à dôme).
+5. **Les marges minces** : tous les optimums sont au seuil de plusieurs critères (gîte sous 7 m/s, GZ minimal,
+   franc-bord, largeur), et C1-bas tient D4 à 1,5 mm près.
+6. **L'ombrage** (ajouté par moi, 15 à 20 % de perte pour les crêtes) : modèle simple, à juger.
+7. Relire `docs/06-recommandation.md` (cotes à l'échelle 1:3 et essais prioritaires).
+
+---
+
 Toutes les heures sont locales. Branche `comparaison-concepts`, aucun push.
 
 ## Phase 0 : modèle commun
@@ -40,7 +95,7 @@ Toutes les heures sont locales. Branche `comparaison-concepts`, aucun push.
   l'eau court dans toute la coque (surface libre quasi statique). Variante cloisonnée : sensibilité.
 - **D3/D4, mousse** : eau absorbée, fixe, au centroïde. Chaque volume est testé seul, le pire est retenu.
 - **D2 sans objet pour C4** (une seule aile inondable : c'est D1).
-- **Ombrage** : non demandé, mais la crête masque 13 à 23 % du ciel des plateaux. L'ignorer
+- **Ombrage** : non demandé, mais la crête masque 15 à 21 % du ciel des plateaux (phase 1). L'ignorer
   avantagerait les crêtes. Calculé sur la section (ciel isotrope).
 - **Assiette au repos ≤ 5°** : contrainte ajoutée (sinon un concept peut être GO en piquant du nez).
 - **Ailerons** : aucun dans la propulsion commune (surface = 0, paramètre prévu).
@@ -72,7 +127,7 @@ Toutes les heures sont locales. Branche `comparaison-concepts`, aucun push.
 **Fin de la phase 1 : 2 décembre 2026, 01:25.** Sorties dans `outputs/comparaison_concepts/`.
 
 Résultat principal : seuls **R0 et C2** passent le filtre (GO et tous les cas dégradés). Toutes les variantes à
-crête échouent **D4** (crête en mousse gorgée d'eau à 25 % : 25 kg haut placés). Le R0 retenu par le balayage
+crête échouent **D4** (25 % du volume de la crête en eau, haut placée). Le R0 retenu par le balayage
 n'est plus le R0 de référence : c'est un dos bombé (`HAUTEUR_BOMBE` en butée à 0,20 m) avec de petites ailes, et
 c'est le dôme qui le sauve en D1 (trous bouchés).
 
@@ -103,3 +158,29 @@ c'est le dôme qui le sauve en D1 (trous bouchés).
     et échoue D3/D4 (10 % d'eau dans une aile).
 
   Les ouvertures apportent donc de la marge, même si le dôme fait l'essentiel du redressement.
+- 02:45 : les runs courts du complément tiennent **tous** les cas dégradés, y compris les variantes à crête (D4)
+  et C3. Les échecs de la phase 1 venaient du manque de marge des candidats, pas des concepts. C1-bas (196) et
+  C1-court (191) dépassent R0 optimisé (171) dès le run court.
+- **Choix pris seul : la recommandation de la phase 2 porte sur tous les concepts optimisés** (même règle : tous
+  les cas tenus, score, puis force latérale), compléments compris. Le résultat de la règle stricte (R0 et C2
+  seulement) est donné à côté. Raison : recommander R0 parce que la phase 1 a classé des candidats sans marge
+  serait un artefact de la méthode.
+- 04:10 : complément terminé (les 6 concepts tiennent tous les cas), sensibilité (2 min), tableaux.
+- 04:10-04:48 : variantes R0 scellées, puis R0, C2 et C1-bas réoptimisés sans pénalité de force (2 départs ×
+  3000 évaluations).
+
+**Fin de la phase 2 : 2 décembre 2026, 04:48.**
+
+## Phase 3 : documentation
+
+**Début : 2 décembre 2026, 01:30** (pages 01 à 04 rédigées pendant les calculs). **Fin : 05:00.**
+
+- Pages `docs/README.md`, `01` à `07`, figures par `docs/generer_figures.py` (53 PNG, 150 dpi, 6,6 Mo), données
+  JSON recopiées dans `docs/donnees/` (2 Mo) pour pouvoir régénérer les figures sans relancer les calculs.
+- Les tableaux chiffrés des pages sont des blocs automatiques ; le texte autour cite les chiffres du run décrit
+  en tête de page et doit être relu après un nouveau run.
+- Erreurs rencontrées : trois fois, un retour à la ligne mal échappé par mes scripts de retouche (corrigé, `py_compile` ajouté
+  avant chaque lancement) ; figure « flottaison large contre étroite » d'abord fausse (le R0 trous bouchés reste
+  piégé vers 155°, pas à 180° : corrigé).
+- Non fait : la figure de la page 1 est une coupe calculée, pas un schéma dessiné à la main.
+

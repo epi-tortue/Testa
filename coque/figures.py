@@ -259,7 +259,7 @@ def vue_3d(maillage, chemin, code, titre):
         ax = fig.add_subplot(2, 2, k + 1, projection="3d")
         ax.plot_trisurf(v[:, 0], v[:, 1], v[:, 2], triangles=f, color=COULEUR[code], edgecolor="none", shade=True,
                         linewidth=0, antialiased=False)
-        ax.set_box_aspect(np.ptp(v, axis=0), zoom=1.35)
+        ax.set_box_aspect(np.ptp(v, axis=0), zoom=0.9)
         ax.view_init(el, az)
         ax.set_proj_type("ortho" if k else "persp")
         ax.set_title(t, fontsize=10)

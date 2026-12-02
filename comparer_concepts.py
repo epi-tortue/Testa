@@ -298,12 +298,16 @@ def sorties_phase2():
         md.append("")
     S.texte(os.path.join(S.OPTIM, "tableau_optim.md"), "\n".join(md))
     sel = S.lire(os.path.join(S.SORTIE, "selection.json"))["retenus"]
-    b = recommander([r for r in rs if r["code"] in sel])
-    S.ecrire(os.path.join(S.OPTIM, "recommandation.json"), dict(code=b["code"], tout_tenu=b["tout_tenu"], **S.provenance()))
+    regle = recommander([r for r in rs if r["code"] in sel])
+    b = recommander(rs)               # tous les concepts optimisés, compléments compris
+    S.ecrire(os.path.join(S.OPTIM, "recommandation.json"),
+             dict(code=b["code"], tout_tenu=b["tout_tenu"], code_selection_stricte=regle["code"], **S.provenance()))
     v, h = b["valeurs"], b["hydro"]
     l = ["# Résultats de la phase 2", "", S.tableau_transpose(rs), "",
          f"## Concept recommandé pour la maquette 1:3 : {b['code']} – {b['nom']}", "",
-         "Règle : tous les cas dégradés tenus, puis meilleur score Testa ; à moins de 5 % d'écart, la plus faible force latérale.", ""]
+         "Règle : tous les cas dégradés tenus, puis meilleur score Testa ; à moins de 5 % d'écart, la plus faible force "
+         "latérale. Appliquée à tous les concepts optimisés, y compris ceux optimisés en complément (budget plus petit).", "",
+         f"Parmi les seuls concepts retenus en phase 1 ({', '.join(sel)}), la même règle désigne **{regle['code']}**.", ""]
     if not b["tout_tenu"]:
         l += ["**Attention : aucun concept optimisé ne tient tous les cas dégradés.**", ""]
     l += ["| Cote | Grandeur nature | Maquette 1:3 |", "|---|---:|---:|"]
