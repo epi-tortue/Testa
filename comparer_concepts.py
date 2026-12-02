@@ -160,6 +160,11 @@ def resume_phase1(rs, ret, exp):
     l = ["# Résultats de la phase 1", "",
          f"*{pv['date']}, commit {pv['commit']}, {pv.get('n_sobol')} tirages Sobol par concept, graine {pv.get('graine')}.*", "",
          S.tableau_transpose(rs), "", "## Ce que montrent les résultats", ""]
+    if P.B_HORS_TOUT_MAX_PLATEAUX > 0.90 + 1e-9:
+        l[4:4] = [f"> **Variante plateaux larges (jusqu'à {P.B_HORS_TOUT_MAX_PLATEAUX:.2f} m hors-tout).** La tenue "
+                  "structurelle des plateaux n'est PAS modélisée : ni les chocs de vagues sur les plateaux en "
+                  "porte-à-faux, ni leur flexion, ni le renfort qu'il faudrait (seule la masse surfacique des plateaux "
+                  "est comptée). Ces résultats ne disent rien de la faisabilité structurelle.", ""]
     for r in sorted(rs, key=lambda r: (not r["go"], r["n_echecs"], -r["score_prop"])):
         ech = [c for c, d in r["degrades"].items() if not d["ok"] and d.get("eliminatoire", True)]
         b = r["balayage"]
