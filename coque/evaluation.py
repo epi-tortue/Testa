@@ -18,7 +18,7 @@ from .composants import corps_loft
 from .concepts import CONCEPTS, Assemblage
 from .flottaison import Flotteur, eau_libre, volume_centroide
 from .gz import PointMass, total_mass_and_cg, roll_inertia
-from .manoeuvre import Tenue, puissances_minis
+from .manoeuvre import Tenue, puissance_disponible, puissances_minis
 from .propulsion import Propulsion
 from .stabilite import aire_gz, courbe_dense, equilibres_stables
 from .objectif import K_PENALITE, SCORE_INVALIDE
@@ -391,9 +391,16 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     def r_app(u):
         return P.FACTEUR_TRAINEE_APPENDICES * sum(a.trainee(u) for a in asm.appendices) if u > 1e-3 else 0.0
     a_der = a_imm + sum(a.A_lat for a in asm.appendices if a.nom != "quillon")
-    tn = Tenue(r_eau, r_app, a_tot, prop.aire_frontale(), a_der, T, *asm.aileron)
-    vu = tn.vitesse_utile()
-    vd10, vd12 = tn.vent_debout(P.VENT_DEBOUT), tn.vent_debout(P.VENT_DEBOUT_FORT)
+    omb = asm.ombrage()
+    utile = sum(p.aire_proj * (1 - omb[p.nom]) for p in asm.panneaux)
+    prod = P.TAUX_COUVERTURE * utile * P.SOLAIRE_WH_M2_JOUR * math.cos(math.radians(min(gite7, 90.0)))
+    p_moy, p_mauvais = puissance_disponible(prod), puissance_disponible(prod, mauvais_mois=True)
+    tn = Tenue(r_eau, r_app, a_tot, prop.aire_frontale(), a_der, T, *asm.aileron, puissance=p_moy)
+    vu = tn.vitesse_utile()                                # journée moyenne : éliminatoire
+    vd10 = tn.vent_debout(P.VENT_DEBOUT)
+    tn.puissance = p_mauvais                               # mauvais mois : pénalité douce
+    vd12 = tn.vent_debout(P.VENT_DEBOUT_FORT)
+    tn.puissance = p_moy
     # valeur du critère : la vitesse ; sans solution, la poussée qui manque / 100 N (< 0, continu)
     k_vu = vu["V"] if vu["V"] > 0 else min(0.0, vu["reserve"]) / 100.0
     k_vd = vd10["V"] if vd10["V"] > 0 else vd10["marge"] / 100.0
@@ -401,9 +408,6 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     pmin = puissances_minis(tn) if fin else {}             # rapport seulement (coûteux)
     Rt = e["Rt"] + R_app
     E_km = Rt * 1000.0 / (P.RENDEMENT_PROP * P.RENDEMENT_CHAINE) / 3600.0
-    omb = asm.ombrage()
-    utile = sum(p.aire_proj * (1 - omb[p.nom]) for p in asm.panneaux)
-    prod = P.TAUX_COUVERTURE * utile * P.SOLAIRE_WH_M2_JOUR * math.cos(math.radians(min(gite7, 90.0)))
     sp = prod / E_km
 
     # ---- contraintes : (nom, valeur, seuil, sens, points par unité, unité, échelle d'affichage)
@@ -453,7 +457,7 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
                assiette=math.degrees(e0["theta"]), immersion_tuyeres=im, LOA=loa, largeur=largeur,
                A_lat=a_tot, F_lat=F_lat, derive_deg=vu["crabe"], v_utile=vu["V"], reserve_travers=vu["reserve"],
                v_fond_10=vd10["V"], marge_debout_10=vd10["marge"], v_fond_12=vd12["V"], marge_debout_12=vd12["marge"],
-               penalite_vent=float(pen_vent), P_min_travers=pmin.get("travers"), P_min_debout_10=pmin.get("debout_10"),
+               penalite_vent=float(pen_vent), P_dispo=p_moy, P_dispo_mauvais=p_mauvais, P_min_travers=pmin.get("travers"), P_min_debout_10=pmin.get("debout_10"),
                P_min_debout_12=pmin.get("debout_12"), aileron_aire=asm.aileron[0], aileron_prof=asm.aileron[1],
                tirant_eau_max=T + asm.aileron[1], aire_plan=asm.aire_plan(),
                hydro=h, Rt=float(Rt), R_air=float(e["R_air"]), R_appendices=float(R_app),

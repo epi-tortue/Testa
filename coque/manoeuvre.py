@@ -19,11 +19,10 @@ import numpy as np
 from . import params as P
 
 
-def poussee(u, puissance=None):
+def poussee(u, puissance):
     """Poussée totale [N] des deux propulseurs, vitesse d'entrée u [m/s], puissance électrique
     totale [W]. Disque actif sur l'aire de la tuyère : T = 2ρA w (u + w), P_idéale = T (u + w),
     rendement global calé pour retrouver POUSSEE_REF à PUISSANCE_REF au point fixe."""
-    puissance = P.PUISSANCE_VENT if puissance is None else puissance
     k = 2 * P.RHO_EAU * math.pi / 4 * P.TUYERE_DIAMETRE ** 2
     c = math.sqrt(P.POUSSEE_REF ** 3 / (k * P.PUISSANCE_REF ** 2))
     pi, u = c * puissance / 2, max(float(u), 0.0)
@@ -49,12 +48,12 @@ def aileron_coefficients(S, b):
 class Tenue:
     """Efforts d'un bateau évalué. R_eau(u) : carène seule [N] ; R_app(u) : appendices [N]."""
 
-    def __init__(self, R_eau, R_app, A_lat, A_front, A_imm, T, S_aileron=0.0, b_aileron=0.0, puissance=None):
+    def __init__(self, R_eau, R_app, A_lat, A_front, A_imm, T, S_aileron=0.0, b_aileron=0.0, *, puissance):
         self.R_eau, self.R_app = R_eau, R_app
         self.A_lat, self.A_front, self.A_imm, self.T = A_lat, A_front, A_imm, T
         self.S = S_aileron
         self.cla, self.A = aileron_coefficients(S_aileron, b_aileron)
-        self.puissance = P.PUISSANCE_VENT if puissance is None else puissance
+        self.puissance = puissance                         # électrique, deux propulseurs [W]
 
     # -- efforts
     def _air(self, v):
@@ -130,6 +129,14 @@ class Tenue:
             m = 0.5 * (lo + hi)
             lo, hi = (m, hi) if f(m) > 0 else (lo, m)
         return dict(V=float(lo), marge=float(m0))
+
+
+def puissance_disponible(production, mauvais_mois=False):
+    """Puissance électrique moyenne disponible pour la propulsion [W] : (production − charge de
+    bord) / 24 h, divisée par la marge pour les vagues. `production` en Wh/j (journée moyenne) ;
+    mauvais_mois : production × FACTEUR_MAUVAIS_MOIS. Jamais négative."""
+    prod = production * (P.FACTEUR_MAUVAIS_MOIS if mauvais_mois else 1.0)
+    return max(0.0, prod - P.CHARGE_BORD) / 24.0 / P.MARGE_VAGUES
 
 
 def puissance_mini(tenue, critere, hi=2000.0):

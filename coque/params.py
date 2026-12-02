@@ -323,7 +323,8 @@ PUISSANCE_REF      = 100.0  # ... à cette puissance électrique [à caler : ord
 # ---- 5.1 bis Aileron : variable de chaque concept ---------------------------------------
 # Un aileron dans l'axe, bord d'attaque incliné (laisse glisser algues et filins), corde
 # constante : parallélogramme. Surface nulle = pas d'aileron.
-VARIABLES_AILERON  = {"AILERON_AIRE": (0.0, 0.12),    # surface latérale         [m2]
+AILERON_AIRE_MIN   = 0.02   # surface minimale imposée (tenue de cap dans les vagues) [à caler] [m2]
+VARIABLES_AILERON  = {"AILERON_AIRE": (AILERON_AIRE_MIN, 0.12),   # surface latérale [m2]
                       "AILERON_PROF": (0.05, 0.15)}   # profondeur sous la quille, 15 cm maxi [cdc] [m]
 AILERON_REF        = {"AILERON_AIRE": 0.04, "AILERON_PROF": 0.15}   # point de départ
 AILERON_FLECHE     = 45.0   # inclinaison du bord d'attaque [à caler]            [°]
@@ -344,8 +345,13 @@ CD_DERIVE          = 1.0    # traînée transversale de la carène (plaque) [à 
 K_PORTANCE_CARENE  = 1.0    # portance de la carène en dérive : K × π/2 ρ V² T² × angle
                             # (Jones, corps élancé, image de surface) [à caler]  [-]
 # Tenue de route par vent fort (manoeuvre.py), à la place d'un seuil de force latérale.
-PUISSANCE_VENT     = 200.0  # puissance électrique des deux propulseurs par vent fort :
-                            # 480 Wh de batterie tiennent environ 2,4 h [à caler] [W]
+# Puissance disponible pour les critères de vent : calculée PAR CONCEPT (evaluation.py),
+#   P = (production − CHARGE_BORD) / 24 h / MARGE_VAGUES.
+CHARGE_BORD        = 78.0   # consommation de bord hors propulsion : 114 Wh/j (docs S7)
+                            # moins 36 Wh/j de servo de barre (plus de safran) [à caler] [Wh/j]
+FACTEUR_MAUVAIS_MOIS = 0.43 # production d'un mauvais mois / moyenne (octobre, docs S7) [-]
+MARGE_VAGUES       = 1.5    # la puissance utile est divisée par ce facteur pour couvrir
+                            # la traînée ajoutée dans les vagues [à caler]      [-]
 VENT_TRAVERS       = 10.0   # vent de travers de calcul [cdc]                    [m/s]
 V_UTILE_MIN        = 0.3    # vitesse le long de la route, en crabe : éliminatoire [cdc] [m/s]
 VENT_DEBOUT        = 10.0   # vitesse sur le fond > 0 face à ce vent : éliminatoire [cdc] [m/s]

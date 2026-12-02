@@ -179,10 +179,13 @@ def resume_phase1(rs, ret, exp):
     l += ["", f"Les appendices (tuyères, supports) pèsent {min(r['R_appendices'] / r['Rt'] for r in rs) * 100:.0f} à "
           f"{max(r['R_appendices'] / r['Rt'] for r in rs) * 100:.0f} % de la traînée : c'est le coefficient le plus incertain "
           "du bilan énergie (sans mesure, à caler).", "",
-          f"Tenue de route : {P.PUISSANCE_VENT:.0f} W électriques sur les deux propulseurs (à caler), poussée calée sur "
+          f"Tenue de route : puissance disponible propre à chaque concept, (production − {P.CHARGE_BORD:.0f} Wh/j de charge de "
+          f"bord) / 24 h / {P.MARGE_VAGUES} (marge vagues), à caler ; journée moyenne pour les critères éliminatoires, mauvais "
+          f"mois (production × {P.FACTEUR_MAUVAIS_MOIS}) pour la pénalité douce. Aileron d'au moins {P.AILERON_AIRE_MIN} m² "
+          f"(à caler). Poussée calée sur "
           f"{P.POUSSEE_REF:.0f} N à {P.PUISSANCE_REF:.0f} W par propulseur au point fixe (à caler). Vitesse utile ≥ "
           f"{P.V_UTILE_MIN} m/s par travers de {P.VENT_TRAVERS:.0f} m/s et vitesse sur le fond > 0 face à {P.VENT_DEBOUT:.0f} m/s : "
-          f"éliminatoires ; face à {P.VENT_DEBOUT_FORT:.0f} m/s : pénalité douce. Pas de vagues dans ce calcul.", ""]
+          f"éliminatoires ; face à {P.VENT_DEBOUT_FORT:.0f} m/s : pénalité douce. Les vagues ne sont comptées que par la marge.", ""]
     return "\n".join(l)
 
 
@@ -274,10 +277,9 @@ def lire_convergence(chemin):
 
 
 def recommander(rs):
-    """Meilleur concept optimisé : tout tenu, score, départage à 5 % par la force latérale."""
+    """Meilleur concept optimisé : tout tenu, puis le score."""
     tenus = [r for r in rs if r["tout_tenu"]] or sorted(rs, key=lambda r: r["n_echecs"])[:1]
-    m = max(r["score_prop"] for r in tenus)
-    return min((r for r in tenus if r["score_prop"] > 0.95 * m), key=lambda r: r["F_lat"])
+    return max(tenus, key=lambda r: r["score_prop"])
 
 
 def sorties_phase2():
@@ -288,7 +290,7 @@ def sorties_phase2():
         F.gz_degrades(r, os.path.join(S.OPTIM, f"gz_degrades_{r['code']}.png"))
         F.coupes(r, os.path.join(S.OPTIM, f"coupes_{r['code']}.png"))
     F.gz_superposees(rs, os.path.join(S.OPTIM, "gz_intact.png"))
-    cols = [c for c in S.COLONNES if c[1] in ("go", "n_echecs", "score_prop", "production", "E_Wh_km", "F_lat", "v_utile", "derive_deg", "v_fond_12", "aileron_aire", "gite_7",
+    cols = [c for c in S.COLONNES if c[1] in ("go", "n_echecs", "score_prop", "production", "E_Wh_km", "F_lat", "v_utile", "derive_deg", "v_fond_12", "P_dispo", "P_dispo_mauvais", "aileron_aire", "gite_7",
                                               "gite_10", "GZ_max", "GZ_min", "AVS", "GM0", "M", "KG", "aire_proj", "largeur_flottaison_retournee",
                                               "LOA", "largeur")]
     md = ["# Avant / après optimisation", ""]
@@ -313,8 +315,8 @@ def sorties_phase2():
     v, h = b["valeurs"], b["hydro"]
     l = ["# Résultats de la phase 2", "", S.tableau_transpose(rs), "",
          f"## Concept recommandé pour la maquette 1:3 : {b['code']} – {b['nom']}", "",
-         "Règle : tous les cas dégradés tenus, puis meilleur score Testa ; à moins de 5 % d'écart, la plus faible force "
-         "latérale. Appliquée à tous les concepts optimisés, y compris ceux optimisés en complément (budget plus petit).", "",
+         "Règle : tous les cas dégradés tenus, puis meilleur score Testa (un écart de moins de 5 % est dans "
+         "l'incertitude du modèle). Appliquée à tous les concepts optimisés, y compris ceux optimisés en complément (budget plus petit).", "",
          f"Parmi les seuls concepts retenus en phase 1 ({', '.join(sel)}), la même règle désigne **{regle['code']}**.", ""]
     if not b["tout_tenu"]:
         l += ["**Attention : aucun concept optimisé ne tient tous les cas dégradés.**", ""]
@@ -343,7 +345,8 @@ HYPOTHESES = [  # (libellé, {paramètre: facteur ou valeur absolue "="})
     ("vent apparent 0 m/s", {"VENT_APPARENT": 0.0}), ("vent apparent 5 m/s", {"VENT_APPARENT": 2.5}),
     ("Cd fardage 0,8", {"CD_FARDAGE": 0.8 / 1.1}), ("Cd fardage 1,4", {"CD_FARDAGE": 1.4 / 1.1}),
     ("sans ombrage", {"OMBRAGE": 0.0}), ("eau qui court dans toute la coque (D3/D4)", {"EAU_PONT_CLOISONNE": False}),
-    ("puissance vent fort 100 W", {"PUISSANCE_VENT": 0.5}), ("puissance vent fort 400 W", {"PUISSANCE_VENT": 2.0}),
+    ("sans marge vagues (×1)", {"MARGE_VAGUES": 1 / 1.5}), ("marge vagues ×2", {"MARGE_VAGUES": 2 / 1.5}),
+    ("charge de bord 114 Wh/j (servo gardé)", {"CHARGE_BORD": 114 / 78}),
     ("portance carène ×0,5", {"K_PORTANCE_CARENE": 0.5}),
     ("KG + 2 cm au lieu de 1", {"MARGE_KG": 2.0}),
 ]

@@ -168,7 +168,8 @@ def test_verdict_symetrique_egal_cercle():
 
 
 # ---- contraintes nouvelles ------------------------------------------------------------------------
-def test_loa_immersion_et_force_laterale():
+def test_loa_immersion_et_force_laterale(monkeypatch):
+    monkeypatch.setattr(P, "MARGE_VAGUES", 0.3)       # assez de puissance pour faire route
     d = CONCEPTS["C1"].depart
     r = evaluer("C1", d)
     assert r["LOA"] == pytest.approx(d["L_COQUE"] + P.RESERVE_ANTENNES_LOA, abs=1e-6)
@@ -245,9 +246,23 @@ def test_poussee_calee_et_decroissante():
     assert poussee(1.0, 200.0) < poussee(0.0, 200.0) and poussee(0.0, 400.0) > poussee(0.0, 200.0)
 
 
-def test_aileron_reduit_le_crabe():
+def test_puissance_disponible():
+    from coque.manoeuvre import puissance_disponible
+    assert puissance_disponible(732.0) == pytest.approx((732.0 - P.CHARGE_BORD) / 24 / P.MARGE_VAGUES)
+    assert puissance_disponible(732.0, mauvais_mois=True) == pytest.approx(
+        (732.0 * P.FACTEUR_MAUVAIS_MOIS - P.CHARGE_BORD) / 24 / P.MARGE_VAGUES)
+    assert puissance_disponible(50.0) == 0.0
+
+
+def test_aileron_minimal_impose():
+    for c in CONCEPTS.values():
+        assert c.variables["AILERON_AIRE"][0] == P.AILERON_AIRE_MIN > 0
+
+
+def test_aileron_reduit_le_crabe(monkeypatch):
+    monkeypatch.setattr(P, "MARGE_VAGUES", 0.3)       # assez de puissance pour faire route
     d = CONCEPTS["C1-bas"].depart
-    sans, avec = (evaluer("C1-bas", {**d, "AILERON_AIRE": s}) for s in (0.0, 0.08))
+    sans, avec = (evaluer("C1-bas", {**d, "AILERON_AIRE": s}) for s in (P.AILERON_AIRE_MIN, 0.08))
     assert avec["derive_deg"] < sans["derive_deg"]
     assert avec["R_appendices"] > sans["R_appendices"] and avec["M"] > sans["M"]
     assert avec["tirant_eau_max"] == pytest.approx(avec["T"] + d["AILERON_PROF"])
@@ -255,10 +270,11 @@ def test_aileron_reduit_le_crabe():
 
 def test_criteres_de_vent_eliminatoires():
     d = CONCEPTS["C1-bas"].depart
-    sauve = P.PUISSANCE_VENT
+    sauve = P.CHARGE_BORD
     try:
-        P.PUISSANCE_VENT = 5.0
+        P.CHARGE_BORD = 5000.0                       # plus rien pour la propulsion
         r = evaluer("C1-bas", d)
     finally:
-        P.PUISSANCE_VENT = sauve
+        P.CHARGE_BORD = sauve
+    assert r["P_dispo"] == 0.0 and r["P_dispo_mauvais"] == 0.0
     assert not r["go"] and "vitesse" in r["raison"] and r["penalite_vent"] > 0

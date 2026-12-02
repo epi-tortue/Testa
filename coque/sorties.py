@@ -183,6 +183,7 @@ COLONNES = [  # (titre, clé, facteur, format)
     ("V utile travers 10 m/s (m/s)", "v_utile", 1, ".2f"), ("Dérive en crabe (°)", "derive_deg", 1, ".0f"),
     ("V fond debout 10 m/s (m/s)", "v_fond_10", 1, ".2f"), ("V fond debout 12 m/s (m/s)", "v_fond_12", 1, ".2f"),
     ("Pénalité vent 12 m/s (pts)", "penalite_vent", 1, ".0f"),
+    ("P dispo moyenne (W)", "P_dispo", 1, ".1f"), ("P dispo mauvais mois (W)", "P_dispo_mauvais", 1, ".1f"),
     ("P mini travers 0,3 m/s (W)", "P_min_travers", 1, ".0f"), ("P mini debout 10 m/s (W)", "P_min_debout_10", 1, ".0f"),
     ("P mini debout 12 m/s (W)", "P_min_debout_12", 1, ".0f"),
     ("Aileron (m²)", "aileron_aire", 1, ".3f"), ("Aileron prof. (cm)", "aileron_prof", 100, ".0f"),
@@ -240,22 +241,20 @@ def tableau_transpose(resultats, colonnes=None, cas=True):
 
 
 # ------------------------------------------------------------------ sélection
-def selection(resultats, n=3):
+def selection(resultats, n=4):
     """Règle du cahier des charges. Retourne (retenus, classement filtré, explications)."""
-    import functools
     passe = [r for r in resultats if r["go"] and r["n_echecs"] == 0]
     exp = [f"Filtre (GO intact et tous les cas dégradés) : {', '.join(r['code'] for r in passe) or 'aucun concept'}."]
 
-    def cmp(a, b):
-        x, y = a["score_prop"], b["score_prop"]
-        if abs(x - y) < 0.05 * max(abs(x), abs(y)):
-            return -1 if a["F_lat"] < b["F_lat"] else 1
-        return -1 if x > y else 1
-    passe.sort(key=functools.cmp_to_key(cmp))
+    passe.sort(key=lambda r: -r["score_prop"])
     ret = [r["code"] for r in passe[:n]]
     if passe:
-        exp.append("Classement par score Testa (écart < 5 % : plus faible force latérale) : "
-                   + ", ".join(f"{r['code']} ({r['score_prop']:.0f}, {r['F_lat']:.0f} N)" for r in passe) + ".")
+        exp.append("Classement par score Testa : "
+                   + ", ".join(f"{r['code']} ({r['score_prop']:.0f})" for r in passe) + ".")
+        proches = [r["code"] for r in passe[1:] if r["score_prop"] > 0.95 * passe[0]["score_prop"]]
+        if proches:
+            exp.append(f"À moins de 5 % du premier ({passe[0]['code']}) : {', '.join(proches)} ; "
+                       "l'écart est dans l'incertitude du modèle.")
     if len(passe) < 2:
         reste = sorted((r for r in resultats if r["code"] not in ret),
                        key=lambda r: (not r["go"], r["n_echecs"], -r["score_prop"]))
