@@ -1,6 +1,46 @@
 # Journal de nuit
 
-## Résumé (à lire en premier)
+## Relance du 2 décembre 2026 (après relecture)
+
+Décisions prises par toi : rebaser sur le travail en cours ; critères de vent au lieu du seuil de 40 N ;
+aileron variable (15 cm maxi, bord d'attaque incliné) ; D3 mousse 3 % réparti (éliminatoire), D4 mousse
+25 % concentré (test extrême non éliminatoire) ; l'eau reste sous le dôme ; valeurs provisoires « à caler »
+pour la crête et les tuyères ; phase 1 seulement, pas d'optimisation longue sans ton accord.
+
+### Fait
+- Ton travail en cours est commité sur la branche locale `pont-trapeze` (8bc3152) ; les sorties
+  `outputs/trapeze*` restent hors de Git. La suppression de `outputs copy/` y est incluse (elle était
+  dans ton arbre). `comparaison-concepts` est rebasée dessus, sans conflit de texte.
+- Non-régression de R0 historique relevée sur `pont-trapeze` seul : score −563,84, NO-GO (largeur mesurée
+  0,837 m > 0,80 m). La branche redonne exactement ces valeurs.
+- 4 tests de `tests/test_stabilite_objectif.py` échouent **déjà sur `pont-trapeze`** (coque GO connue,
+  exploit de grille, tableaux du rapport, piège ailes sèches) : non touchés, à reprendre de ton côté.
+- Anciens résultats et checkpoints rangés dans `outputs/archive_v1/` et `checkpoints/concepts_v1/`.
+
+### Choix pris seul
+- **Pont trapézoïdal pour tous les concepts**, panneaux seulement sur la bande du dessus (même règle
+  que `energie.py`). C2 garderait sinon 0,07 m² de panneaux : sa largeur de dessus devient une variable
+  (0,195 à 0,45 m ; au-delà de 1,2 × B_MAX/2 il n'y a plus de bande).
+- **Masses logées** avec les fonctions de `masses.py` (lest coulé, batteries et boîtier au plus bas).
+  Les deux tuyères portent leur masse à la place du « T200 + embase » unique.
+- **Ailes noyées à paroi** (comme `ailes.py`) : l'enveloppe reste, le vide est retranché (corps à
+  faces retournées dans le moteur rapide).
+- **Poussée** : disque actif sur l'aire de la tuyère, calé sur 23 N par T200 à 100 W au point fixe
+  (à caler sur une courbe mesurée). **Puissance par vent fort : 200 W** pour les deux (à caler).
+- **Vent de travers en crabe** : portance de l'aileron (Helmbold, allongement doublé par la coque),
+  portance de la carène (Jones, π/2 ρ V² T², à caler) et écoulement transversal ; traînée induite comptée.
+  **Pas de vagues, pas d'équilibre de lacet.**
+- Valeur des critères de vent sans solution : la poussée qui manque, divisée par 100 N (négative), pour
+  que l'optimiseur ait une pente. Face à 12 m/s : 5 points par N de poussée manquante (à caler).
+- **La puissance minimale** qui tient chaque critère est calculée sur le maillage complet (rapport).
+- **Aileron** : centre à 0,55 L, flèche 45°, 6 kg/m², CL maxi 0,9 (tous à caler).
+- **D4 des volumes creux (25 %) reste éliminatoire** : seule la mousse passe en test extrême (D4m).
+  D4m : 25 % du volume au centroïde de la tranche la plus éloignée du centre de carène (pour la crête,
+  le haut), alerte sous 1 cm de GZ.
+- **Plateau au vent** (couple de gîte) : aire en plan de tout le bateau, en union, comme `stabilite.py`
+  compte tout le pont.
+
+## Résumé de la nuit (à lire en premier)
 
 Travail fait seul dans la nuit du 1er au 2 décembre 2026, de 00:05 à 05:00. Branche locale
 `comparaison-concepts`, dans le worktree `.claude/worktrees/comparaison-concepts`. Aucun push, aucune PR.
