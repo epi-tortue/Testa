@@ -26,10 +26,27 @@ IMG, DON = os.path.join(ICI, "img"), os.path.join(ICI, "donnees")
 
 
 def recopier():
-    """outputs/ -> docs/donnees/ (JSON seulement)."""
+    """outputs/ -> docs/donnees/ (JSON, rapports .md, prédictions de la maquette). Les anciens résultats
+    d'optimisation et de phase 1 sont d'abord effacés : rien d'une campagne précédente ne reste mêlé."""
+    import shutil
+    for d in glob.glob(os.path.join(DON, "optim*")) + glob.glob(os.path.join(DON, "concept_*.json")):
+        shutil.rmtree(d) if os.path.isdir(d) else os.remove(d)
     for src in glob.glob(os.path.join(S.SORTIE, "*.json")) + glob.glob(os.path.join(S.SORTIE, "optim*", "*.json")):
         rel = os.path.relpath(src, S.SORTIE)
         S.ecrire(os.path.join(DON, rel), S.lire(src))
+    for src in (glob.glob(os.path.join(S.SORTIE, "optim*", "*.md")) + glob.glob(os.path.join(S.SORTIE, "optim*", "maquette_*", "*.*"))
+                + [os.path.join(S.SORTIE, "SCENARIOS.md")]):
+        if os.path.exists(src):
+            dst = os.path.join(DON, os.path.relpath(src, S.SORTIE))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+
+
+def sans_titre(chemin):
+    """Contenu d'un rapport .md sans sa première ligne de titre (vide si absent)."""
+    if not os.path.exists(chemin):
+        return ""
+    return "\n".join(open(chemin, encoding="utf8").read().split("\n")[1:]).strip() + "\n"
 
 
 def charger(prefixe, dossier=DON):
@@ -116,6 +133,64 @@ def blocs_pages(b):
             S.texte(p, n)
 
 
+COLS_DUO = ("score_prop", "score", "production", "E_Wh_km", "R_carene", "R_appendices", "R_air", "M", "KG", "tirant_eau_max", "v_utile",
+            "derive_deg", "penalite_vent", "GZ_min_tot", "largeur_flottaison_retournee")
+
+
+def blocs_campagne(b, r2, av):
+    """Blocs de la campagne recalibrée : scores des deux phases, convergence, crête cloisonnée, C1 contre
+    C1-bas, variante plateaux 1,1 m, cotes et prédictions de la maquette 1:3."""
+    import shutil
+    from comparer_concepts import avis_convergence, comparabilite_scores, tableau_cotes
+    par = {r["code"]: r for r in r2}
+    b["scores_phases"] = "\n".join(comparabilite_scores(r2, av)[2:])
+    l = ["| Concept | Départs | Meilleur score pénalisé | Gain sur le dernier quart | Départs à 2 % du meilleur | Avis |",
+         "|---|---:|---:|---:|---:|---|"]
+    for r in r2:
+        cv = S.lire(os.path.join(DON, "optim", f"convergence_{r['code']}.json"))
+        if cv:
+            a = avis_convergence(cv)
+            l.append(f"| {r['code']} | {a['departs']} | {a['meilleur']:.1f} | {a['gain']:+.1f} | {a['proches']} | **{a['avis']}** |")
+    large = S.lire(os.path.join(DON, "optim_plateaux110", "optim_C1-bas.json"))
+    if large:
+        large = {**large, "code": "C1-bas 1,1 m"}
+    cv = S.lire(os.path.join(DON, "optim_plateaux110", "convergence_C1-bas.json"))
+    if cv:
+        a = avis_convergence(cv)
+        F.convergence(cv, "C1-bas", img("convergence_C1-bas_plateaux110"))
+        l.append(f"| C1-bas, plateaux 1,1 m | {a['departs']} | {a['meilleur']:.1f} | {a['gain']:+.1f} | {a['proches']} | **{a['avis']}** |")
+    b["convergence"] = "\n".join(l)
+    b["troncons"] = sans_titre(os.path.join(DON, "optim", "TRONCONS_CRETE.md"))
+    b["d4mc"] = "| Concept | D4m, crête d'un bloc | D4mc, crête en 4 tronçons |\n|---|---:|---:|\n" + "\n".join(
+        f"| {r['code']} | {S.cellule_cas(r, 'D4m')} | {S.cellule_cas(r, 'D4mc')} |" for r in r2 if "D4mc" in r["degrades"])
+    if "C1" in par and "C1-bas" in par:
+        duo = [par["C1"], par["C1-bas"]] + ([large] if large else [])
+        b["duo"] = S.tableau_transpose(duo, colonnes=COLS_DUO, cas=False)
+        diff = [k for k in par["C1"]["valeurs"]
+                if abs(par["C1"]["valeurs"][k] - par["C1-bas"]["valeurs"][k]) > 0.01 * max(1.0, abs(par["C1"]["valeurs"][k]))]
+        b["duo_variables"] = "| Variable | C1 | C1-bas |\n|---|---:|---:|\n" + "\n".join(
+            f"| `{k}` | {par['C1']['valeurs'][k]:.3f} | {par['C1-bas']['valeurs'][k]:.3f} |" for k in diff)
+        cotes_l = [("C1", par["C1"]), ("C1-bas", par["C1-bas"])] + ([("C1-bas 1,1 m (option)", large)] if large else [])
+        b["cotes_maquette"] = "\n".join(tableau_cotes(cotes_l))
+        b["loa"] = "\n".join(
+            f"- {lib} : LOA {r['LOA']:.3f} m pour {P.LOA_MAX:.2f} m autorisés (marge {(P.LOA_MAX - r['LOA']) * 100:.1f} cm)."
+            for lib, r in cotes_l)
+    if large:
+        b["variante110"] = S.tableau_transpose([par["C1-bas"], large], colonnes=COLS_DUO + ("largeur", "aire_proj", "gite_10"))
+        F.gz_degrades(large, img("optim_gz_degrades_C1-bas_plateaux110"))
+        F.coupes(large, img("optim_coupes_C1-bas_plateaux110"))
+    maq = sorted(glob.glob(os.path.join(DON, "optim", "maquette_*", "MAQUETTE.md")))
+    if maq:
+        dossier = os.path.dirname(maq[-1])
+        b["maquette_coque"] = f"**{os.path.basename(dossier).split('_', 1)[1]}**, optimum de phase 2."
+        txt = sans_titre(maq[-1])
+        for png in glob.glob(os.path.join(dossier, "*.png")):
+            n = "maquette_" + os.path.basename(png)
+            shutil.copyfile(png, os.path.join(IMG, n))
+            txt = txt.replace(os.path.basename(png), f"img/{n}")
+        b["maquette"] = txt.replace("gz_maquette.csv", f"donnees/optim/{os.path.basename(dossier)}/gz_maquette.csv")
+
+
 def main():
     if os.path.exists(os.path.join(S.SORTIE, "selection.json")):
         recopier()
@@ -126,7 +201,7 @@ def main():
          "hypotheses": hypotheses()}
 
     # principes : R0 de référence à 60°, flottaison retournée large (R0, trous bouchés) contre étroite
-    x = {**REF, **AILES_REF}
+    x = {**REF, **AILES_REF, **P.AILERON_REF}
     ref = evaluer("R0", x, degrades=True)
     F.schema_gz(S.serialiser(ref), img("principe_gz60"))
     xm = ref["asm"].coque.X_MAITRE * ref["asm"].coque.L_COQUE
@@ -231,6 +306,8 @@ def main():
             F.sensibilite(d, img(f"sensibilite_{nom}"), "Sensibilité du score aux hypothèses, coques figées "
                           + ("(phase 1)" if nom == "phase1" else "(optimisées)"))
             b[f"sens_{nom}"] = sens_tableau(d)
+    if r2:
+        blocs_campagne(b, r2, av)
     blocs_pages(b)
     print(f"{len(glob.glob(os.path.join(IMG, '*.png')))} figures dans {IMG}")
 

@@ -172,14 +172,14 @@ def exporter_stl(asm, chemin):
 # ------------------------------------------------------------------ tableaux
 COLONNES = [  # (titre, clé, facteur, format)
     ("GO", "go", None, ""), ("Échecs cas dégradés", "n_echecs", 1, "d"),
-    ("GZ max (cm)", "GZ_max", 100, ".1f"), ("GZ min 90-170° (cm)", "GZ_min", 100, ".1f"), ("AVS (°)", "AVS", 1, ".0f"),
+    ("GZ max (cm)", "GZ_max", 100, ".1f"), ("GZ min 90-170° (cm)", "GZ_min", 100, ".1f"), ("GZ min 0-180° (cm)", "GZ_min_tot", 100, ".1f"), ("AVS (°)", "AVS", 1, ".0f"),
     ("GM0 (cm)", "GM0", 100, ".1f"), ("Aire GZ 0-60° (mm.rad)", "aire_60", 1000, ".0f"),
     ("Gîte 7 m/s (°)", "gite_7", 1, ".1f"), ("Gîte 10 m/s (°)", "gite_10", 1, ".1f"),
     ("Stable à 90°", "stable_90", None, ""), ("Flottaison retournée (m)", "largeur_flottaison_retournee", 1, ".2f"),
     ("Panneaux proj. (m²)", "aire_proj", 1, ".2f"), ("Panneaux dév. (m²)", "aire_dev", 1, ".2f"),
     ("Perte ombrage (%)", "perte_ombrage", 100, ".0f"),
     ("Production (Wh/j)", "production", 1, ".0f"), ("Wh/km", "E_Wh_km", 1, ".2f"), ("Carène (N)", "R_carene", 1, ".2f"),
-    ("Appendices (N)", "R_appendices", 1, ".2f"), ("Air (N)", "R_air", 1, ".2f"), ("Score Testa", "score_prop", 1, ".0f"),
+    ("Appendices (N)", "R_appendices", 1, ".2f"), ("Air (N)", "R_air", 1, ".2f"), ("Score Testa", "score_prop", 1, ".0f"), ("Score pénalisé (objectif)", "score", 1, ".1f"),
     ("Surface au vent (m²)", "A_lat", 1, ".2f"), ("Force lat. 10 m/s (N)", "F_lat", 1, ".0f"),
     ("V utile travers 10 m/s (m/s)", "v_utile", 1, ".2f"), ("Dérive en crabe (°)", "derive_deg", 1, ".0f"),
     ("V fond debout 10 m/s (m/s)", "v_fond_10", 1, ".2f"), ("V fond debout 12 m/s (m/s)", "v_fond_12", 1, ".2f"),

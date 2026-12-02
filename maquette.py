@@ -138,6 +138,8 @@ def main():
          "**Prédictions nominales** : KG tel que construit, sans la marge de 1 cm des optimisations. La maquette doit "
          "mesurer son KG réel (essai d'inclinaison ou bascule) et corriger la prédiction : "
          "GZ corrigé = GZ prédit − (KG mesuré − KG prédit) × sin(gîte).", "",
+         f"Masses données pour l'eau de mer ({P.RHO_EAU:.0f} kg/m³). En eau douce, toutes les masses sont à "
+         f"multiplier par {1000 / P.RHO_EAU:.3f} (ligne « eau douce ») : les GZ prédits restent alors valables.", "",
          "Échelle 1:3 : longueurs et GZ / 3, masses / 27, moments / 81. L'hydrostatique (redressement, équilibres) "
          "se transpose exactement ; seuls les effets dynamiques (vagues, roulis) ne se transposent pas.", "",
          "## Limite de redressement prédite", ""]
@@ -156,6 +158,7 @@ def main():
     def ligne(lib, f):
         l.append(f"| {lib} | " + " | ".join(f(res[h]) for h in cretes) + " |")
     ligne("Masse maquette (g)", lambda r: f"{r['M'] * 1000 / ECH ** 3:.0f}")
+    ligne("Masse maquette en eau douce (g)", lambda r: f"{r['M'] * 1000 / ECH ** 3 * 1000 / P.RHO_EAU:.0f}")
     ligne("dont lest (g)", lambda r: f"{r['valeurs']['LEST'] * 1000 / ECH ** 3:.0f}")
     ligne("KG maquette (mm)", lambda r: f"{r['KG'] * 1000 / ECH:.1f}")
     ligne("Tirant d'eau coque (mm)", lambda r: f"{r['T'] * 1000 / ECH:.1f}")
