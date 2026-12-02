@@ -18,6 +18,7 @@ TROIS CATÉGORIES
 
 Unités SI : mètres, kilogrammes, secondes, degrés si précisé.
 """
+import os
 from math import radians, tan, cos
 
 # ##############################################################################
@@ -321,7 +322,9 @@ GITE_IMMERSION_MOTEURS = 15.0      # haut des tuyères immergé jusque-là [cdc 
 ANTENNES_AIRE      = 0.02   # surface latérale des antennes [à caler]           [m2]
 ANTENNES_Z         = 0.25   # centre au-dessus du pont [à caler]                [m]
 CD_DERIVE          = 1.0    # traînée transversale de la carène (plaque) [à caler]
-SEUIL_FORCE_LATERALE = 40.0 # force latérale sous VENT_GITE au-delà de laquelle l'objectif
+SEUIL_FORCE_LATERALE = float(os.environ.get("TESTA_SEUIL_FORCE", 40.0))
+                            # (variable d'environnement : étude du seuil, voir README)
+                            # force latérale sous VENT_GITE au-delà de laquelle l'objectif
                             # de la phase 2 est pénalisé [à caler]               [N]
 K_FORCE_LATERALE   = 5.0    # 40 N de trop = 200 points = 1 cm de GZ manquant [à caler] [points/N]
 

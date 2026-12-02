@@ -10,7 +10,7 @@ import numpy as np
 from . import params as P
 from .mesh import CoqueMesh
 from .gz import PointMass
-from .composants import Corps, AilesInondables, PanneauxPont, Crete, PlateauxSolaires, Quillon, Tuyeres
+from .composants import Corps, AilesInondables, AilesScellees, PanneauxPont, Crete, PlateauxSolaires, Quillon, Tuyeres
 from .flottaison import _moments, volume_centroide
 
 # references/go_reference.json, sans les ailes
@@ -183,4 +183,8 @@ CONCEPTS = {c.code: c for c in [
     Concept("C5", "Quillon porte-batterie (coque C1)", [Crete(), PlateauxSolaires(), Quillon(), Tuyeres()],
             {**COQUE_CRETE, **CRETE_REF, "QUILLON_PROFONDEUR": 0.13},
             _v({**V_CRETE, "QUILLON_PROFONDEUR": (0.10, 0.15)}), **_crete),
+    # variante, hors comparaison : géométrie R0, ailes étanches remplies de mousse
+    Concept("R0-S", "R0 à ailes scellées en mousse", [PanneauxPont(), AilesScellees(), Tuyeres()], **{**_aile, "ouvertures": False}),
+    Concept("R0-SC", "R0 à ailes scellées creuses", [PanneauxPont(), AilesScellees(creuses=True), Tuyeres()],
+            **{**_aile, "ouvertures": False}),
 ]}

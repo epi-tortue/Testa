@@ -16,7 +16,7 @@ from .optim import remplacer
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, "outputs", "comparaison_concepts")
-OPTIM = os.path.join(SORTIE, "optim")
+OPTIM = os.path.join(SORTIE, os.environ.get("TESTA_OPTIM", "optim"))   # autre dossier : étude du seuil de force
 
 
 def propre(x):

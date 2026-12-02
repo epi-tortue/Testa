@@ -92,3 +92,14 @@ c'est le dôme qui le sauve en D1 (trous bouchés).
   maillage rapide laissait passer D1 avec 0,0 mm de marge, le complet l'échoue de 0,6 mm. Corrigé par une
   surcote constante de 1 mm (au-delà de 10°). Phase 2 relancée de zéro à 01:45 (les runs courts sont gardés comme
   points de départ).
+- 02:31 : R0 et C2 optimisés (35 min et 15 min). Tous deux GO et tiennent tous les cas dégradés.
+  **Les deux finissent exactement à 40 N** de force latérale, le seuil de pénalité (valeur « à caler » que
+  j'ai choisie). Le seuil dessine donc l'optimum : R0 raccourcit de 2,35 m à 1,57 m pour réduire sa surface au
+  vent. Étude ajoutée (choix pris seul) : R0, C2 et C1-bas réoptimisés sans pénalité de force
+  (`TESTA_SEUIL_FORCE=1000`, dossier `optim_sans_force/`).
+- **Variantes R0 à ailes scellées** (choix pris seul, `--variantes`), géométrie de R0 optimisé :
+  - en mousse (R0-S) : NO-GO intact (masse de la mousse), et échoue D3/D4 ;
+  - creuses (R0-SC) : se redresse (c'est l'état D1), mais NO-GO intact (moins de 3 cm de GZ entre 90° et 170°),
+    et échoue D3/D4 (10 % d'eau dans une aile).
+
+  Les ouvertures apportent donc de la marge, même si le dôme fait l'essentiel du redressement.

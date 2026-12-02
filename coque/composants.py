@@ -85,8 +85,8 @@ class AilesInondables:
     """Modèle de ailes.py, inchangé. `cotes` : les ailes inondables ; les autres sont scellées en
     mousse. `fentes` : ouvertures côté pont (C3) au lieu de la rive extérieure (R0)."""
 
-    def __init__(self, cotes=(+1, -1), fentes=False):
-        self.cotes, self.fentes = tuple(cotes), fentes
+    def __init__(self, cotes=(+1, -1), fentes=False, creuses=False):
+        self.cotes, self.fentes, self.creuses = tuple(cotes), fentes, creuses
 
     def ajouter(self, a, val):
         c = a.coque
@@ -102,7 +102,8 @@ class AilesInondables:
             contour = ((y_in, zt), (y_in + ailes.largeur, zt), (y_in + ailes.largeur, ze), (y_in, zi))
             an = np.stack([np.column_stack([xs, s * y, np.full_like(xs, z)]) for y, z in contour], axis=1)
             inond = s in self.cotes
-            k = corps_loft(f"aile {'tribord' if s > 0 else 'bâbord'}", an, inondable=inond, cote=s, mousse=not inond)
+            k = corps_loft(f"aile {'tribord' if s > 0 else 'bâbord'}", an, inondable=inond, cote=s,
+                           mousse=not inond and not self.creuses, caisson=not inond and self.creuses)
             if inond:
                 trou = ailes.trous[s].copy()
                 if self.fentes:
@@ -110,7 +111,7 @@ class AilesInondables:
                 k.trou = trou
             cg = volume_centroide(k.v, k.f)[1]
             k.masses.append(PointMass(k.nom, ailes.aire_coque(s) * P.M_SURF_AILE, *ailes.centroide(s)))
-            if not inond:
+            if not inond and not self.creuses:
                 k.masses.append(PointMass(f"mousse {k.nom}", k.volume * P.RHO_MOUSSE, *cg))
             a.corps.append(k)
             im = len(xs) // 2
@@ -132,13 +133,15 @@ class AilesInondables:
             a.n_ouvertures = len(self.cotes) * (n + (P.C3_N_EVENTS if self.fentes else 0))
             a.jours_bouchage = 1000 * d / (2.0 * 1000 * P.CROISSANCE_ANATIFES)
             a.n_creux += len(self.cotes)
+        if self.creuses:
+            a.n_creux += 2
 
 
 class AilesScellees(AilesInondables):
-    """Mêmes caissons, étanches et remplis de mousse."""
+    """Mêmes caissons, étanches et remplis de mousse (ou creux : `creuses`)."""
 
-    def __init__(self):
-        super().__init__(cotes=())
+    def __init__(self, creuses=False):
+        super().__init__(cotes=(), creuses=creuses)
 
 
 class PanneauxPont:

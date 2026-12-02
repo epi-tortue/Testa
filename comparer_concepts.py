@@ -129,7 +129,7 @@ def phase1(a):
     os.makedirs(S.SORTIE, exist_ok=True)
     print(f"phase 1 : {a.n} tirages Sobol par concept, graine {GRAINE}, {a.workers} processus", flush=True)
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        for code in a.concepts or CONCEPTS:
+        for code in a.concepts or F.ORDRE:
             if a.reprendre and os.path.exists(os.path.join(S.SORTIE, f"concept_{code}.json")):
                 continue
             phase1_concept(code, a.n, ex, a.budget_affinage)
@@ -197,7 +197,7 @@ def optimiser(a):
                 u0 = con.valeurs_vers_curseur(avant[code]["valeurs"])
                 m = cmaes_multistart(np.array(u0), n_runs=1, budget_total=a.budget_court, executor=ex, verbose=False,
                                      score_fn=functools.partial(_score2, code), valider=functools.partial(_valider2, code),
-                                     noms=con.variables, dossier=os.path.join(CHECK, "court", code), sigma0=0.2)
+                                     noms=con.variables, dossier=os.path.join(CHECK, os.path.basename(S.OPTIM), "court", code), sigma0=0.2)
                 u = m["go_x"] if m["go_x"] is not None else m["best_x"]
                 dt = time.time() - t0
                 d = dict(budget=a.budget_court, x=[float(v) for v in u], score=float(m["best_f"]), duree_s=dt,
@@ -226,7 +226,7 @@ def optimiser(a):
                 continue
             con, t0 = CONCEPTS[code], time.time()
             print(f"  === {code} ===", flush=True)
-            dossier = os.path.join(CHECK, "complet", code)
+            dossier = os.path.join(CHECK, os.path.basename(S.OPTIM), "complet", code)
             m = cmaes_multistart(np.array(x0[code]), n_runs=pl["departs"], budget_total=pl["departs"] * pl["budget"],
                                  executor=ex, verbose=False, score_fn=functools.partial(_score2, code),
                                  valider=functools.partial(_valider2, code), noms=con.variables, dossier=dossier)
@@ -365,10 +365,24 @@ def sensibilite(a):
                 print(f"{nom} {lib:<38}" + "  ".join(f"{c}:{x['score_prop']:.0f}{'' if x['ok'] else '*'}" for c, x in d.items()))
 
 
+def variantes(a):
+    """R0 optimisé avec ses ailes scellées, en mousse (R0-S) ou creuses (R0-SC) : si R0 se redresse trous bouchés (D1),
+    ses ouvertures sont-elles encore utiles ?"""
+    d = S.lire(os.path.join(S.OPTIM, "optim_R0.json"))
+    for code in ("R0-S", "R0-SC") if d else ():
+        r = evaluer(code, d["valeurs"], degrades=True, fin=True)
+        x = S.serialiser(r)
+        x["source"] = "optim_R0.json"
+        S.ecrire(os.path.join(S.OPTIM, f"variante_{code}.json"), x)
+        print(f"{code} (valeurs de R0 optimisé) : GO={x['go']} {x['raison']} score {x.get('score_prop', 0):.1f} "
+              f"échecs {x.get('n_echecs')} " + str({c: v['ok'] for c, v in x.get('degrades', {}).items()}))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--optimiser", action="store_true", help="phase 2")
     ap.add_argument("--sensibilite", action="store_true", help="sensibilité aux hypothèses (phases 1 et 2)")
+    ap.add_argument("--variantes", action="store_true", help="R0 optimisé à ailes scellées")
     ap.add_argument("--tableaux", action="store_true", help="réécrit les sorties sans recalculer")
     ap.add_argument("--concepts", nargs="*", help="sous-ensemble de concepts")
     ap.add_argument("--reprendre", action="store_true", help="phase 1 : garder les concepts déjà calculés")
@@ -388,6 +402,8 @@ def main():
         sorties_phase1(charger())
         if charger(S.OPTIM, "optim_"):
             sorties_phase2()
+    elif a.variantes:
+        variantes(a)
     elif a.sensibilite:
         sensibilite(a)
     elif a.optimiser:

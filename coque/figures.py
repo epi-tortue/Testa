@@ -12,6 +12,7 @@ from .evaluation import CAS
 ORDRE = ["R0", "C3", "C4", "C2", "C1", "C1-court", "C1-bas", "C5"]
 # palette catégorielle vérifiée (daltonisme) ; un concept garde sa couleur partout
 COULEUR = dict(zip(ORDRE, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
+COULEUR["R0-S"], COULEUR["R0-SC"] = "#666666", "#9c9c9c"
 TRAIT = dict(zip(ORDRE, ["-", "--", "-.", "-", "-", "--", "-.", ":"]))
 COUL_CAS = dict(zip(CAS, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
 ENCRE, ENCRE2 = "#191919", "#666666"
