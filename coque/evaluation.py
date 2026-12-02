@@ -394,18 +394,22 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     omb = asm.ombrage()
     utile = sum(p.aire_proj * (1 - omb[p.nom]) for p in asm.panneaux)
     prod = P.TAUX_COUVERTURE * utile * P.SOLAIRE_WH_M2_JOUR * math.cos(math.radians(min(gite7, 90.0)))
+    p_brut = puissance_disponible(prod, marge_vagues=False)            # éliminatoire
     p_moy, p_mauvais = puissance_disponible(prod), puissance_disponible(prod, mauvais_mois=True)
-    tn = Tenue(r_eau, r_app, a_tot, prop.aire_frontale(), a_der, T, *asm.aileron, puissance=p_moy)
-    vu = tn.vitesse_utile()                                # journée moyenne : éliminatoire
-    vd10 = tn.vent_debout(P.VENT_DEBOUT)
-    tn.puissance = p_mauvais                               # mauvais mois : pénalité douce
-    vd12 = tn.vent_debout(P.VENT_DEBOUT_FORT)
+    tn = Tenue(r_eau, r_app, a_tot, prop.aire_frontale(), a_der, T, *asm.aileron, puissance=p_brut)
+    vu = tn.vitesse_utile()                                # journée moyenne, sans marge : éliminatoire
     tn.puissance = p_moy
+    vd10 = tn.vent_debout(P.VENT_DEBOUT)                   # journée moyenne, avec marge
+    tn.puissance = p_mauvais
+    vd12 = tn.vent_debout(P.VENT_DEBOUT_FORT)              # mauvais mois, avec marge
     # valeur du critère : la vitesse ; sans solution, la poussée qui manque / 100 N (< 0, continu)
     k_vu = vu["V"] if vu["V"] > 0 else min(0.0, vu["reserve"]) / 100.0
-    k_vd = vd10["V"] if vd10["V"] > 0 else vd10["marge"] / 100.0
-    pen_vent = P.K_VENT_FORT * max(0.0, -vd12["marge"])
-    pmin = puissances_minis(tn) if fin else {}             # rapport seulement (coûteux)
+    pmin = puissances_minis(tn)
+    manque = dict(travers=max(0.0, pmin["travers"] - p_moy), debout_10=max(0.0, pmin["debout_10"] - p_moy),
+                  debout_12=max(0.0, pmin["debout_12"] - p_mauvais))
+    if math.isinf(manque["travers"]):                      # aucune route tenable : borné, le critère éliminatoire joue
+        manque["travers"] = p_moy + 50.0
+    pen_vent = P.K_PUISSANCE_VENT * sum(manque.values())
     Rt = e["Rt"] + R_app
     E_km = Rt * 1000.0 / (P.RENDEMENT_PROP * P.RENDEMENT_CHAINE) / 3600.0
     sp = prod / E_km
@@ -424,7 +428,6 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
           ("franc-bord", fb, P.FRANC_BORD_MINI, ">=", kk, "cm", 100),
           ("immersion des tuyères", im, 0.0, ">=", kk, "cm", 100),
           (f"vitesse utile, travers {P.VENT_TRAVERS:.0f} m/s", k_vu, P.V_UTILE_MIN, ">=", P.K_V_UTILE, "m/s", 1),
-          (f"vitesse sur le fond, debout {P.VENT_DEBOUT:.0f} m/s", k_vd, 0.0, ">=", P.K_V_UTILE, "m/s", 1),
           ("assiette au repos", abs(math.degrees(e0["theta"])), P.ASSIETTE_MAX, "<=", ka, "°", 1),
           ("LOA", loa, P.LOA_MAX, "<=", kk, "m", 1),
           ("largeur hors-tout", largeur, con.b_max + 2 * P.AILE_JEU - (P.MARGE_LARGEUR_RAPIDE if ml else 0.0), "<=", kk, "m", 1)]
@@ -443,7 +446,7 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     deficits = [(n, max(0.0, (s - x) if sens == ">=" else (x - s)) * k) for n, x, s, sens, k, _, _ in ct]
     pen = sum(p for _, p in deficits)
     viol = [n for n, p in deficits if p > 1e-9]
-    pen += pen_vent                                    # vent debout fort : pénalité douce, pas un NO-GO
+    pen += pen_vent                                    # manques de puissance au vent : pénalités douces, pas un NO-GO
     if not v["ok"] and not viol:
         viol.append("ne se redresse pas (équilibre stable hors de ±20°)")
         pen += P.PENALITE_CAS_DEGRADE
@@ -457,7 +460,8 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
                assiette=math.degrees(e0["theta"]), immersion_tuyeres=im, LOA=loa, largeur=largeur,
                A_lat=a_tot, F_lat=F_lat, derive_deg=vu["crabe"], v_utile=vu["V"], reserve_travers=vu["reserve"],
                v_fond_10=vd10["V"], marge_debout_10=vd10["marge"], v_fond_12=vd12["V"], marge_debout_12=vd12["marge"],
-               penalite_vent=float(pen_vent), P_dispo=p_moy, P_dispo_mauvais=p_mauvais, P_min_travers=pmin.get("travers"), P_min_debout_10=pmin.get("debout_10"),
+               penalite_vent=float(pen_vent), P_dispo_brut=p_brut, P_dispo=p_moy, P_dispo_mauvais=p_mauvais,
+               manque_P_travers=manque["travers"], manque_P_debout_10=manque["debout_10"], manque_P_debout_12=manque["debout_12"], P_min_travers=pmin.get("travers"), P_min_debout_10=pmin.get("debout_10"),
                P_min_debout_12=pmin.get("debout_12"), aileron_aire=asm.aileron[0], aileron_prof=asm.aileron[1],
                tirant_eau_max=T + asm.aileron[1], aire_plan=asm.aire_plan(),
                hydro=h, Rt=float(Rt), R_air=float(e["R_air"]), R_appendices=float(R_app),

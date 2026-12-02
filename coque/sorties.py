@@ -15,7 +15,7 @@ from .evaluation import CAS
 from .optim import remplacer
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SORTIE = os.path.join(RACINE, "outputs", "comparaison_concepts")
+SORTIE = os.path.join(RACINE, "outputs", os.environ.get("TESTA_SORTIE", "comparaison_concepts"))
 OPTIM = os.path.join(SORTIE, os.environ.get("TESTA_OPTIM", "optim"))   # autre dossier : étude du seuil de force
 
 
@@ -63,7 +63,8 @@ def provenance(**kw):
             return subprocess.run(["git", *a], cwd=RACINE, capture_output=True, text=True).stdout.strip()
         except OSError:
             return ""
-    return dict(date=time.strftime("%Y-%m-%d %H:%M"), commit=git("rev-parse", "--short", "HEAD"), **kw)
+    return dict(date=time.strftime("%Y-%m-%d %H:%M"), commit=git("rev-parse", "--short", "HEAD"),
+                plateaux_max=P.B_HORS_TOUT_MAX_PLATEAUX, **kw)
 
 
 # ------------------------------------------------------------------ sérialisation
@@ -182,8 +183,9 @@ COLONNES = [  # (titre, clé, facteur, format)
     ("Surface au vent (m²)", "A_lat", 1, ".2f"), ("Force lat. 10 m/s (N)", "F_lat", 1, ".0f"),
     ("V utile travers 10 m/s (m/s)", "v_utile", 1, ".2f"), ("Dérive en crabe (°)", "derive_deg", 1, ".0f"),
     ("V fond debout 10 m/s (m/s)", "v_fond_10", 1, ".2f"), ("V fond debout 12 m/s (m/s)", "v_fond_12", 1, ".2f"),
-    ("Pénalité vent 12 m/s (pts)", "penalite_vent", 1, ".0f"),
-    ("P dispo moyenne (W)", "P_dispo", 1, ".1f"), ("P dispo mauvais mois (W)", "P_dispo_mauvais", 1, ".1f"),
+    ("Pénalité vent (pts)", "penalite_vent", 1, ".0f"),
+    ("P dispo brute, journée moyenne (W)", "P_dispo_brut", 1, ".1f"),
+    ("P dispo moyenne / marge vagues (W)", "P_dispo", 1, ".1f"), ("P dispo mauvais mois / marge (W)", "P_dispo_mauvais", 1, ".1f"),
     ("P mini travers 0,3 m/s (W)", "P_min_travers", 1, ".0f"), ("P mini debout 10 m/s (W)", "P_min_debout_10", 1, ".0f"),
     ("P mini debout 12 m/s (W)", "P_min_debout_12", 1, ".0f"),
     ("Aileron (m²)", "aileron_aire", 1, ".3f"), ("Aileron prof. (cm)", "aileron_prof", 100, ".0f"),

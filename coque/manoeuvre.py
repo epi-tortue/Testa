@@ -34,6 +34,16 @@ def poussee(u, puissance):
     return 2 * k * w * (u + w)
 
 
+def puissance_pour(poussee_totale, u):
+    """Puissance électrique totale [W] qui donne `poussee_totale` [N] à la vitesse d'entrée u :
+    inverse exact de poussee() (t = k w (u + w) par propulseur, P_idéale = t (u + w))."""
+    k = 2 * P.RHO_EAU * math.pi / 4 * P.TUYERE_DIAMETRE ** 2
+    c = math.sqrt(P.POUSSEE_REF ** 3 / (k * P.PUISSANCE_REF ** 2))
+    t, u = max(float(poussee_totale), 0.0) / 2, max(float(u), 0.0)
+    w = 0.5 * (-u + math.sqrt(u * u + 4 * t / k))
+    return 2 * t * (u + w) / c
+
+
 def aileron_coefficients(S, b):
     """(pente de portance [/rad], allongement effectif) d'un aileron de surface S et profondeur b.
     DATCOM / Helmbold : CLα = 2πA / (2 + √(A²(1 + tan²Λ) + 4)), A = 2 b²/S (image dans la coque),
@@ -76,23 +86,49 @@ class Tenue:
         return P.CD_FARDAGE * self.A_lat * self._air(lat), P.CD_AIR * self.A_front * self._air(face)
 
     # -- vent de travers
-    def crabe(self, V, Vw):
-        """(psi [rad], réserve de poussée [N]) pour tenir la route à V ; psi None si l'eau ne porte
-        pas assez même à CRABE_MAX (la réserve est alors le manque de force latérale, négatif)."""
+    def equilibre_travers(self, V, Vw):
+        """(psi [rad], u [m/s], poussée nécessaire [N]) pour tenir la route à V ; psi None si
+        l'eau ne porte pas assez même à CRABE_MAX (le 3e terme est alors le manque latéral, < 0)."""
         pm = math.radians(P.CRABE_MAX)
 
         def g(p):
             return self.lateral_eau(V, p)[0] - self.vent_travers(V, p, Vw)[0]
         if g(pm) < 0:
-            return None, g(pm)
+            return None, 0.0, g(pm)
         lo, hi = 0.0, pm
         for _ in range(40):
             m = 0.5 * (lo + hi)
             lo, hi = (m, hi) if g(m) < 0 else (lo, m)
         psi = 0.5 * (lo + hi)
         u = V * math.cos(psi)
-        besoin = self.R_eau(u) + self.R_app(u) + self.lateral_eau(V, psi)[1] + self.vent_travers(V, psi, Vw)[1]
+        return psi, u, self.R_eau(u) + self.R_app(u) + self.lateral_eau(V, psi)[1] + self.vent_travers(V, psi, Vw)[1]
+
+    def crabe(self, V, Vw):
+        """(psi [rad], réserve de poussée [N]) ; psi None : réserve = manque de force latérale."""
+        psi, u, besoin = self.equilibre_travers(V, Vw)
+        if psi is None:
+            return None, besoin
         return psi, poussee(u, self.puissance) - besoin
+
+    def puissance_requise_travers(self, Vw=None, V_min=None):
+        """Puissance mini [W] pour une vitesse utile >= V_min par travers de Vw : min sur
+        V >= V_min (grille de vitesse_utile) de la puissance qui équilibre la route à V ; inf si
+        aucune vitesse n'est tenable latéralement."""
+        Vw = P.VENT_TRAVERS if Vw is None else Vw
+        V_min = P.V_UTILE_MIN if V_min is None else V_min
+        best = math.inf
+        for V in np.arange(0.05, 2.5001, 0.05):
+            if V < V_min - 1e-9:
+                continue
+            psi, u, besoin = self.equilibre_travers(float(V), Vw)
+            if psi is not None:
+                best = min(best, puissance_pour(besoin, u))
+        return best
+
+    def puissance_requise_debout(self, Vw):
+        """Puissance mini [W] pour une vitesse sur le fond > 0 face à Vw : au point fixe, la
+        poussée doit vaincre le vent sur l'aire frontale (la carène ne freine pas à u = 0)."""
+        return puissance_pour(P.CD_AIR * self.A_front * self._air(Vw), 0.0)
 
     def vitesse_utile(self, Vw=None):
         """dict(V, crabe [°], reserve [N]) : plus grande vitesse le long de la route (0 si aucune) ;
@@ -131,12 +167,12 @@ class Tenue:
         return dict(V=float(lo), marge=float(m0))
 
 
-def puissance_disponible(production, mauvais_mois=False):
+def puissance_disponible(production, mauvais_mois=False, marge_vagues=True):
     """Puissance électrique moyenne disponible pour la propulsion [W] : (production − charge de
-    bord) / 24 h, divisée par la marge pour les vagues. `production` en Wh/j (journée moyenne) ;
-    mauvais_mois : production × FACTEUR_MAUVAIS_MOIS. Jamais négative."""
+    bord) / 24 h, divisée par MARGE_VAGUES si marge_vagues. `production` en Wh/j (journée
+    moyenne) ; mauvais_mois : production × FACTEUR_MAUVAIS_MOIS. Jamais négative."""
     prod = production * (P.FACTEUR_MAUVAIS_MOIS if mauvais_mois else 1.0)
-    return max(0.0, prod - P.CHARGE_BORD) / 24.0 / P.MARGE_VAGUES
+    return max(0.0, prod - P.CHARGE_BORD) / 24.0 / (P.MARGE_VAGUES if marge_vagues else 1.0)
 
 
 def puissance_mini(tenue, critere, hi=2000.0):
@@ -157,7 +193,7 @@ def puissance_mini(tenue, critere, hi=2000.0):
 
 
 def puissances_minis(tenue):
-    """{critère: puissance mini [W]} pour les trois critères de vent."""
-    return dict(travers=puissance_mini(tenue, lambda t: t.vitesse_utile()["V"] >= P.V_UTILE_MIN),
-                debout_10=puissance_mini(tenue, lambda t: t.vent_debout(P.VENT_DEBOUT)["marge"] > 0),
-                debout_12=puissance_mini(tenue, lambda t: t.vent_debout(P.VENT_DEBOUT_FORT)["marge"] > 0))
+    """{critère: puissance mini [W]} pour les trois critères de vent (forme fermée)."""
+    return dict(travers=tenue.puissance_requise_travers(),
+                debout_10=tenue.puissance_requise_debout(P.VENT_DEBOUT),
+                debout_12=tenue.puissance_requise_debout(P.VENT_DEBOUT_FORT))

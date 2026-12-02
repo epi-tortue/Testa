@@ -5,6 +5,9 @@
     python3 comparer_concepts.py --optimiser    # phase 2 sur la sélection (reprise automatique)
     python3 comparer_concepts.py --sensibilite  # sensibilité du classement aux hypothèses
 
+Variante plateaux larges (refait la recherche, ce n'est pas une simple réévaluation) :
+    TESTA_PLATEAUX_MAX=1.2 TESTA_SORTIE=comparaison_concepts_plateaux120         python3 comparer_concepts.py --concepts C1 C1-court C1-bas C5
+
 Phase 1 : balayage Sobol par concept (même nombre de tirages, graine fixe), puis affinage CMA-ES
 court (même budget et même graine pour tous), meilleur GO.
 Phase 2 : run CMA-ES court, puis multi-départs, avec checkpoints par concept.
@@ -180,12 +183,13 @@ def resume_phase1(rs, ret, exp):
           f"{max(r['R_appendices'] / r['Rt'] for r in rs) * 100:.0f} % de la traînée : c'est le coefficient le plus incertain "
           "du bilan énergie (sans mesure, à caler).", "",
           f"Tenue de route : puissance disponible propre à chaque concept, (production − {P.CHARGE_BORD:.0f} Wh/j de charge de "
-          f"bord) / 24 h / {P.MARGE_VAGUES} (marge vagues), à caler ; journée moyenne pour les critères éliminatoires, mauvais "
-          f"mois (production × {P.FACTEUR_MAUVAIS_MOIS}) pour la pénalité douce. Aileron d'au moins {P.AILERON_AIRE_MIN} m² "
-          f"(à caler). Poussée calée sur "
-          f"{P.POUSSEE_REF:.0f} N à {P.PUISSANCE_REF:.0f} W par propulseur au point fixe (à caler). Vitesse utile ≥ "
-          f"{P.V_UTILE_MIN} m/s par travers de {P.VENT_TRAVERS:.0f} m/s et vitesse sur le fond > 0 face à {P.VENT_DEBOUT:.0f} m/s : "
-          f"éliminatoires ; face à {P.VENT_DEBOUT_FORT:.0f} m/s : pénalité douce. Les vagues ne sont comptées que par la marge.", ""]
+          f"bord) / 24 h, à caler. Seul critère éliminatoire : vitesse utile ≥ {P.V_UTILE_MIN} m/s par travers de "
+          f"{P.VENT_TRAVERS:.0f} m/s avec la puissance brute de la journée moyenne. Pénalités douces, {P.K_PUISSANCE_VENT:.0f} "
+          f"points par W manquant, avec la puissance divisée par {P.MARGE_VAGUES} (marge vagues) : le même travers, la face à "
+          f"{P.VENT_DEBOUT:.0f} m/s (journée moyenne) et la face à {P.VENT_DEBOUT_FORT:.0f} m/s (mauvais mois, production × "
+          f"{P.FACTEUR_MAUVAIS_MOIS}). Aileron d'au moins {P.AILERON_AIRE_MIN} m² (à caler). Poussée calée sur "
+          f"{P.POUSSEE_REF:.0f} N à {P.PUISSANCE_REF:.0f} W par propulseur au point fixe (à caler). Les vagues ne sont "
+          "comptées que par la marge.", ""]
     return "\n".join(l)
 
 
@@ -290,7 +294,7 @@ def sorties_phase2():
         F.gz_degrades(r, os.path.join(S.OPTIM, f"gz_degrades_{r['code']}.png"))
         F.coupes(r, os.path.join(S.OPTIM, f"coupes_{r['code']}.png"))
     F.gz_superposees(rs, os.path.join(S.OPTIM, "gz_intact.png"))
-    cols = [c for c in S.COLONNES if c[1] in ("go", "n_echecs", "score_prop", "production", "E_Wh_km", "F_lat", "v_utile", "derive_deg", "v_fond_12", "P_dispo", "P_dispo_mauvais", "aileron_aire", "gite_7",
+    cols = [c for c in S.COLONNES if c[1] in ("go", "n_echecs", "score_prop", "production", "E_Wh_km", "F_lat", "v_utile", "derive_deg", "v_fond_12", "P_dispo_brut", "P_dispo", "P_dispo_mauvais", "penalite_vent", "aileron_aire", "gite_7",
                                               "gite_10", "GZ_max", "GZ_min", "AVS", "GM0", "M", "KG", "aire_proj", "largeur_flottaison_retournee",
                                               "LOA", "largeur")]
     md = ["# Avant / après optimisation", ""]

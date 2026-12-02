@@ -346,24 +346,29 @@ K_PORTANCE_CARENE  = 1.0    # portance de la carène en dérive : K × π/2 ρ V
                             # (Jones, corps élancé, image de surface) [à caler]  [-]
 # Tenue de route par vent fort (manoeuvre.py), à la place d'un seuil de force latérale.
 # Puissance disponible pour les critères de vent : calculée PAR CONCEPT (evaluation.py),
-#   P = (production − CHARGE_BORD) / 24 h / MARGE_VAGUES.
+#   P = (production − CHARGE_BORD) / 24 h [/ MARGE_VAGUES].
 CHARGE_BORD        = 78.0   # consommation de bord hors propulsion : 114 Wh/j (docs S7)
                             # moins 36 Wh/j de servo de barre (plus de safran) [à caler] [Wh/j]
 FACTEUR_MAUVAIS_MOIS = 0.43 # production d'un mauvais mois / moyenne (octobre, docs S7) [-]
 MARGE_VAGUES       = 1.5    # la puissance utile est divisée par ce facteur pour couvrir
                             # la traînée ajoutée dans les vagues [à caler]      [-]
 VENT_TRAVERS       = 10.0   # vent de travers de calcul [cdc]                    [m/s]
-V_UTILE_MIN        = 0.3    # vitesse le long de la route, en crabe : éliminatoire [cdc] [m/s]
-VENT_DEBOUT        = 10.0   # vitesse sur le fond > 0 face à ce vent : éliminatoire [cdc] [m/s]
-VENT_DEBOUT_FORT   = 12.0   # ... face à celui-ci : pénalité douce [cdc]         [m/s]
-K_VENT_FORT        = 5.0    # points par N de poussée manquante face à VENT_DEBOUT_FORT
-                            # (même échelle que l'ancienne pénalité de force latérale) [à caler]
+V_UTILE_MIN        = 0.3    # vitesse le long de la route, en crabe [cdc]        [m/s]
+VENT_DEBOUT        = 10.0   # vitesse sur le fond > 0 face à ce vent [cdc]       [m/s]
+VENT_DEBOUT_FORT   = 12.0   # ... et face à celui-ci (mauvais mois) [cdc]        [m/s]
+# Seul critère ÉLIMINATOIRE : V utile >= V_UTILE_MIN par travers de VENT_TRAVERS, journée
+# moyenne, SANS marge vagues. Pénalités douces, proportionnelles à la puissance qui manque :
+#   travers avec marge vagues (journée moyenne), face à VENT_DEBOUT avec marge (journée
+#   moyenne), face à VENT_DEBOUT_FORT avec marge (mauvais mois).
+K_PUISSANCE_VENT   = 5.0    # points par W manquant, par critère [à caler]
 K_V_UTILE          = 1000.0 # points par m/s manquant sous V_UTILE_MIN [à caler]
 CRABE_MAX          = 60.0   # angle de crabe maxi                                [°]
 
 # ---- 5.3 Règlement, flottaison ----------------------------------------------------------
 RESERVE_ANTENNES_LOA = 0.03 # longueur réservée à ce qui dépasse [à caler]      [m]
-B_HORS_TOUT_MAX_PLATEAUX = 0.90    # concepts à plateaux [cdc : ~0,90]          [m]
+B_HORS_TOUT_MAX_PLATEAUX = float(os.environ.get("TESTA_PLATEAUX_MAX", 0.90))
+                                   # concepts à plateaux [cdc : ~0,90] ; variante de sensibilité
+                                   # par la variable d'environnement (héritée des processus fils) [m]
 ASSIETTE_MAX       = 5.0    # assiette au repos ; le modèle R0 ne la borne pas, or un
                             # concept libre peut piquer du nez [à caler]         [°]
 

@@ -169,7 +169,7 @@ def test_verdict_symetrique_egal_cercle():
 
 # ---- contraintes nouvelles ------------------------------------------------------------------------
 def test_loa_immersion_et_force_laterale(monkeypatch):
-    monkeypatch.setattr(P, "MARGE_VAGUES", 0.3)       # assez de puissance pour faire route
+    monkeypatch.setattr(P, "CHARGE_BORD", -20000.0)    # assez de puissance pour faire route à pleine vitesse
     d = CONCEPTS["C1"].depart
     r = evaluer("C1", d)
     assert r["LOA"] == pytest.approx(d["L_COQUE"] + P.RESERVE_ANTENNES_LOA, abs=1e-6)
@@ -254,13 +254,34 @@ def test_puissance_disponible():
     assert puissance_disponible(50.0) == 0.0
 
 
+def test_puissances_requises_forme_fermee():
+    """L'inverse exact de la poussée redonne la puissance mini trouvée par bissection."""
+    from coque.manoeuvre import poussee, puissance_pour, puissance_mini, Tenue
+    for u, p in ((0.0, 37.0), (0.8, 120.0)):
+        assert puissance_pour(poussee(u, p), u) == pytest.approx(p, rel=1e-6)
+    tn = Tenue(lambda u: 6.0 * u * u, lambda u: 1.0 * u * u, 0.8, 0.15, 0.25, 0.12, 0.03, 0.12, puissance=50.0)
+    bis = puissance_mini(tn, lambda t: t.vitesse_utile()["V"] >= P.V_UTILE_MIN)
+    assert tn.puissance_requise_travers() == pytest.approx(bis, abs=0.05)    # résolution de la bissection
+    bis = puissance_mini(tn, lambda t: t.vent_debout(P.VENT_DEBOUT)["marge"] > 0)
+    assert tn.puissance_requise_debout(P.VENT_DEBOUT) == pytest.approx(bis, abs=0.05)
+
+
+def test_seul_le_travers_est_eliminatoire(monkeypatch):
+    d = CONCEPTS["C1-bas"].depart
+    monkeypatch.setattr(P, "FACTEUR_MAUVAIS_MOIS", 0.0)   # rien face à 12 m/s : pénalité, pas NO-GO
+    r = evaluer("C1-bas", d)
+    assert r["manque_P_debout_12"] == pytest.approx(r["P_min_debout_12"])
+    assert r["penalite_vent"] >= P.K_PUISSANCE_VENT * r["P_min_debout_12"]
+    assert not any("debout" in n for n, *_ in r["contraintes"])
+
+
 def test_aileron_minimal_impose():
     for c in CONCEPTS.values():
         assert c.variables["AILERON_AIRE"][0] == P.AILERON_AIRE_MIN > 0
 
 
 def test_aileron_reduit_le_crabe(monkeypatch):
-    monkeypatch.setattr(P, "MARGE_VAGUES", 0.3)       # assez de puissance pour faire route
+    monkeypatch.setattr(P, "CHARGE_BORD", -20000.0)    # assez de puissance pour faire route à pleine vitesse
     d = CONCEPTS["C1-bas"].depart
     sans, avec = (evaluer("C1-bas", {**d, "AILERON_AIRE": s}) for s in (P.AILERON_AIRE_MIN, 0.08))
     assert avec["derive_deg"] < sans["derive_deg"]
