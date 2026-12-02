@@ -80,13 +80,18 @@ def section(asm, eq, x):
     for i, k in enumerate(asm.corps):
         p = coupe(k, x)
         if p is not None:
-            corps.append(dict(nom=k.nom, porte=i in eq["actifs"], yz=tour(p)))
+            corps.append(dict(nom=k.nom, porte=porte(asm, eq, i), yz=tour(p)))
     if asm.hauts_tuyeres:
         ty = [tour([(h[1], h[2] - P.TUYERE_DIAMETRE / 2)])[0] for h in asm.hauts_tuyeres[::2]]
     else:
         ty = []
     return dict(phi=eq["phi"], corps=corps, G=[eq["G"][1], eq["G"][2] - zf], B=[eq["B"][1], eq["B"][2] - zf],
                 tuyeres=ty, zw=zf, theta=eq["theta"], largeur=largeur_flottaison(asm, eq, x))
+
+
+def porte(asm, eq, i):
+    """Le corps i porte-t-il ? Une aile noyée (son vide est actif) ne porte plus que par sa paroi."""
+    return i in eq["actifs"] and getattr(asm, "vide_de", {}).get(i) not in eq["actifs"]
 
 
 def largeur_flottaison(asm, eq, x):
@@ -96,7 +101,9 @@ def largeur_flottaison(asm, eq, x):
     c, s = math.cos(r), math.sin(r)
     zf = eq["zw"] - x * math.tan(eq["theta"])
     y0, y1 = math.inf, -math.inf
-    for i in eq["actifs"]:
+    for i in range(len(asm.corps)):
+        if not porte(asm, eq, i):
+            continue
         p = coupe(asm.corps[i], x)
         if p is None:
             continue
@@ -133,8 +140,10 @@ def serialiser(res):
     out["masses"] = [dict(nom=m.name, kg=m.mass_kg, x=m.x, y=m.y, z=m.z) for m in asm.masses]
     out["volumes_L"] = {k.nom: 1000 * k.volume for k in asm.corps} | {"sous le dôme": 1000 * asm.v_dome}
     out["intact"] = courbe(res["intact"])
-    out["degrades"] = {c: {**courbe(v), "M": v["M"], "KG": v["KG"], "volume": v["volume"], "tous": v["tous"]}
+    out["degrades"] = {c: {**courbe(v), "M": v["M"], "KG": v["KG"], "volume": v["volume"], "tous": v["tous"],
+                           "eliminatoire": v.get("eliminatoire", True), "alerte": v.get("alerte", False)}
                        for c, v in res["degrades"].items()}
+    out["alertes"] = res.get("alertes", [])
     x = asm.coque.X_MAITRE * asm.coque.L_COQUE
     out["coupes"] = {"endroit": section(asm, d.rows[0], x), "retourne": section(asm, d.rows[-1], x),
                      "gite60": section(asm, d.rows[int(np.argmin(np.abs(d.phi - 60)))], x)}
@@ -171,7 +180,14 @@ COLONNES = [  # (titre, clé, facteur, format)
     ("Production (Wh/j)", "production", 1, ".0f"), ("Wh/km", "E_Wh_km", 1, ".2f"), ("Carène (N)", "R_carene", 1, ".2f"),
     ("Appendices (N)", "R_appendices", 1, ".2f"), ("Air (N)", "R_air", 1, ".2f"), ("Score Testa", "score_prop", 1, ".0f"),
     ("Surface au vent (m²)", "A_lat", 1, ".2f"), ("Force lat. 10 m/s (N)", "F_lat", 1, ".0f"),
-    ("Dérive (°)", "derive_deg", 1, ".0f"), ("Masse (kg)", "M", 1, ".1f"), ("Masse panneaux (kg)", "M_panneaux", 1, ".2f"),
+    ("V utile travers 10 m/s (m/s)", "v_utile", 1, ".2f"), ("Dérive en crabe (°)", "derive_deg", 1, ".0f"),
+    ("V fond debout 10 m/s (m/s)", "v_fond_10", 1, ".2f"), ("V fond debout 12 m/s (m/s)", "v_fond_12", 1, ".2f"),
+    ("Pénalité vent 12 m/s (pts)", "penalite_vent", 1, ".0f"),
+    ("P mini travers 0,3 m/s (W)", "P_min_travers", 1, ".0f"), ("P mini debout 10 m/s (W)", "P_min_debout_10", 1, ".0f"),
+    ("P mini debout 12 m/s (W)", "P_min_debout_12", 1, ".0f"),
+    ("Aileron (m²)", "aileron_aire", 1, ".3f"), ("Aileron prof. (cm)", "aileron_prof", 100, ".0f"),
+    ("Tirant d'eau maxi (m)", "tirant_eau_max", 1, ".2f"),
+    ("Masse (kg)", "M", 1, ".1f"), ("Masse panneaux (kg)", "M_panneaux", 1, ".2f"),
     ("KG (cm)", "KG", 100, ".1f"), ("Stratifié (m²)", "aire_strat", 1, ".2f"), ("Volumes creux", "n_creux", 1, "d"),
     ("Ouvertures vitales", "n_ouvertures", 1, "d"), ("Immersion tuyères 15° (cm)", "immersion_tuyeres", 100, ".1f"),
     ("LOA (m)", "LOA", 1, ".2f"), ("Largeur (m)", "largeur", 1, ".2f"),
@@ -188,7 +204,12 @@ def valeur(r, cle, f, fmt):
 
 def cellule_cas(r, cas):
     d = r["degrades"].get(cas)
-    return "-" if d is None else ("OK" if d["ok"] else "ÉCHEC")
+    if d is None:
+        return "-"
+    s = "OK" if d["ok"] else "ÉCHEC"
+    if not d.get("eliminatoire", True):
+        s += (" (alerte)" if d.get("alerte") else "") + f" {d['gz_min'] * 100:+.1f} cm"
+    return s
 
 
 def ecrire_tableaux(resultats, dossier, base="tableau"):

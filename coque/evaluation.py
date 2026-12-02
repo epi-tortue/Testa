@@ -18,14 +18,17 @@ from .composants import corps_loft
 from .concepts import CONCEPTS, Assemblage
 from .flottaison import Flotteur, eau_libre, volume_centroide
 from .gz import PointMass, total_mass_and_cg, roll_inertia
+from .manoeuvre import Tenue, puissances_minis
 from .propulsion import Propulsion
 from .stabilite import aire_gz, courbe_dense, equilibres_stables
 from .objectif import K_PENALITE, SCORE_INVALIDE
 
 CAS = {"D1": "Tous les trous bouchés", "D2": "Trous d'une seule aile bouchés",
-       "D3": "Volume scellé : 10 % d'eau", "D4": "Volume scellé : 25 % d'eau",
+       "D3": "Eau : 10 % d'un creux, 3 % réparti dans une mousse", "D4": "Volume creux : 25 % d'eau",
+       "D4m": "Mousse : 25 % d'eau concentrée (test extrême)",
        "D5": "+5 % de masse sur le pont", "D6": "+5 % de masse sous la coque",
        "D7": "Lest décalé de 3 cm", "D8": "Un plateau arraché"}
+NON_ELIMINATOIRES = ("D4m",)           # tests extrêmes : rapportés, signalés, jamais éliminatoires
 
 
 @dataclass
@@ -55,8 +58,10 @@ class Etat:
         return self.M + m, (self.M * self.cg + m * c) / (self.M + m)
 
     def equilibre(self, phi, pleines=(), theta0=0.0, zg=0.0):
+        """Une aile noyée garde son enveloppe et ajoute son vide (retranché) : seule sa paroi porte."""
         M, cg = self.charge(phi)
-        act = tuple(i for i in self.corps if i not in pleines)
+        vd = self.asm.vide_de
+        act = tuple(i for i in self.corps if i not in pleines or i in vd) + tuple(sorted(vd[i] for i in pleines if i in vd))
         return self.flot.equilibre(phi, M, cg, act, theta0, True, zg)
 
 
@@ -209,12 +214,22 @@ def etats_degrades(asm, cas, e0):
         return [("", avec(bouchees=frozenset(cotes)))]
     if cas == "D2":
         return [("", avec(bouchees=frozenset({+1}), symetrique=False))]
+    if cas == "D4m":                                    # mousse : 25 % concentrés, le plus loin possible
+        out = []
+        c0 = volume_centroide(asm.corps[0].v, asm.corps[0].f)[1]
+        for k in asm.corps:
+            if k.mousse:
+                V, c = volume_centroide(k.v, k.f)
+                phi = math.degrees(math.atan2(c[1] - c0[1], -(c[2] - c0[2])))   # « bas » = vers l'extérieur
+                ce = eau_libre(k.v, k.f, phi, P.EAU_D4_MOUSSE * V)
+                out.append((k.nom, avec(PointMass("eau " + k.nom, P.EAU_D4_MOUSSE * V * P.RHO_EAU, *ce))))
+        return out
     if cas in ("D3", "D4"):
         fr, out = (P.EAU_D3 if cas == "D3" else P.EAU_D4), []
         for k in asm.corps:
-            if k.mousse:                                # mousse gorgée : eau fixe, au centroïde
+            if k.mousse and cas == "D3":                # mousse : eau absorbée, répartie, au centroïde
                 V, c = volume_centroide(k.v, k.f)
-                out.append((k.nom, avec(PointMass("eau " + k.nom, fr * V * P.RHO_EAU, *c))))
+                out.append((k.nom, avec(PointMass("eau " + k.nom, P.EAU_D3_MOUSSE * V * P.RHO_EAU, *c))))
             elif k.caisson:
                 out.append((k.nom, avec(eau=(k.v, k.f, fr * k.volume))))
         if asm.v_dome > 1e-6:
@@ -250,13 +265,19 @@ def evaluer_degrades(asm, e0, pas=5.0):
     out = {}
     for cas in asm.concept.cas():
         vs = []
-        for lib, et in etats_degrades(asm, cas, e0):
+        etats = etats_degrades(asm, cas, e0)
+        if not etats:
+            continue
+        for lib, et in etats:
             v = verdict(et, pas)
             M, cg = et.charge(0.0)
             v.update(volume=lib, M=float(M), KG=float(cg[2]))
             vs.append(v)
         out[cas] = min(vs, key=lambda v: (v["ok"], v["gz_min"]))
         out[cas]["tous"] = {v["volume"]: v["ok"] for v in vs}
+        if cas in NON_ELIMINATOIRES:
+            out[cas]["eliminatoire"] = False
+            out[cas]["alerte"] = bool(not out[cas]["ok"] or out[cas]["gz_min"] < P.ALERTE_D4_MOUSSE)
     return out
 
 
@@ -279,7 +300,7 @@ def silhouette(asm, e0):
 # ------------------------------------------------------------------ évaluation
 def evaluer(code, val, pas=5.0, degrades=False, fin=False, phase2=False):
     """Évaluation complète d'un concept. `fin` = maillage complet ; `phase2` = score pénalisé par
-    les cas dégradés et la force latérale. Géométrie impossible -> score invalide."""
+    les cas dégradés éliminatoires. Géométrie impossible ou aménagement impossible -> score invalide."""
     con = CONCEPTS[code] if isinstance(code, str) else code
     res = dict(code=con.code, valeurs=dict(val), valide=False, go=False, score=SCORE_INVALIDE, raison="")
     if not P.section_valide(val["B_MAX"], val["CREUX"], val["DEADRISE"], val["FLARE"]):
@@ -296,7 +317,9 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     c = asm.coque
     ml, md = (0.0, 0.0) if fin else (P.MARGE_MAILLAGE, P.MARGE_MAILLAGE_DEG)
     asm.mk, asm.mc = P.MARGE_KG + ml, ml
-    asm.flotteur = Flotteur([(k.v, k.f) for k in asm.corps], P.RHO_EAU)
+    vides = [(i, k.vide) for i, k in enumerate(asm.corps) if k.vide is not None]
+    asm.vide_de = {i: len(asm.corps) + j for j, (i, _) in enumerate(vides)}
+    asm.flotteur = Flotteur([(k.v, k.f) for k in asm.corps] + [vd for _, vd in vides], P.RHO_EAU)
     et = etat_intact(asm)
     M, cg = et.M, et.cg
     res.update(asm=asm, M=float(M), KG=float(cg[2]), LCG=float(cg[0]))
@@ -323,7 +346,7 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
         h = Flotteur.hauteur(k.v, e0)
         garde = min(garde, float(h.min()))
         contact = min(contact, float(np.degrees(np.arctan2(np.clip(h, 0, None), np.abs(k.v[:, 1]) + 1e-9)).min()))
-    fard = (a_tot, h_lat, asm.aire_projetee(), fb + 0.5 * T)
+    fard = (a_tot, h_lat, asm.aire_plan(), fb + 0.5 * T)
     gite7 = gite10 = 0.0
     aire60 = math.inf
     for b in (d,) if et.symetrique else (d, g):
@@ -335,10 +358,6 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
         gite10 = max(gite10, W.gite_sous_vent(pd, gd, P.VENT_GITE, M, *fard))
         aire60 = min(aire60, aire_gz(pd, gd))
     F_lat = 0.5 * P.RHO_AIR * P.VENT_GITE ** 2 * P.CD_FARDAGE * a_tot
-    # dérive : équilibre entre force du vent et traînée transversale du plan immergé (le quillon
-    # est déjà dans la silhouette)
-    a_der = a_imm + sum(a.A_lat for a in asm.appendices if a.nom != "quillon")
-    v_der = math.sqrt(F_lat / (0.5 * P.RHO_EAU * P.CD_DERIVE * a_der))
 
     # ---- tuyères, longueur, largeur
     im = math.inf
@@ -350,6 +369,10 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     loa = x1 - x0 + P.RESERVE_ANTENNES_LOA
     largeur = 2 * max(float(np.abs(k.v[:, 1]).max()) for k in asm.corps)
 
+    if asm.aire_projetee() <= 0:
+        res.update(raison="aucune bande de panneaux (dessus du pont trop large pour la coque)", score=0.9 * SCORE_INVALIDE)
+        return res
+
     # ---- énergie
     v_q = sum(k.volume for k in asm.corps if k.nom == "quillon")
     prop = Propulsion(c.mesh, masse=M - P.RHO_EAU * v_q, x_cg=res["LCG"], deadrise_deg=asm.val["DEADRISE"],
@@ -360,6 +383,22 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
         return res
     e = prop.energie(P.V_CROISIERE, 1000.0)
     R_app = P.FACTEUR_TRAINEE_APPENDICES * sum(a.trainee(P.V_CROISIERE) for a in asm.appendices)
+
+    # ---- tenue de route par vent fort (le quillon est déjà dans la silhouette immergée)
+    def r_eau(u):
+        return prop.resistance(u)[0] - prop._r_air(u) if u > 1e-3 else 0.0
+
+    def r_app(u):
+        return P.FACTEUR_TRAINEE_APPENDICES * sum(a.trainee(u) for a in asm.appendices) if u > 1e-3 else 0.0
+    a_der = a_imm + sum(a.A_lat for a in asm.appendices if a.nom != "quillon")
+    tn = Tenue(r_eau, r_app, a_tot, prop.aire_frontale(), a_der, T, *asm.aileron)
+    vu = tn.vitesse_utile()
+    vd10, vd12 = tn.vent_debout(P.VENT_DEBOUT), tn.vent_debout(P.VENT_DEBOUT_FORT)
+    # valeur du critère : la vitesse ; sans solution, la poussée qui manque / 100 N (< 0, continu)
+    k_vu = vu["V"] if vu["V"] > 0 else min(0.0, vu["reserve"]) / 100.0
+    k_vd = vd10["V"] if vd10["V"] > 0 else vd10["marge"] / 100.0
+    pen_vent = P.K_VENT_FORT * max(0.0, -vd12["marge"])
+    pmin = puissances_minis(tn) if fin else {}             # rapport seulement (coûteux)
     Rt = e["Rt"] + R_app
     E_km = Rt * 1000.0 / (P.RENDEMENT_PROP * P.RENDEMENT_CHAINE) / 3600.0
     omb = asm.ombrage()
@@ -380,6 +419,8 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
           (f"gîte sous {P.VENT_MOYEN:.0f} m/s", gite7, P.GITE_MOYENNE_MAX, "<=", ka, "°", 1),
           ("franc-bord", fb, P.FRANC_BORD_MINI, ">=", kk, "cm", 100),
           ("immersion des tuyères", im, 0.0, ">=", kk, "cm", 100),
+          (f"vitesse utile, travers {P.VENT_TRAVERS:.0f} m/s", k_vu, P.V_UTILE_MIN, ">=", P.K_V_UTILE, "m/s", 1),
+          (f"vitesse sur le fond, debout {P.VENT_DEBOUT:.0f} m/s", k_vd, 0.0, ">=", P.K_V_UTILE, "m/s", 1),
           ("assiette au repos", abs(math.degrees(e0["theta"])), P.ASSIETTE_MAX, "<=", ka, "°", 1),
           ("LOA", loa, P.LOA_MAX, "<=", kk, "m", 1),
           ("largeur hors-tout", largeur, con.b_max + 2 * P.AILE_JEU - (P.MARGE_LARGEUR_RAPIDE if ml else 0.0), "<=", kk, "m", 1)]
@@ -398,6 +439,7 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     deficits = [(n, max(0.0, (s - x) if sens == ">=" else (x - s)) * k) for n, x, s, sens, k, _, _ in ct]
     pen = sum(p for _, p in deficits)
     viol = [n for n, p in deficits if p > 1e-9]
+    pen += pen_vent                                    # vent debout fort : pénalité douce, pas un NO-GO
     if not v["ok"] and not viol:
         viol.append("ne se redresse pas (équilibre stable hors de ±20°)")
         pen += P.PENALITE_CAS_DEGRADE
@@ -409,7 +451,11 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
                GZ_min_tot=gz_tot, AVS=v["AVS"], stable_90=bool(q90), contact=contact,
                periode_roulis=W.periode_roulis(roll_inertia(asm.masses, cg), M, gm0),
                assiette=math.degrees(e0["theta"]), immersion_tuyeres=im, LOA=loa, largeur=largeur,
-               A_lat=a_tot, F_lat=F_lat, derive_deg=math.degrees(math.atan2(v_der, P.V_CROISIERE)), v_derive=v_der,
+               A_lat=a_tot, F_lat=F_lat, derive_deg=vu["crabe"], v_utile=vu["V"], reserve_travers=vu["reserve"],
+               v_fond_10=vd10["V"], marge_debout_10=vd10["marge"], v_fond_12=vd12["V"], marge_debout_12=vd12["marge"],
+               penalite_vent=float(pen_vent), P_min_travers=pmin.get("travers"), P_min_debout_10=pmin.get("debout_10"),
+               P_min_debout_12=pmin.get("debout_12"), aileron_aire=asm.aileron[0], aileron_prof=asm.aileron[1],
+               tirant_eau_max=T + asm.aileron[1], aire_plan=asm.aire_plan(),
                hydro=h, Rt=float(Rt), R_air=float(e["R_air"]), R_appendices=float(R_app),
                R_carene=float(e["Rt"] - e["R_air"]), E_Wh_km=float(E_km), aire_proj=asm.aire_projetee(),
                aire_dev=asm.aire_developpee(), production=float(prod), perte_ombrage=1 - utile / asm.aire_projetee(),
@@ -418,10 +464,11 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
                jours_bouchage=asm.jours_bouchage)
     if degrades:
         res["degrades"] = dg = evaluer_degrades(asm, e0, pas)
-        res["n_echecs"] = sum(not x["ok"] for x in dg.values())
+        elim = {c: x for c, x in dg.items() if c not in NON_ELIMINATOIRES}
+        res["n_echecs"] = sum(not x["ok"] for x in elim.values())
+        res["alertes"] = [c for c, x in dg.items() if x.get("alerte")]
         res["penalite_degrades"] = float(sum(P.PENALITE_CAS_DEGRADE + kk * x["deficit"]
-                                             for x in dg.values() if not x["ok"]))
-        res["penalite_force"] = float(P.K_FORCE_LATERALE * max(0.0, F_lat - P.SEUIL_FORCE_LATERALE))
+                                             for x in elim.values() if not x["ok"]))
         if phase2:
-            res["score"] -= res["penalite_degrades"] + res["penalite_force"]
+            res["score"] -= res["penalite_degrades"]
     return res

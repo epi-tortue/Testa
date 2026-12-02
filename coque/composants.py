@@ -27,6 +27,7 @@ class Corps:
     mousse: bool = False                # volume scellé plein : D3/D4
     caisson: bool = False               # volume scellé creux : D3/D4, eau libre
     plateau: bool = False
+    vide: tuple | None = None           # (sommets, faces retournées) : vide d'une aile noyée
     masses: list = field(default_factory=list)      # masses solidaires du corps
 
     @property
@@ -72,9 +73,32 @@ def corps_loft(nom, anneaux, **kw):
 
 
 def pont_z(coque, x, y):
-    """Cote du pont bombé en (x, y)."""
-    b = np.maximum(np.interp(x, coque.X, coque.B_loc), 1e-9)
-    return coque.CREUX + coque.HAUTEUR_BOMBE * np.clip(1.0 - (np.asarray(y) / b) ** 2, 0.0, None)
+    """Cote du pont en (x, y), lue sur les anneaux de la coque (trapèze ou pont bombé) ; CREUX
+    au-delà du livet. x scalaire ou tableau, y scalaire."""
+    xs = np.atleast_1d(np.asarray(x, float))
+    X = coque.anneaux[:, 0, 0]
+    out = np.empty(len(xs))
+    for j, u in enumerate(xs):
+        i = int(np.clip(np.searchsorted(X, u), 1, len(X) - 1))
+        t = float(np.clip((u - X[i - 1]) / (X[i] - X[i - 1]), 0.0, 1.0))
+        r = (1 - t) * coque.anneaux[i - 1] + t * coque.anneaux[i]
+        h = r[r[:, 2] >= coque.CREUX - 1e-6]
+        o = np.argsort(h[:, 1])
+        out[j] = np.interp(y, h[o, 1], h[o, 2], left=coque.CREUX, right=coque.CREUX)
+    return out if np.ndim(x) else float(out[0])
+
+
+def bande_pont(coque):
+    """(x0, x1, largeur) de la bande de panneaux du pont trapézoïdal : stations où le dessus a
+    sa pleine largeur, moins LONG_TRAPPE à l'avant (même règle qu'energie.bande_pont, mais avec la
+    largeur de dessus de cette coque). None sans bande."""
+    w = coque.PONT_DESSUS
+    if w <= 0:
+        return None
+    x = coque.X[coque.demi_dessus >= w / 2 - 1e-9]
+    if len(x) == 0 or x[0] + P.LONG_TRAPPE >= x[-1]:
+        return None
+    return float(x[0] + P.LONG_TRAPPE), float(x[-1]), float(w)
 
 
 def bande(nom, aire, dev, c, s, y0, y1, z):
@@ -109,6 +133,16 @@ class AilesInondables:
                 if self.fentes:
                     trou[1] = s * (np.interp(trou[0], xs, y_in) + P.C3_RETRAIT_FENTE)
                 k.trou = trou
+                # vide intérieur (paroi EP_PAROI_AILE sans mousse, comme ailes.py) : noyée, l'aile
+                # porte encore par sa paroi ; le vide est retranché (faces retournées)
+                e = P.EP_PAROI_AILE
+                xi = xs.copy()
+                xi[0] += e
+                xi[-1] -= e
+                ci = ((y_in + e, zt - e), (y_in + ailes.largeur - e, zt - e), (y_in + ailes.largeur - e, ze + e),
+                      (y_in + e, zi + e))
+                vd = corps_loft("vide", np.stack([np.column_stack([xi, s * y, np.full_like(xi, z)]) for y, z in ci], axis=1))
+                k.vide = (vd.v, vd.f[:, ::-1].copy())
             cg = volume_centroide(k.v, k.f)[1]
             k.masses.append(PointMass(k.nom, ailes.aire_coque(s) * P.M_SURF_AILE, *ailes.centroide(s)))
             if not inond and not self.creuses:
@@ -145,14 +179,17 @@ class AilesScellees(AilesInondables):
 
 
 class PanneauxPont:
-    """Panneaux souples sur le pont bombé (tout le pont, comme energie.surface_panneaux)."""
+    """Panneaux sur la bande plate du pont trapézoïdal (les flancs ne portent rien)."""
 
     def ajouter(self, a, val):
-        m, idx = a.coque.mesh, np.flatnonzero(a.coque.face_pont)
-        ar, n = m.area_faces[idx], m.face_normals[idx]
-        c = (m.triangles_center[idx] * ar[:, None]).sum(0) / ar.sum()
-        a.panneaux.append(Panneau("pont", float((ar * np.abs(n[:, 2])).sum()), float(ar.sum()),
-                                  (c[0], 0.0, c[2] + 0.005)))
+        c = a.coque
+        b = bande_pont(c)
+        if b is None:
+            return
+        x0, x1, w = b
+        A = w * (x1 - x0)
+        z = float(pont_z(c, 0.5 * (x0 + x1), 0.0))
+        a.panneaux.append(Panneau("pont", A, A, (0.5 * (x0 + x1), 0.0, z + 0.005)))
 
 
 class Crete:
@@ -174,8 +211,16 @@ class Crete:
         zt = c.CREUX + c.HAUTEUR_BOMBE + hx
         wt = w * P.CRETE_DEPOUILLE
         o = np.ones_like(xs)
-        # dessous : suit le pont (9 points, une corde passerait dans le dôme)
-        dessous = [(y, pont_z(c, xs, y) + P.AILE_JEU) for y in np.linspace(-w / 2, w / 2, 9)]
+        # dessous : suit le pont (9 points). Le pont est convexe : une corde entre deux points posés
+        # dessus passerait dedans. Chaque point prend donc le maximum du pont sur ses voisins (en y et
+        # sur les stations voisines) : enveloppe garantie, quel que soit le pont (trapèze ou bombé).
+        ys = np.linspace(-w / 2, w / 2, 9)
+        yf = np.linspace(-w / 2, w / 2, 65)
+        Z = np.array([pont_z(c, xs, y) for y in yf]).T                   # (stations, y fins)
+        Z = np.maximum(Z, np.maximum(np.roll(Z, 1, 0), np.roll(Z, -1, 0)))
+        Z[0], Z[-1] = Z[:2].max(0), Z[-2:].max(0)
+        pas = ys[1] - ys[0]
+        dessous = [(y, Z[:, np.abs(yf - y) <= pas + 1e-9].max(1) + P.AILE_JEU) for y in ys]
         contour = [(w / 2 * 1.0, dessous[-1][1]), (wt / 2, zt), (-wt / 2, zt)] + dessous[:-1]
         an = np.stack([np.column_stack([xs, y * o, z]) for y, z in contour], axis=1)
         k = corps_loft("crête", an, mousse=not self.creuse, caisson=self.creuse)
@@ -258,6 +303,22 @@ class Tuyeres:
                                           P.CD_FORME_TUYERE, D * L))
             a.appendices.append(Appendice("support", 2 * hs * P.SUPPORT_CORDE, P.SUPPORT_CORDE,
                                           hs * P.SUPPORT_EPAISSEUR, P.CD_FORME_SUPPORT, hs * P.SUPPORT_CORDE))
-        if P.AILERON_SURFACE > 0:
-            a.appendices.append(Appendice("ailerons", 2 * P.AILERON_SURFACE, 0.1, 0.0, 0.0, P.AILERON_SURFACE))
         a.x_max = x + L / 2
+
+
+class Aileron:
+    """Aileron dans l'axe sous la quille, bord d'attaque incliné de AILERON_FLECHE, corde constante.
+    Mince : compté comme appendice (traînée, surface latérale) et comme masse, pas comme volume."""
+
+    def ajouter(self, a, val):
+        S, b = val.get("AILERON_AIRE", 0.0), val.get("AILERON_PROF", 0.0)
+        a.aileron = (0.0, 0.0)
+        if S <= 1e-4 or b <= 0:
+            return
+        c = a.coque
+        corde = S / b
+        x = P.AILERON_X_FRAC * c.L_COQUE
+        zq = float(np.interp(x, c.X, c.z_quille))
+        a.aileron = (S, b)
+        a.masses.append(PointMass("aileron", S * P.M_SURF_AILERON, x, 0.0, zq - b / 2))
+        a.appendices.append(Appendice("aileron", 2 * S, corde, P.AILERON_EP_REL * corde * b, P.CD_FORME_AILERON, S))

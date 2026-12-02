@@ -25,13 +25,16 @@ def ref():
         return json.load(fh)
 
 
-# ---- non-régression de R0 (valeurs relevées sur origin/main 7ae737e, avant tout changement) ----
-@pytest.mark.parametrize("kw, attendu", [({}, 305.50300666406724),
-                                         (dict(pas=5.0, assiette_libre=True), 305.50295475554276)])
+# ---- non-régression de R0 (valeurs relevées sur la branche pont-trapeze 8bc3152, avant tout
+# changement de la comparaison ; sur origin/main 7ae737e c'était 305,503 et GO). La coque de
+# référence y est NO-GO : largeur mesurée 0,837 m (pont trapèze, tumblehome).
+@pytest.mark.parametrize("kw, attendu", [({}, -563.8413062451773),
+                                         (dict(pas=5.0, assiette_libre=True), -563.8457051130121)])
 def test_r0_historique_inchange(ref, kw, attendu):
     r = evaluer_r0(ref, **kw)
     assert r["score"] == pytest.approx(attendu, rel=1e-9)
-    assert r["stab"]["go"] and r["stab"]["raison"] == "" and r["penalite"] == 0.0
+    assert not r["stab"]["go"] and r["stab"]["raison"] == "largeur hors-tout 0.837 m > 0.80 m"
+    assert r["penalite"] == pytest.approx(749.9124796390699, rel=1e-9)
 
 
 def test_concept_r0_part_de_la_reference(ref):
@@ -125,9 +128,9 @@ def test_ailes_scellees_restent_a_l_envers():
 
 # ---- cas dégradés --------------------------------------------------------------------------------
 def test_cas_applicables():
-    assert CONCEPTS["R0"].cas() == ["D1", "D2", "D3", "D4", "D5", "D6", "D7"]
+    assert CONCEPTS["R0"].cas() == ["D1", "D2", "D3", "D4", "D4m", "D5", "D6", "D7"]
     assert "D2" not in CONCEPTS["C4"].cas() and "D1" in CONCEPTS["C4"].cas()
-    assert CONCEPTS["C2"].cas() == ["D3", "D4", "D5", "D6", "D7"]
+    assert CONCEPTS["C2"].cas() == ["D3", "D4", "D4m", "D5", "D6", "D7"]
     assert CONCEPTS["C1"].cas()[-1] == "D8"
 
 
@@ -138,7 +141,18 @@ def test_effet_des_cas_sur_la_masse():
     assert dg["D8"]["M"] < r["M"]
     crete = next(k for k in a.corps if k.nom == "crête")
     e = dict(etats_degrades(a, "D3", r["e0"]))["crête"]
-    assert e.M == pytest.approx(r["M"] + 0.10 * crete.volume * P.RHO_EAU)
+    assert e.M == pytest.approx(r["M"] + P.EAU_D3_MOUSSE * crete.volume * P.RHO_EAU)
+    # D4m : 25 % concentrés dans le haut de la crête, rapporté mais jamais éliminatoire
+    e = dict(etats_degrades(a, "D4m", r["e0"]))["crête"]
+    eau = next(m for m in e.masses if m.name == "eau crête")
+    assert eau.mass_kg == pytest.approx(P.EAU_D4_MOUSSE * crete.volume * P.RHO_EAU)
+    assert eau.z > volume_centroide(crete.v, crete.f)[1][2]
+    assert dg["D4m"]["eliminatoire"] is False
+    assert r["n_echecs"] == sum(not x["ok"] for c, x in dg.items() if c != "D4m")
+    # D3/D4 du pont intérieur : l'eau reste sous le dôme (hypothèse de base)
+    assert P.EAU_PONT_CLOISONNE
+    e = dict(etats_degrades(a, "D3", r["e0"]))["pont intérieur"]
+    assert e.eau[2] == pytest.approx(P.EAU_D3 * a.v_dome) and e.eau[0][:, 2].min() >= a.coque.CREUX - 1e-6
     # lest décalé : gîte permanente non nulle, mais faible
     assert 0 < abs(dg["D7"]["stables"][0]) < P.ANGLE_DROIT
 
@@ -162,6 +176,7 @@ def test_loa_immersion_et_force_laterale():
     assert r["immersion_tuyeres"] > 0 and r["R_appendices"] > 0
     haut = evaluer("C1", {**d, "CRETE_HAUTEUR": 0.45})
     assert haut["F_lat"] > r["F_lat"] and haut["derive_deg"] > r["derive_deg"]
+    assert haut["v_utile"] <= r["v_utile"]
     assert r["F_lat"] == pytest.approx(0.5 * P.RHO_AIR * P.VENT_GITE ** 2 * P.CD_FARDAGE * r["A_lat"])
 
 
@@ -178,3 +193,72 @@ def test_maillage_rapide_proche_du_complet():
         # le maillage rapide est surcoté de MARGE_MAILLAGE sur KG
         assert a["GZ_min"] == pytest.approx(b["GZ_min"], abs=2.5e-3)
         assert a["score_prop"] == pytest.approx(b["score_prop"], rel=0.01)
+
+
+# ---- rebase sur le pont trapézoïdal ---------------------------------------------------------------
+def test_pont_z_suit_le_maillage():
+    from coque.composants import pont_z
+    c = Assemblage(CONCEPTS["R0"], CONCEPTS["R0"].depart, fin=True).coque
+    i = len(c.X) // 2
+    r = c.anneaux[i]
+    h = r[r[:, 2] >= c.CREUX - 1e-6]
+    for y, z in h[:, 1:]:
+        assert pont_z(c, c.X[i], y) == pytest.approx(z, abs=1e-9)
+    assert pont_z(c, c.X[i], 0.0) == pytest.approx(c.CREUX + c.HAUTEUR_BOMBE)
+
+
+def test_panneaux_sur_la_bande_du_pont():
+    from coque.energie import aire_bande_pont
+    a = Assemblage(CONCEPTS["R0"], CONCEPTS["R0"].depart, fin=True)
+    pont = next(p for p in a.panneaux if p.nom == "pont")
+    assert pont.aire_proj == pytest.approx(aire_bande_pont(a.coque))        # même règle que energie.py
+
+
+def test_aile_noyee_porte_par_sa_paroi():
+    r = evaluer("R0", CONCEPTS["R0"].depart)
+    a = r["asm"]
+    i = next(i for i, k in enumerate(a.corps) if k.inondable and k.cote > 0)
+    vd = a.flotteur.corps[a.vide_de[i]]
+    v_vide = volume_centroide(*vd)[0]
+    assert v_vide < 0                                                      # faces retournées : retranché
+    paroi = a.corps[i].volume + v_vide
+    assert 0 < paroi < 0.1 * a.corps[i].volume
+    et = etats_degrades(a, "D5", r["e0"])[0][1]
+    sec, noye = et.equilibre(170.0), et.equilibre(170.0, pleines={i})
+    assert a.vide_de[i] in noye["actifs"] and i in noye["actifs"]
+    assert sec["V"] == pytest.approx(noye["V"], rel=1e-6)                   # même déplacement, autre carène
+
+
+def test_masses_logees_comme_masses_py():
+    from coque.masses import lest_z, poser_batteries
+    a = Assemblage(CONCEPTS["R0"], CONCEPTS["R0"].depart, fin=True)
+    c, v = a.coque, a.val
+    m = {q.name: q for q in a.masses}
+    z_lest, z_dessus = lest_z(c, c.X_MAITRE * c.L_COQUE, v["LEST"])
+    assert m["lest interne"].z == pytest.approx(z_lest)
+    assert m["batteries"].z == pytest.approx(poser_batteries(c, c.X_MAITRE * c.L_COQUE, z_dessus)[0])
+
+
+def test_poussee_calee_et_decroissante():
+    from coque.manoeuvre import poussee
+    assert poussee(0.0, 2 * P.PUISSANCE_REF) == pytest.approx(2 * P.POUSSEE_REF, rel=1e-6)
+    assert poussee(1.0, 200.0) < poussee(0.0, 200.0) and poussee(0.0, 400.0) > poussee(0.0, 200.0)
+
+
+def test_aileron_reduit_le_crabe():
+    d = CONCEPTS["C1-bas"].depart
+    sans, avec = (evaluer("C1-bas", {**d, "AILERON_AIRE": s}) for s in (0.0, 0.08))
+    assert avec["derive_deg"] < sans["derive_deg"]
+    assert avec["R_appendices"] > sans["R_appendices"] and avec["M"] > sans["M"]
+    assert avec["tirant_eau_max"] == pytest.approx(avec["T"] + d["AILERON_PROF"])
+
+
+def test_criteres_de_vent_eliminatoires():
+    d = CONCEPTS["C1-bas"].depart
+    sauve = P.PUISSANCE_VENT
+    try:
+        P.PUISSANCE_VENT = 5.0
+        r = evaluer("C1-bas", d)
+    finally:
+        P.PUISSANCE_VENT = sauve
+    assert not r["go"] and "vitesse" in r["raison"] and r["penalite_vent"] > 0

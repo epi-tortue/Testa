@@ -14,7 +14,9 @@ ORDRE = ["R0", "C3", "C4", "C2", "C1", "C1-court", "C1-bas", "C5"]
 COULEUR = dict(zip(ORDRE, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
 COULEUR["R0-S"], COULEUR["R0-SC"] = "#666666", "#9c9c9c"
 TRAIT = dict(zip(ORDRE, ["-", "--", "-.", "-", "-", "--", "-.", ":"]))
-COUL_CAS = dict(zip(CAS, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
+COUL_CAS = dict(zip([c for c in CAS if c != "D4m"],
+                    ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
+COUL_CAS["D4m"] = COUL_CAS["D4"]        # version extrême de D4 : même teinte, trait mixte
 ENCRE, ENCRE2 = "#191919", "#666666"
 EAU, OK, KO = "#cce3fd", "#0aac23", "#dc3c3d"
 
@@ -69,8 +71,10 @@ def gz_degrades(r, chemin, titre=None):
             continue
         q = np.array(d["points"])
         lib = f"{c} {CAS[c]}" + (f" ({d['volume']})" if d.get("volume") else "")
-        ax.plot(q[:, 0], q[:, 1] * 100, "-" if d["ok"] else "--", color=COUL_CAS[c], lw=1.8,
-                label=f"{lib} : {'se redresse' if d['ok'] else 'NE SE REDRESSE PAS'}")
+        extreme = d.get("eliminatoire", True) is False
+        ax.plot(q[:, 0], q[:, 1] * 100, "-." if extreme else "-" if d["ok"] else "--", color=COUL_CAS[c],
+                lw=1.4 if extreme else 1.8,
+                label=f"{lib} : {'se redresse' if d['ok'] else 'NE SE REDRESSE PAS'}" + (" (non éliminatoire)" if extreme else ""))
         if "points_bab" in d:
             q = np.array(d["points_bab"])
             ax.plot(q[:, 0], q[:, 1] * 100, ":", color=COUL_CAS[c], lw=1.4)
@@ -150,11 +154,14 @@ def heatmap(rs, chemin, titre="Le bateau se redresse-t-il ? (concepts × cas dé
         for j, c in enumerate(["intact"] + cas):
             d = r["intact"] if c == "intact" else r["degrades"].get(c)
             coul, t = ("#efefef", "s.o.") if d is None else ((OK, "oui") if d["ok"] else (KO, "NON"))
+            if d is not None and not d["ok"] and d.get("eliminatoire", True) is False:
+                coul, t = ENCRE2, "non\n(extrême)"        # test extrême : pas une élimination
             ax.add_patch(plt.Rectangle((j + 0.03, i + 0.05), 0.94, 0.90, color=coul, lw=0))
             ax.text(j + 0.5, i + 0.5, t, ha="center", va="center", fontsize=9, fontweight="bold",
                     color=ENCRE2 if d is None else "white")
     ax.set_yticks(np.arange(len(rs)) + 0.5, [f"{r['code']} ({r['n_echecs']} échec{'s' if r['n_echecs'] > 1 else ''})" for r in rs])
-    noms = {"D1": "trous\nbouchés", "D2": "une aile\nbouchée", "D3": "10 %\nd'eau", "D4": "25 %\nd'eau", "D5": "masse\npont",
+    noms = {"D1": "trous\nbouchés", "D2": "une aile\nbouchée", "D3": "eau 10 %\nmousse 3 %", "D4": "creux\n25 %",
+            "D4m": "mousse 25 %\nextrême", "D5": "masse\npont",
             "D6": "masse\nsous coque", "D7": "lest\ndécalé", "D8": "plateau\narraché"}
     ax.set_xticks(np.arange(len(cas) + 1) + 0.5, ["intact"] + [f"{c}\n{noms[c]}" for c in cas])
     ax.xaxis.tick_top()

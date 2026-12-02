@@ -314,19 +314,46 @@ TUYERE_D_MOYEU     = 0.035  # moyeu [à caler]                                  
 CD_FORME_TUYERE    = 0.20   # traînée de forme, aire frontale anneau + moyeu [à caler]
 CD_FORME_SUPPORT   = 0.10   # traînée de forme, aire frontale du support [à caler]
 CD_FORME_QUILLON   = 0.05   # traînée de forme, aire frontale du quillon [à caler]
-AILERON_SURFACE    = 0.0    # dérives fixes : aucune dans la propulsion commune  [m2]
 FACTEUR_TRAINEE_APPENDICES = 1.0   # multiplicateur (étude de sensibilité)      [-]
+# Poussée : disque actif (quantité de mouvement) sur l'aire de la tuyère, calé sur un point fixe.
+POUSSEE_REF        = 23.0   # poussée au point fixe d'UN propulseur...           [N]
+PUISSANCE_REF      = 100.0  # ... à cette puissance électrique [à caler : ordre de grandeur
+                            # des courbes T200 sous 16 V, environ 2,3 kgf à 100 W] [W]
+
+# ---- 5.1 bis Aileron : variable de chaque concept ---------------------------------------
+# Un aileron dans l'axe, bord d'attaque incliné (laisse glisser algues et filins), corde
+# constante : parallélogramme. Surface nulle = pas d'aileron.
+VARIABLES_AILERON  = {"AILERON_AIRE": (0.0, 0.12),    # surface latérale         [m2]
+                      "AILERON_PROF": (0.05, 0.15)}   # profondeur sous la quille, 15 cm maxi [cdc] [m]
+AILERON_REF        = {"AILERON_AIRE": 0.04, "AILERON_PROF": 0.15}   # point de départ
+AILERON_FLECHE     = 45.0   # inclinaison du bord d'attaque [à caler]            [°]
+AILERON_X_FRAC     = 0.55   # centre de l'aileron / L, en arrière du CG [à caler] [-]
+AILERON_EP_REL     = 0.12   # épaisseur relative du profil [à caler]            [-]
+M_SURF_AILERON     = 6.0    # masse par m² de surface latérale (stratifié plein
+                            # d'environ 4 mm) [à caler]                          [kg/m2]
+CD_FORME_AILERON   = 0.05   # traînée de forme, aire frontale [à caler]          [-]
+CL_MAX_AILERON     = 0.9    # décrochage d'une dérive de faible allongement [à caler] [-]
+E_OSWALD_AILERON   = 0.9    # [à caler]                                         [-]
+# allongement effectif = 2 × profondeur² / surface : la coque fait plaque de bout (image)
 GITE_IMMERSION_MOTEURS = 15.0      # haut des tuyères immergé jusque-là [cdc : 15-20] [°]
 
 # ---- 5.2 Vent ------------------------------------------------------------------------
 ANTENNES_AIRE      = 0.02   # surface latérale des antennes [à caler]           [m2]
 ANTENNES_Z         = 0.25   # centre au-dessus du pont [à caler]                [m]
 CD_DERIVE          = 1.0    # traînée transversale de la carène (plaque) [à caler]
-SEUIL_FORCE_LATERALE = float(os.environ.get("TESTA_SEUIL_FORCE", 40.0))
-                            # (variable d'environnement : étude du seuil, voir README)
-                            # force latérale sous VENT_GITE au-delà de laquelle l'objectif
-                            # de la phase 2 est pénalisé [à caler]               [N]
-K_FORCE_LATERALE   = 5.0    # 40 N de trop = 200 points = 1 cm de GZ manquant [à caler] [points/N]
+K_PORTANCE_CARENE  = 1.0    # portance de la carène en dérive : K × π/2 ρ V² T² × angle
+                            # (Jones, corps élancé, image de surface) [à caler]  [-]
+# Tenue de route par vent fort (manoeuvre.py), à la place d'un seuil de force latérale.
+PUISSANCE_VENT     = 200.0  # puissance électrique des deux propulseurs par vent fort :
+                            # 480 Wh de batterie tiennent environ 2,4 h [à caler] [W]
+VENT_TRAVERS       = 10.0   # vent de travers de calcul [cdc]                    [m/s]
+V_UTILE_MIN        = 0.3    # vitesse le long de la route, en crabe : éliminatoire [cdc] [m/s]
+VENT_DEBOUT        = 10.0   # vitesse sur le fond > 0 face à ce vent : éliminatoire [cdc] [m/s]
+VENT_DEBOUT_FORT   = 12.0   # ... face à celui-ci : pénalité douce [cdc]         [m/s]
+K_VENT_FORT        = 5.0    # points par N de poussée manquante face à VENT_DEBOUT_FORT
+                            # (même échelle que l'ancienne pénalité de force latérale) [à caler]
+K_V_UTILE          = 1000.0 # points par m/s manquant sous V_UTILE_MIN [à caler]
+CRABE_MAX          = 60.0   # angle de crabe maxi                                [°]
 
 # ---- 5.3 Règlement, flottaison ----------------------------------------------------------
 RESERVE_ANTENNES_LOA = 0.03 # longueur réservée à ce qui dépasse [à caler]      [m]
@@ -365,11 +392,16 @@ OMBRAGE            = 1.0    # 1 = perte de vue du ciel par la crête / le dôme 
                             # calculée sur la section) ; 0 = ignorée
 
 # ---- 5.7 Cas dégradés -------------------------------------------------------------------
-EAU_D3, EAU_D4     = 0.10, 0.25    # fraction du volume scellé [cdc]
+EAU_D3, EAU_D4     = 0.10, 0.25    # volumes creux : fraction du volume, eau libre [cdc]
+EAU_D3_MOUSSE      = 0.03   # volumes en mousse : eau absorbée, répartie dans la mousse,
+                            # éliminatoire [cdc]                                 [-]
+EAU_D4_MOUSSE      = 0.25   # ... concentrée dans la tranche la plus éloignée du centre de
+                            # carène : test extrême, NON éliminatoire [cdc]      [-]
+ALERTE_D4_MOUSSE   = 0.01   # D4m signalé si son GZ minimal robuste passe sous cette marge [m]
 FOULING_FRAC       = 0.05   # D5, D6 [cdc]
 DECALAGE_LEST      = 0.03   # D7 [cdc]                                          [m]
-EAU_PONT_CLOISONNE = False  # D3/D4 du pont intérieur : False = l'eau court dans toute la coque
-                            # (un seul volume creux), True = elle reste sous le dôme
+EAU_PONT_CLOISONNE = True   # D3/D4 du pont intérieur : True = l'eau reste sous le dôme
+                            # (hypothèse de base [cdc]), False = elle court dans toute la coque
 ANGLE_DROIT        = 20.0   # un cas dissymétrique (D2, D7, D8...) laisse une gîte permanente :
                             # l'équilibre doit être unique et à moins de cet angle [à caler] [°]
 PENALITE_CAS_DEGRADE = 300.0       # par cas en échec, plus 200 points par cm de GZ manquant :
