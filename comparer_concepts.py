@@ -160,7 +160,7 @@ def resume_phase1(rs, ret, exp):
     l = ["# Résultats de la phase 1", "",
          f"*{pv['date']}, commit {pv['commit']}, {pv.get('n_sobol')} tirages Sobol par concept, graine {pv.get('graine')}.*", "",
          S.tableau_transpose(rs), "", "## Ce que montrent les résultats", ""]
-    if P.B_HORS_TOUT_MAX_PLATEAUX > 0.90 + 1e-9:
+    if P.B_HORS_TOUT_MAX_PLATEAUX > P.B_HORS_TOUT_MAX_CONCEPTS + 1e-9:
         l[4:4] = [f"> **Variante plateaux larges (jusqu'à {P.B_HORS_TOUT_MAX_PLATEAUX:.2f} m hors-tout).** La tenue "
                   "structurelle des plateaux n'est PAS modélisée : ni les chocs de vagues sur les plateaux en "
                   "porte-à-faux, ni leur flexion, ni le renfort qu'il faudrait (seule la masse surfacique des plateaux "
@@ -168,7 +168,7 @@ def resume_phase1(rs, ret, exp):
     for r in sorted(rs, key=lambda r: (not r["go"], r["n_echecs"], -r["score_prop"])):
         ech = [c for c, d in r["degrades"].items() if not d["ok"] and d.get("eliminatoire", True)]
         b = r["balayage"]
-        d4m = r["degrades"].get("D4m")
+        d4m, d4mc = r["degrades"].get("D4m"), r["degrades"].get("D4mc")
         l.append(f"- **{r['code']} – {r['nom']}** : {'GO' if r['go'] else 'NO-GO (' + r['raison'] + ')'}, score "
                  f"{r['score_prop']:.0f}, vitesse utile {r['v_utile']:.2f} m/s par travers de 10 m/s"
                  + (f" (crabe {r['derive_deg']:.0f}°)" if r.get('derive_deg') is not None else "")
@@ -177,6 +177,8 @@ def resume_phase1(rs, ret, exp):
                  + (f"Ne se redresse plus dans {', '.join(ech)}. " if ech else "Se redresse dans tous les cas dégradés éliminatoires. ")
                  + (f"Test extrême D4m : {'tenu' if d4m['ok'] else 'NON tenu'}, GZ minimal {d4m['gz_min'] * 100:+.1f} cm"
                     f"{' (ALERTE)' if d4m.get('alerte') else ''}. " if d4m else "")
+                 + (f"Cloisonnée en {P.TRONCONS_CRETE} (D4mc) : {'tenu' if d4mc['ok'] else 'NON tenu'}, GZ minimal "
+                    f"{d4mc['gz_min'] * 100:+.1f} cm{' (ALERTE)' if d4mc.get('alerte') else ''}. " if d4mc else "")
                  + f"Balayage : {b['n_go']} GO sur {b['n_tirages'] + 1}, dont {b['n_robustes']}/{b['n_go_testes']} testés qui "
                    f"tiennent tous les cas.")
     l += ["", "## Sélection pour la phase 2", ""] + [f"- {e}" for e in exp] + [f"- **Retenus : {', '.join(ret)}.**", "",
@@ -230,14 +232,25 @@ def optimiser(a):
         # 2. estimation, réglage du nombre de départs
         plan = os.path.join(S.OPTIM, f"plan_{'_'.join(codes)}.json")
         pl = S.lire(plan)
+        dep = dict(x.split("=") for x in a.departs_concept) if a.departs_concept else {}
         if pl is None or pl["codes"] != codes or a.replanifier:
             par_depart = sum(a.budget / cadence[c] for c in codes) / 3600.0
             n = a.departs or int(max(2, min(16, a.heures / par_depart)))
-            pl = dict(codes=codes, departs=n, budget=a.budget, heures_par_depart=par_depart, heures=n * par_depart,
+            departs = {c: int(dep.get(c, n)) for c in codes}
+            heures = {c: departs[c] * a.budget / cadence[c] / 3600.0 for c in codes}
+            pl = dict(codes=codes, departs=departs, budget=a.budget, heures_concept=heures, heures=sum(heures.values()),
                       heures_max=a.heures, **S.provenance())
             S.ecrire(plan, pl)
-        print(f"\nestimation : {pl['heures_par_depart']:.2f} h par départ (tous concepts), {pl['departs']} départs de "
-              f"{pl['budget']} évaluations -> {pl['heures']:.1f} h au total (limite {pl['heures_max']} h)\n", flush=True)
+        if not isinstance(pl["departs"], dict):            # plan d'une version antérieure
+            pl["departs"] = {c: pl["departs"] for c in codes}
+        print("\nestimation (runs complets, reprise possible à tout moment) :", flush=True)
+        for c in codes:
+            fait = os.path.exists(os.path.join(S.OPTIM, f"optim_{c}.json"))
+            print(f"  {c:<9} {pl['departs'][c]:2d} départs x {pl['budget']} évaluations, {cadence[c]:.1f} éval/s -> "
+                  f"{pl.get('heures_concept', {}).get(c, float('nan')):.1f} h{'  (déjà fait)' if fait else ''}", flush=True)
+        print(f"  total {pl.get('heures', float('nan')):.1f} h\n", flush=True)
+        if a.estimer:
+            return
         # 3. runs complets
         for code in codes:
             p = os.path.join(S.OPTIM, f"optim_{code}.json")
@@ -247,7 +260,8 @@ def optimiser(a):
             con, t0 = CONCEPTS[code], time.time()
             print(f"  === {code} ===", flush=True)
             dossier = os.path.join(CHECK, os.path.basename(S.OPTIM), "complet", code)
-            m = cmaes_multistart(np.array(x0[code]), n_runs=pl["departs"], budget_total=pl["departs"] * pl["budget"],
+            nd = pl["departs"][code]
+            m = cmaes_multistart(np.array(x0[code]), n_runs=nd, budget_total=nd * pl["budget"],
                                  executor=ex, verbose=False, score_fn=functools.partial(_score2, code),
                                  valider=functools.partial(_valider2, code), noms=con.variables, dossier=dossier)
             # le point de départ (run court) et l'optimum de phase 1 restent candidats
@@ -322,7 +336,12 @@ def sorties_phase2():
     S.ecrire(os.path.join(S.OPTIM, "recommandation.json"),
              dict(code=b["code"], tout_tenu=b["tout_tenu"], code_selection_stricte=regle["code"], **S.provenance()))
     v, h = b["valeurs"], b["hydro"]
-    l = ["# Résultats de la phase 2", "", S.tableau_transpose(rs), "",
+    l = ["# Résultats de la phase 2", ""]
+    if P.B_HORS_TOUT_MAX_PLATEAUX > P.B_HORS_TOUT_MAX_CONCEPTS + 1e-9:
+        l += [f"> **Variante plateaux larges (jusqu'à {P.B_HORS_TOUT_MAX_PLATEAUX:.2f} m hors-tout).** La tenue "
+              "structurelle des plateaux n'est PAS modélisée : ni les chocs de vagues sur les plateaux en porte-à-faux, "
+              "ni leur flexion, ni le renfort qu'il faudrait (seule la masse surfacique des plateaux est comptée).", ""]
+    l += [S.tableau_transpose(rs), "",
          f"## Concept recommandé pour la maquette 1:3 : {b['code']} – {b['nom']}", "",
          "Règle : tous les cas dégradés tenus, puis meilleur score Testa (un écart de moins de 5 % est dans "
          "l'incertitude du modèle). Appliquée à tous les concepts optimisés, y compris ceux optimisés en complément (budget plus petit).", "",
@@ -419,6 +438,8 @@ def main():
     ap.add_argument("--departs", type=int, default=0, help="0 = réglé sur --heures")
     ap.add_argument("--heures", type=float, default=4.0, help="durée visée de la phase 2")
     ap.add_argument("--court-seulement", action="store_true")
+    ap.add_argument("--departs-concept", nargs="*", metavar="CODE=N", help="départs par concept (phase 2)")
+    ap.add_argument("--estimer", action="store_true", help="phase 2 : runs courts, plan et estimation, puis arrêt")
     ap.add_argument("--replanifier", action="store_true")
     ap.add_argument("--workers", type=int, default=int(os.environ.get("WORKERS") or max(1, (os.cpu_count() or 2) - 2)))
     a = ap.parse_args()

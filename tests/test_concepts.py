@@ -127,10 +127,14 @@ def test_ailes_scellees_restent_a_l_envers():
 
 
 # ---- cas dégradés --------------------------------------------------------------------------------
+def test_meme_largeur_maxi_pour_tous():
+    assert {c.b_max for c in CONCEPTS.values()} == {P.B_HORS_TOUT_MAX_CONCEPTS} == {0.90}
+
+
 def test_cas_applicables():
-    assert CONCEPTS["R0"].cas() == ["D1", "D2", "D3", "D4", "D4m", "D5", "D6", "D7"]
+    assert CONCEPTS["R0"].cas() == ["D1", "D2", "D3", "D4", "D4m", "D4mc", "D5", "D6", "D7"]
     assert "D2" not in CONCEPTS["C4"].cas() and "D1" in CONCEPTS["C4"].cas()
-    assert CONCEPTS["C2"].cas() == ["D3", "D4", "D4m", "D5", "D6", "D7"]
+    assert CONCEPTS["C2"].cas() == ["D3", "D4", "D4m", "D4mc", "D5", "D6", "D7"]
     assert CONCEPTS["C1"].cas()[-1] == "D8"
 
 
@@ -148,7 +152,17 @@ def test_effet_des_cas_sur_la_masse():
     assert eau.mass_kg == pytest.approx(P.EAU_D4_MOUSSE * crete.volume * P.RHO_EAU)
     assert eau.z > volume_centroide(crete.v, crete.f)[1][2]
     assert dg["D4m"]["eliminatoire"] is False
-    assert r["n_echecs"] == sum(not x["ok"] for c, x in dg.items() if c != "D4m")
+    assert r["n_echecs"] == sum(not x["ok"] for c, x in dg.items() if c not in ("D4m", "D4mc"))
+    # D4mc : crête cloisonnée en N tronçons, 25 % d'un seul ; les tronçons redonnent la crête
+    from coque.evaluation import troncons
+    parts = troncons(crete.v, crete.f, P.TRONCONS_CRETE)
+    assert sum(volume_centroide(v, f)[0] for v, f in parts) == pytest.approx(crete.volume, rel=1e-6)
+    etats = etats_degrades(a, "D4mc", r["e0"])
+    assert len(etats) == P.TRONCONS_CRETE and dg["D4mc"]["eliminatoire"] is False
+    for (lib, e), (v, f) in zip(etats, parts):
+        eau = next(m for m in e.masses if m.name.startswith("eau crête"))
+        assert eau.mass_kg == pytest.approx(P.EAU_D4_MOUSSE * volume_centroide(v, f)[0] * P.RHO_EAU)
+        assert v[:, 0].min() - 1e-9 <= eau.x <= v[:, 0].max() + 1e-9      # l'eau reste dans son tronçon
     # D3/D4 du pont intérieur : l'eau reste sous le dôme (hypothèse de base)
     assert P.EAU_PONT_CLOISONNE
     e = dict(etats_degrades(a, "D3", r["e0"]))["pont intérieur"]

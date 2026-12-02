@@ -14,9 +14,9 @@ ORDRE = ["R0", "C3", "C4", "C2", "C1", "C1-court", "C1-bas", "C5"]
 COULEUR = dict(zip(ORDRE, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
 COULEUR["R0-S"], COULEUR["R0-SC"] = "#666666", "#9c9c9c"
 TRAIT = dict(zip(ORDRE, ["-", "--", "-.", "-", "-", "--", "-.", ":"]))
-COUL_CAS = dict(zip([c for c in CAS if c != "D4m"],
+COUL_CAS = dict(zip([c for c in CAS if c not in ("D4m", "D4mc")],
                     ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]))
-COUL_CAS["D4m"] = COUL_CAS["D4"]        # version extrême de D4 : même teinte, trait mixte
+COUL_CAS["D4m"] = COUL_CAS["D4mc"] = COUL_CAS["D4"]        # version extrême de D4 : même teinte, trait mixte
 ENCRE, ENCRE2 = "#191919", "#666666"
 EAU, OK, KO = "#cce3fd", "#0aac23", "#dc3c3d"
 
@@ -161,7 +161,7 @@ def heatmap(rs, chemin, titre="Le bateau se redresse-t-il ? (concepts × cas dé
                     color=ENCRE2 if d is None else "white")
     ax.set_yticks(np.arange(len(rs)) + 0.5, [f"{r['code']} ({r['n_echecs']} échec{'s' if r['n_echecs'] > 1 else ''})" for r in rs])
     noms = {"D1": "trous\nbouchés", "D2": "une aile\nbouchée", "D3": "eau 10 %\nmousse 3 %", "D4": "creux\n25 %",
-            "D4m": "mousse 25 %\nextrême", "D5": "masse\npont",
+            "D4m": "mousse 25 %\nextrême", "D4mc": "mousse 25 %\ncloisonnée", "D5": "masse\npont",
             "D6": "masse\nsous coque", "D7": "lest\ndécalé", "D8": "plateau\narraché"}
     ax.set_xticks(np.arange(len(cas) + 1) + 0.5, ["intact"] + [f"{c}\n{noms[c]}" for c in cas])
     ax.xaxis.tick_top()

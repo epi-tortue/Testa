@@ -9,6 +9,7 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+import trimesh
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
@@ -23,12 +24,30 @@ from .propulsion import Propulsion
 from .stabilite import aire_gz, courbe_dense, equilibres_stables
 from .objectif import K_PENALITE, SCORE_INVALIDE
 
+def troncons(v, f, n):
+    """Découpe un corps fermé (v, f) en n tronçons de même longueur selon x, chacun fermé par
+    ses cloisons (plans de coupe bouchés). Liste de (v, f)."""
+    m = trimesh.Trimesh(vertices=np.asarray(v, float), faces=np.asarray(f), process=True)
+    x0, x1 = m.bounds[:, 0]
+    out = []
+    for i in range(n):
+        a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+        t = m
+        if i > 0:
+            t = trimesh.intersections.slice_mesh_plane(t, plane_normal=[1, 0, 0], plane_origin=[a, 0, 0], cap=True)
+        if i < n - 1:
+            t = trimesh.intersections.slice_mesh_plane(t, plane_normal=[-1, 0, 0], plane_origin=[b, 0, 0], cap=True)
+        out.append((np.asarray(t.vertices), np.asarray(t.faces)))
+    return out
+
+
 CAS = {"D1": "Tous les trous bouchés", "D2": "Trous d'une seule aile bouchés",
        "D3": "Eau : 10 % d'un creux, 3 % réparti dans une mousse", "D4": "Volume creux : 25 % d'eau",
        "D4m": "Mousse : 25 % d'eau concentrée (test extrême)",
+       "D4mc": "Mousse cloisonnée en 4 : 25 % d'eau dans un tronçon (test extrême)",
        "D5": "+5 % de masse sur le pont", "D6": "+5 % de masse sous la coque",
        "D7": "Lest décalé de 3 cm", "D8": "Un plateau arraché"}
-NON_ELIMINATOIRES = ("D4m",)           # tests extrêmes : rapportés, signalés, jamais éliminatoires
+NON_ELIMINATOIRES = ("D4m", "D4mc")           # tests extrêmes : rapportés, signalés, jamais éliminatoires
 
 
 @dataclass
@@ -223,6 +242,21 @@ def etats_degrades(asm, cas, e0):
                 phi = math.degrees(math.atan2(c[1] - c0[1], -(c[2] - c0[2])))   # « bas » = vers l'extérieur
                 ce = eau_libre(k.v, k.f, phi, P.EAU_D4_MOUSSE * V)
                 out.append((k.nom, avec(PointMass("eau " + k.nom, P.EAU_D4_MOUSSE * V * P.RHO_EAU, *ce))))
+        return out
+    if cas == "D4mc":                                   # mousse cloisonnée : 25 % d'un seul tronçon sur N
+        out = []
+        c0 = volume_centroide(asm.corps[0].v, asm.corps[0].f)[1]
+        for k in asm.corps:
+            if not k.mousse:
+                continue
+            for j, (v, f) in enumerate(troncons(k.v, k.f, P.TRONCONS_CRETE)):
+                V, c = volume_centroide(v, f)
+                if V < 1e-7:
+                    continue
+                phi = math.degrees(math.atan2(c[1] - c0[1], -(c[2] - c0[2])))
+                ce = eau_libre(v, f, phi, P.EAU_D4_MOUSSE * V)
+                out.append((f"{k.nom} {j + 1}/{P.TRONCONS_CRETE}",
+                            avec(PointMass(f"eau {k.nom} {j + 1}", P.EAU_D4_MOUSSE * V * P.RHO_EAU, *ce))))
         return out
     if cas in ("D3", "D4"):
         fr, out = (P.EAU_D3 if cas == "D3" else P.EAU_D4), []

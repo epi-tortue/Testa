@@ -366,7 +366,8 @@ CRABE_MAX          = 60.0   # angle de crabe maxi                               
 
 # ---- 5.3 Règlement, flottaison ----------------------------------------------------------
 RESERVE_ANTENNES_LOA = 0.03 # longueur réservée à ce qui dépasse [à caler]      [m]
-B_HORS_TOUT_MAX_PLATEAUX = float(os.environ.get("TESTA_PLATEAUX_MAX", 0.90))
+B_HORS_TOUT_MAX_CONCEPTS = 0.90    # même largeur hors-tout maxi pour TOUS les concepts comparés [m]
+B_HORS_TOUT_MAX_PLATEAUX = float(os.environ.get("TESTA_PLATEAUX_MAX", B_HORS_TOUT_MAX_CONCEPTS))
                                    # concepts à plateaux [cdc : ~0,90] ; variante de sensibilité
                                    # par la variable d'environnement (héritée des processus fils) [m]
 ASSIETTE_MAX       = 5.0    # assiette au repos ; le modèle R0 ne la borne pas, or un
@@ -408,6 +409,7 @@ EAU_D3_MOUSSE      = 0.03   # volumes en mousse : eau absorbée, répartie dans 
                             # éliminatoire [cdc]                                 [-]
 EAU_D4_MOUSSE      = 0.25   # ... concentrée dans la tranche la plus éloignée du centre de
                             # carène : test extrême, NON éliminatoire [cdc]      [-]
+TRONCONS_CRETE     = 4      # D4mc : crête cloisonnée en N tronçons de même longueur [-]
 ALERTE_D4_MOUSSE   = 0.01   # D4m signalé si son GZ minimal robuste passe sous cette marge [m]
 FOULING_FRAC       = 0.05   # D5, D6 [cdc]
 DECALAGE_LEST      = 0.03   # D7 [cdc]                                          [m]

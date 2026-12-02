@@ -39,7 +39,7 @@ class Concept:
     variables: dict                        # bornes {nom: (min, max)}
     ouvertures: bool = False               # D1, D2
     plateaux: bool = False                 # D8
-    b_max: float = P.B_HORS_TOUT_MAX
+    b_max: float = P.B_HORS_TOUT_MAX_CONCEPTS      # identique pour tous (variante plateaux : _crete)
     sonde: tuple = ()                      # variables de coque balayées en plus des variables propres
 
     def curseur_vers_valeurs(self, c):
@@ -67,7 +67,7 @@ class Concept:
             c.append("D1")
             if sum(len(k.cotes) for k in self.composants if isinstance(k, AilesInondables)) == 2:
                 c.append("D2")             # une seule aile inondable (C4) : D2 = D1
-        c += ["D3", "D4", "D4m", "D5", "D6", "D7"]       # D4m : sans objet sans volume en mousse
+        c += ["D3", "D4", "D4m", "D4mc", "D5", "D6", "D7"]   # D4m/D4mc : sans objet sans volume en mousse
         if self.plateaux:
             c.append("D8")
         return c
