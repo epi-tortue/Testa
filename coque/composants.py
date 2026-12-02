@@ -230,6 +230,15 @@ class Crete:
             a.n_creux += 1
         else:
             k.masses.append(PointMass("crête mousse", V * P.RHO_MOUSSE_CRETE, *cg))
+            n = P.CLOISONS_CRETE                        # cloisons étanches : n tronçons de même longueur
+            for j in range(1, n if n > 1 else 0):
+                xb = x0 + lg * j / n
+                y = np.array([np.interp(xb, xs, an[:, i, 1]) for i in range(an.shape[1])])
+                z = np.array([np.interp(xb, xs, an[:, i, 2]) for i in range(an.shape[1])])
+                cr = y * np.roll(z, -1) - np.roll(y, -1) * z
+                A = cr.sum() / 2
+                zc = ((z + np.roll(z, -1)) * cr).sum() / (6 * A)
+                k.masses.append(PointMass(f"cloison crête {j}", abs(A) * P.M_SURF_CLOISON_CRETE, xb, 0.0, zc))
         a.corps.append(k)
         a.frontal += w * (h + dh)
         x1, x2 = x0 + r, x0 + lg - r

@@ -410,6 +410,9 @@ EAU_D3_MOUSSE      = 0.03   # volumes en mousse : eau absorbée, répartie dans 
 EAU_D4_MOUSSE      = 0.25   # ... concentrée dans la tranche la plus éloignée du centre de
                             # carène : test extrême, NON éliminatoire [cdc]      [-]
 TRONCONS_CRETE     = 4      # D4mc : crête cloisonnée en N tronçons de même longueur [-]
+CLOISONS_CRETE     = 0      # cloisons étanches dans la crête (N tronçons) ; 0 = masse non comptée,
+                            # réglage des optimisations de phase 2. Consigne de construction : 8 [-]
+M_SURF_CLOISON_CRETE = 0.0015 * RHO_STRATIFIE   # cloison : 1,5 mm de stratifié, collage compris [à caler] [kg/m2]
 ALERTE_D4_MOUSSE   = 0.01   # D4m signalé si son GZ minimal robuste passe sous cette marge [m]
 FOULING_FRAC       = 0.05   # D5, D6 [cdc]
 DECALAGE_LEST      = 0.03   # D7 [cdc]                                          [m]
