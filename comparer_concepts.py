@@ -5,8 +5,8 @@
     python3 comparer_concepts.py --optimiser    # phase 2 sur la sélection (reprise automatique)
     python3 comparer_concepts.py --sensibilite  # sensibilité du classement aux hypothèses
 
-Phase 1 : balayage Sobol par concept (même nombre de tirages, graine fixe), meilleur GO. Un
-concept sans GO reçoit un CMA-ES court de secours, au même budget pour tous.
+Phase 1 : balayage Sobol par concept (même nombre de tirages, graine fixe), puis affinage CMA-ES
+court (même budget et même graine pour tous), meilleur GO.
 Phase 2 : run CMA-ES court, puis multi-départs, avec checkpoints par concept.
 """
 import argparse
@@ -79,30 +79,30 @@ def balayage(code, n, ex):
     return essais, len(boite)
 
 
-def phase1_concept(code, n, ex, budget_secours):
+def phase1_concept(code, n, ex, budget):
     t0 = time.time()
     con = CONCEPTS[code]
     essais, dim = balayage(code, n, ex)
     go = [e for e in essais if e["go"]]
-    info = dict(n_tirages=n, dim=dim, n_go=len(go), secours=False,
-                n_go_64=None, meilleur_sobol=essais[0]["score"])
+    info = dict(n_tirages=n, dim=dim, n_go=len(go), budget_affinage=budget,
+                meilleur_sobol=essais[0]["score"])
     # parmi les 64 meilleurs GO : combien tiennent tous les cas dégradés ?
     sondes = list(ex.map(_essai, [(code, e["valeurs"], True) for e in go[:64]]))
     info["n_go_testes"], info["n_robustes"] = len(sondes), sum(e["n_echecs"] == 0 for e in sondes)
+    # affinage CMA-ES court, même budget et même graine pour tous, depuis le meilleur tirage : sans lui
+    # les concepts dont la région GO est étroite (aucun GO au Sobol) ne seraient pas comparables
+    m = cmaes_multistart(np.array(con.valeurs_vers_curseur(essais[0]["valeurs"])), n_runs=1,
+                         budget_total=budget, executor=ex, verbose=False,
+                         score_fn=functools.partial(_score1, code), valider=functools.partial(_valider1, code),
+                         noms=con.variables, dossier=os.path.join(CHECK, "phase1", code), sigma0=0.15)
+    cand = [con.curseur_vers_valeurs(u) for u in (m["go_x"], m["best_x"]) if u is not None]
+    cand += [e["valeurs"] for e in go[:20]]
     choix = None
-    for e in go[:20]:                              # meilleur GO, confirmé sur le maillage complet
-        r = evaluer(code, e["valeurs"], degrades=True, fin=True)
-        if r["go"]:
+    for val in cand:                               # meilleur GO, confirmé sur le maillage complet
+        r = evaluer(code, val, degrades=True, fin=True)
+        if choix is None or (r["go"], r["score"]) > (choix["go"], choix["score"]):
             choix = r
-            break
-    if choix is None:
-        info["secours"] = True
-        m = cmaes_multistart(np.array(con.valeurs_vers_curseur(essais[0]["valeurs"])), n_runs=1,
-                             budget_total=budget_secours, executor=ex, verbose=False,
-                             score_fn=functools.partial(_score1, code), valider=functools.partial(_valider1, code),
-                             noms=con.variables, dossier=os.path.join(CHECK, "phase1", code), sigma0=0.15)
-        u = m["go_x"] if m["go_x"] is not None else m["best_x"]
-        choix = evaluer(code, con.curseur_vers_valeurs(u), degrades=True, fin=True)
+    info["sobol_seul_suffit"] = choix["valeurs"] in [e["valeurs"] for e in go[:20]]
     info["duree_s"] = time.time() - t0
     d = S.serialiser(choix)
     d["balayage"] = info
@@ -110,7 +110,7 @@ def phase1_concept(code, n, ex, budget_secours):
     S.ecrire(os.path.join(S.SORTIE, f"concept_{code}.json"), d)
     S.exporter_stl(choix["asm"], os.path.join(S.SORTIE, f"concept_{code}.stl"))
     print(f"  {code:<9} {info['duree_s']:5.0f} s  GO {info['n_go']}/{n + 1}  dont tenant tous les cas : "
-          f"{info['n_robustes']}/{info['n_go_testes']} testés  secours={info['secours']}  -> GO={d['go']} "
+          f"{info['n_robustes']}/{info['n_go_testes']} testés  -> GO={d['go']} "
           f"score {d['score_prop']:.1f}  échecs {d['n_echecs']}  {d['raison']}", flush=True)
     return d
 
@@ -132,10 +132,10 @@ def phase1(a):
         for code in a.concepts or CONCEPTS:
             if a.reprendre and os.path.exists(os.path.join(S.SORTIE, f"concept_{code}.json")):
                 continue
-            phase1_concept(code, a.n, ex, a.budget_secours)
+            phase1_concept(code, a.n, ex, a.budget_affinage)
     rs = charger()
     S.ecrire(os.path.join(S.SORTIE, "provenance.json"),
-             S.provenance(phase=1, graine=GRAINE, n_sobol=a.n, budget_secours=a.budget_secours, duree_s=time.time() - t0))
+             S.provenance(phase=1, graine=GRAINE, n_sobol=a.n, budget_affinage=a.budget_affinage, duree_s=time.time() - t0))
     sorties_phase1(rs)
 
 
@@ -165,7 +165,7 @@ def resume_phase1(rs, ret, exp):
                  f"{r['largeur_flottaison_retournee']:.2f} m. "
                  + (f"Ne se redresse plus dans {', '.join(ech)}. " if ech else "Se redresse dans tous les cas dégradés. ")
                  + f"Balayage : {b['n_go']} GO sur {b['n_tirages'] + 1}, dont {b['n_robustes']}/{b['n_go_testes']} testés qui "
-                   f"tiennent tous les cas" + (" ; candidat issu du CMA-ES de secours." if b["secours"] else "."))
+                   f"tiennent tous les cas.")
     l += ["", "## Sélection pour la phase 2", ""] + [f"- {e}" for e in exp] + [f"- **Retenus : {', '.join(ret)}.**", "",
           "## Valeurs suspectes et variables en butée", ""]
     for r in rs:
@@ -208,7 +208,7 @@ def optimiser(a):
         if a.court_seulement:
             return
         # 2. estimation, réglage du nombre de départs
-        plan = os.path.join(S.OPTIM, "plan.json")
+        plan = os.path.join(S.OPTIM, f"plan_{'_'.join(codes)}.json")
         pl = S.lire(plan)
         if pl is None or pl["codes"] != codes or a.replanifier:
             par_depart = sum(a.budget / cadence[c] for c in codes) / 3600.0
@@ -242,7 +242,7 @@ def optimiser(a):
             S.ecrire(p, d)
             print(f"  {code} : GO={d['go']} tout tenu={d['tout_tenu']} score {d['score_prop']:.1f} pénalisé {d['score']:.1f} "
                   f"({d['duree_s'] / 60:.0f} min)", flush=True)
-    sorties_phase2(codes)
+    sorties_phase2()
 
 
 def lire_convergence(chemin):
@@ -272,8 +272,8 @@ def recommander(rs):
     return min((r for r in tenus if r["score_prop"] > 0.95 * m), key=lambda r: r["F_lat"])
 
 
-def sorties_phase2(codes):
-    rs = charger(S.OPTIM, "optim_", codes)
+def sorties_phase2():
+    rs = charger(S.OPTIM, "optim_")
     avant = {r["code"]: r for r in charger()}
     S.ecrire_tableaux(rs, S.OPTIM, "tableau_optim_complet")
     for r in rs:
@@ -297,7 +297,8 @@ def sorties_phase2(codes):
         md += [f"| {c['nom']} | {c['valeur']:.2f} | {c['sens']} {c['seuil']:.2f} | {c['marge']:+.2f} {c['unite']} |" for c in r["contraintes"]]
         md.append("")
     S.texte(os.path.join(S.OPTIM, "tableau_optim.md"), "\n".join(md))
-    b = recommander(rs)
+    sel = S.lire(os.path.join(S.SORTIE, "selection.json"))["retenus"]
+    b = recommander([r for r in rs if r["code"] in sel])
     S.ecrire(os.path.join(S.OPTIM, "recommandation.json"), dict(code=b["code"], tout_tenu=b["tout_tenu"], **S.provenance()))
     v, h = b["valeurs"], b["hydro"]
     l = ["# Résultats de la phase 2", "", S.tableau_transpose(rs), "",
@@ -372,7 +373,7 @@ def main():
     ap.add_argument("--concepts", nargs="*", help="sous-ensemble de concepts")
     ap.add_argument("--reprendre", action="store_true", help="phase 1 : garder les concepts déjà calculés")
     ap.add_argument("--n", type=int, default=4096, help="tirages Sobol par concept")
-    ap.add_argument("--budget-secours", type=int, default=3200)
+    ap.add_argument("--budget-affinage", type=int, default=3200)
     ap.add_argument("--budget-court", type=int, default=1600)
     ap.add_argument("--budget", type=int, default=6000, help="évaluations par départ (phase 2)")
     ap.add_argument("--departs", type=int, default=0, help="0 = réglé sur --heures")
@@ -385,9 +386,8 @@ def main():
         sys.stdout.reconfigure(encoding="utf8")
     if a.tableaux:
         sorties_phase1(charger())
-        sel = S.lire(os.path.join(S.OPTIM, "plan.json"))
-        if sel:
-            sorties_phase2(sel["codes"])
+        if charger(S.OPTIM, "optim_"):
+            sorties_phase2()
     elif a.sensibilite:
         sensibilite(a)
     elif a.optimiser:

@@ -378,6 +378,8 @@ MARGE_MAILLAGE     = 0.001  # surcote des critères GZ et longueurs sur le maill
 MARGE_MAILLAGE_DEG = 0.1    # surcote des critères d'angle                                 [°]
                             # (l'optimiseur se cale sur les seuils : sans surcote un candidat
                             #  GO sur le maillage rapide peut être NO-GO sur le complet)
+MARGE_LARGEUR_RAPIDE = 0.008   # le maillage complet mesure jusqu'à 5 mm de plus en largeur que le
+                            # rapide (bouchain mieux décrit, ailes repoussées d'autant)   [m]
 MAILLAGE_RAPIDE = dict(N_SECTIONS=41, M_FOND=6, M_BOUCHAIN=20, M_BORDE=6, M_PONT=9)
 
 

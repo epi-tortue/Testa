@@ -32,12 +32,36 @@ RUN_STATE = os.path.join(CHECKPOINT_DIR, "run_state.pkl")
 JOURNAL_ESSAIS = os.path.join(CHECKPOINT_DIR, "essais.jsonl")
 
 
+def remplacer(tmp, path, essais=40):
+    """os.replace avec réessais : sous Windows un antivirus ou l'indexeur verrouille parfois le
+    fichier une fraction de seconde (PermissionError), ce qui tuait un run de plusieurs heures."""
+    for k in range(essais):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if k == essais - 1:
+                raise
+            time.sleep(0.25)
+
+
+def effacer(path, essais=40):
+    for k in range(essais):
+        try:
+            os.remove(path)
+            return
+        except PermissionError:
+            if k == essais - 1:
+                raise
+            time.sleep(0.25)
+
+
 def _save(path, data: bytes):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "wb") as fh:
         fh.write(data)
-    os.replace(tmp, path)
+    remplacer(tmp, path)
 
 
 def _load(path):
@@ -147,7 +171,7 @@ def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verb
         best_run, go_run, n_go = 0, 0, 0
         for f in (journal, run_state):         # nouvelle optimisation : rien de l'ancienne
             if os.path.exists(f):
-                os.remove(f)
+                effacer(f)
         # état initial : sans lui, une interruption pendant le run 1 repartait de zéro
         _save(multi_state, pickle.dumps(dict(k=0, best_x=None, best_f=-np.inf, setup=setup)))
 
@@ -161,7 +185,7 @@ def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verb
             raise
         resume_es = None
         if os.path.exists(run_state):
-            os.remove(run_state)
+            effacer(run_state)
         res = (valider or validation_fine)(x)
         v_fin, go = res["score"], res["go"]
         marque = ""
@@ -179,5 +203,5 @@ def cmaes_multistart(x0=None, n_runs=16, budget_total=50000, executor=None, verb
                                                   go_run=go_run, n_go=n_go, setup=setup)))
 
     if os.path.exists(multi_state):
-        os.remove(multi_state)
+        effacer(multi_state)
     return dict(best_x=best_x, best_f=best_f, go_x=go_x, go_f=go_f)

@@ -53,3 +53,37 @@ Toutes les heures sont locales. Branche `comparaison-concepts`, aucun push.
 ## Phase 1 : comparaison
 
 **Début : 2 décembre 2026, 00:30.**
+- 00:40 : premier lancement arrêté, deux défauts corrigés. (1) La surcote de largeur du maillage rapide
+  avait le mauvais signe (R0 ressortait NO-GO de 0,8 mm). (2) Le CMA-ES n'était donné qu'aux concepts sans GO au
+  balayage, ce qui les avantageait.
+
+### Choix pris seul
+- **Balayage : 8192 tirages au lieu de 64, puis affinage CMA-ES de 3200 évaluations, identique pour tous
+  les concepts.** Sur 8192 tirages, R0 et C3 n'ont aucun GO : 64 tirages n'auraient rien donné. Sans affinage
+  commun, la comparaison opposerait des candidats réglés à des candidats bruts.
+- Le candidat retenu est le meilleur GO **intact**, comme demandé : il est donc calé sur les seuils, et peut
+  échouer un cas dégradé par manque de marge et non par principe. Pour ne pas confondre les deux, tous les
+  concepts non retenus seront aussi optimisés en complément de la phase 2, si le temps le permet.
+- 00:44 : plantage (`PermissionError` sur un checkpoint, verrou transitoire de Windows). Corrigé : réessais
+  dans `optim.py`. Relancé.
+- 01:14 : phase 1 terminée (8 concepts, environ 4 min chacun). 01:23 : R0 et C3 recalculés. Leur meilleur
+  candidat était NO-GO sur le maillage complet, plus large de 5 mm (surcote de largeur portée à 8 mm).
+
+**Fin de la phase 1 : 2 décembre 2026, 01:25.** Sorties dans `outputs/comparaison_concepts/`.
+
+Résultat principal : seuls **R0 et C2** passent le filtre (GO et tous les cas dégradés). Toutes les variantes à
+crête échouent **D4** (crête en mousse gorgée d'eau à 25 % : 25 kg haut placés). Le R0 retenu par le balayage
+n'est plus le R0 de référence : c'est un dos bombé (`HAUTEUR_BOMBE` en butée à 0,20 m) avec de petites ailes, et
+c'est le dôme qui le sauve en D1 (trous bouchés).
+
+## Phase 2 : optimisation
+
+**Début : 2 décembre 2026, 01:30.**
+
+- Run court (R0, 1600 évaluations) : 6,8 évaluations/s sur 14 processus, cas dégradés compris.
+- **Estimation et plan (choix pris seul, limite d'environ 8 h).**
+  - R0 et C2 (retenus par la règle) : 4 départs × 4000 évaluations, environ 2,6 h.
+  - Les 6 autres, en complément hors règle : 2 départs × 3000 évaluations, environ 1,5 h.
+  - Puis la sensibilité. Total estimé : environ 4,5 h, fin vers 06:00.
+- Un seul lot à la fois, 14 processus sur 16 cœurs : la machine n'est pas saturée.
+- La règle ne retient que 2 concepts (pas 3) : seuls 2 passent le filtre, la règle ne complète que s'il y en a moins de 2.

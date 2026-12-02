@@ -374,7 +374,7 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
           ("immersion des tuyères", im, 0.0, ">=", kk, "cm", 100),
           ("assiette au repos", abs(math.degrees(e0["theta"])), P.ASSIETTE_MAX, "<=", ka, "°", 1),
           ("LOA", loa, P.LOA_MAX, "<=", kk, "m", 1),
-          ("largeur hors-tout", largeur, con.b_max + 2 * P.AILE_JEU + ml, "<=", kk, "m", 1)]
+          ("largeur hors-tout", largeur, con.b_max + 2 * P.AILE_JEU - (P.MARGE_LARGEUR_RAPIDE if ml else 0.0), "<=", kk, "m", 1)]
     if larges:
         ct += [("garde des ailes/plateaux", garde, 0.0, ">=", kk, "cm", 100),
                ("contact - gîte moyenne", contact - gite7, P.MARGE_CONTACT_AILE, ">=", ka, "°", 1)]

@@ -88,8 +88,6 @@ def _section(ax, s, coul, titre, marge=0.06):
         q = np.array(c["yz"])
         ax.fill(q[:, 0], q[:, 1], facecolor=coul if c["porte"] else "white", alpha=0.35 if c["porte"] else 0.8,
                 edgecolor=ENCRE, lw=1.2, hatch=None if c["porte"] else "////", zorder=2)
-    for y, z in s["tuyeres"]:
-        ax.add_patch(plt.Circle((y, z), P.TUYERE_DIAMETRE / 2, fill=False, ec=ENCRE2, lw=1, ls=":", zorder=3))
     ax.axhline(0, color="#1b64be", lw=1.2, zorder=3)
     if s["largeur"] > 0:
         ax.plot([-s["largeur"] / 2, s["largeur"] / 2], [0, 0], color="#dc3c3d", lw=4, solid_capstyle="butt", zorder=4)
@@ -253,10 +251,8 @@ def sensibilite(data, chemin, titre, cle="score_prop"):
     return sauver(fig, chemin)
 
 
-def vue_3d(stl, chemin, code, titre):
-    import trimesh
-    m = trimesh.load(stl)
-    v, f = m.vertices, m.faces
+def vue_3d(maillage, chemin, code, titre):
+    v, f = maillage
     fig = plt.figure(figsize=(11, 8))
     for k, (el, az, t) in enumerate(((22, -50, "trois quarts avant"), (0, -90, "profil"), (90, -90, "dessus"), (0, 180, "face"))):
         ax = fig.add_subplot(2, 2, k + 1, projection="3d")

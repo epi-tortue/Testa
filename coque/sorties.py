@@ -12,6 +12,7 @@ import numpy as np
 from . import params as P
 from .concepts import CONCEPTS, coupe
 from .evaluation import CAS
+from .optim import remplacer
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, "outputs", "comparaison_concepts")
@@ -40,7 +41,7 @@ def ecrire(chemin, obj):
     tmp = chemin + ".tmp"
     with open(tmp, "w", encoding="utf8") as fh:
         json.dump(propre(obj), fh, indent=1, ensure_ascii=False)
-    os.replace(tmp, chemin)
+    remplacer(tmp, chemin)
 
 
 def lire(chemin):
