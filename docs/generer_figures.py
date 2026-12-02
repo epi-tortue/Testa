@@ -177,17 +177,22 @@ def blocs_campagne(b, r2, av):
             for lib, r in cotes_l)
     if large:
         b["variante110"] = S.tableau_transpose([par["C1-bas"], large], colonnes=COLS_DUO + ("largeur", "aire_proj", "gite_10"))
-        F.gz_degrades(large, img("optim_gz_degrades_C1-bas_plateaux110"))
-        F.coupes(large, img("optim_coupes_C1-bas_plateaux110"))
+        fig = {**large, "code": "C1-bas"}
+        F.gz_degrades(fig, img("optim_gz_degrades_C1-bas_plateaux110"))
+        F.coupes(fig, img("optim_coupes_C1-bas_plateaux110"))
     maq = sorted(glob.glob(os.path.join(DON, "optim", "maquette_*", "MAQUETTE.md")))
     if maq:
         dossier = os.path.dirname(maq[-1])
         b["maquette_coque"] = f"**{os.path.basename(dossier).split('_', 1)[1]}**, optimum de phase 2."
-        txt = sans_titre(maq[-1])
-        for png in glob.glob(os.path.join(dossier, "*.png")):
+        txt = sans_titre(maq[-1]).replace("\n### ", "\n##### ").replace("\n## ", "\n#### ")
+        txt = txt.replace("gz_crete_*mm.png", "img/maquette_gz_crete_*mm.png")
+        figs = []
+        for png in sorted(glob.glob(os.path.join(dossier, "*.png"))):
             n = "maquette_" + os.path.basename(png)
             shutil.copyfile(png, os.path.join(IMG, n))
             txt = txt.replace(os.path.basename(png), f"img/{n}")
+            figs.append(f"![{os.path.splitext(os.path.basename(png))[0]}](img/{n})")
+        txt += "\n\n" + "\n\n".join(figs)
         b["maquette"] = txt.replace("gz_maquette.csv", f"donnees/optim/{os.path.basename(dossier)}/gz_maquette.csv")
 
 
@@ -253,9 +258,12 @@ def main():
                 F.convergence(cv, c, img(f"convergence_{c}"))
             b[f"variables_{c}"], b[f"marges_{c}"] = variables(av[c], r), bilan(r)
             b[f"butees_{c}"] = ", ".join(r["butees"]) or "aucune"
-        b["plan"] = "\n".join(f"- {', '.join(pl['codes'])} : {pl['departs']} départs de {pl['budget']} évaluations, durée estimée "
+        sup = {r["code"]: r.get("departs_sup", 0) for r in r2}
+        b["plan"] = "\n".join(f"- {', '.join(f'{c} {n}' for c, n in pl['departs'].items())} départs de {pl['budget']} évaluations, durée estimée "
                               f"{pl['heures']:.1f} h (calculé le {pl['date']}, commit `{pl['commit']}`)."
-                              for pl in map(S.lire, sorted(glob.glob(os.path.join(DON, "optim", "plan_*.json")))))
+                              for pl in map(S.lire, sorted(glob.glob(os.path.join(DON, "optim", "plan_*.json"))))
+                              if not all(sup.get(c) for c in pl["codes"]))    # plan annexe d'un run --departs-sup
+        b["plan"] += "".join(f"\n- {c} : {n} départs supplémentaires, lancés après coup." for c, n in sup.items() if n)
         b["plan"] += "\n- Durées réelles : " + ", ".join(f"{r['code']} {r['duree_s'] / 60:.0f} min" for r in r2) + "."
         a = Assemblage(CONCEPTS[e["code"]], e["valeurs"])
         n, vs, fs = 0, [], []

@@ -1,1058 +1,1892 @@
 {
  "base": {
   "R0": {
-   "score_prop": 232.5941456,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 224.7187555,
-   "go": true,
+   "score_prop": 187.6693497,
+   "score": -14598.0182718,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11012.586366,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.8685888,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 108.9154802,
+   "score": -10341.6586315,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.406604,
+   "score": 179.1478807,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.850304,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 269.6881753,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 238.6900438,
+   "score_prop": 210.8837541,
+   "score": 156.8204078,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.8548397,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 269.7787318,
+   "score_prop": 242.7077642,
+   "score": 204.5231817,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.8713931,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 233.0105706,
+   "score_prop": 208.0607562,
+   "score": 178.1566221,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.8836298,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
   }
  },
  "panneaux ×0,5 (1 kg/m²)": {
   "R0": {
-   "score_prop": 235.1841385,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 70.016831
+   "score_prop": 188.8775173,
+   "score": -14796.3669498,
+   "penalite_vent": 85.4305642,
+   "v_utile": 0.6193187,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 52.0126301
   },
   "C3": {
-   "score_prop": 226.7528743,
-   "go": true,
-   "n_echecs": 5,
+   "score_prop": 140.4467764,
+   "score": -10847.4327649,
+   "penalite_vent": 142.6639692,
+   "v_utile": 0.6275308,
+   "go": false,
+   "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.3901403
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.2108471
   },
   "C4": {
-   "score_prop": 219.0992805,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 109.2946562,
+   "score": -10388.8116302,
+   "penalite_vent": 146.8580211,
+   "v_utile": 0.4595643,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.3314331
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.8069926
   },
   "C2": {
-   "score_prop": 213.6098884,
+   "score_prop": 19.9502829,
+   "score": -1191.2278375,
+   "penalite_vent": 152.1026004,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6698653
+  },
+  "C1": {
+   "score_prop": 231.1279157,
+   "score": 180.0400031,
+   "penalite_vent": 51.0879126,
+   "v_utile": 0.8518826,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 72.069549
-  },
-  "C1": {
-   "score_prop": 272.0339853,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.6057119
+   "F_lat": 49.4492055
   },
   "C1-court": {
-   "score_prop": 240.7776341,
+   "score_prop": 212.6107075,
+   "score": 157.8216478,
+   "penalite_vent": 54.7890597,
+   "v_utile": 0.8552933,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.9296272
+   "F_lat": 44.0340682
   },
   "C1-bas": {
-   "score_prop": 272.0734718,
+   "score_prop": 244.7808955,
+   "score": 205.8563026,
+   "penalite_vent": 38.9245929,
+   "v_utile": 0.8716321,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.3882973
+   "F_lat": 51.2775555
   },
   "C5": {
-   "score_prop": 234.8158186,
+   "score_prop": 209.3719675,
+   "score": 178.7101298,
+   "penalite_vent": 30.6618377,
+   "v_utile": 0.8841541,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.1582155
+   "F_lat": 51.2491793
   }
  },
  "panneaux ×1,5 (3 kg/m²)": {
   "R0": {
-   "score_prop": 230.1081708,
-   "go": false,
-   "n_echecs": 0,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 69.3770324
-  },
-  "C3": {
-   "score_prop": 222.7680918,
+   "score_prop": 186.4760418,
+   "score": -14411.7643889,
+   "penalite_vent": 84.1126682,
+   "v_utile": 0.6202881,
    "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s ; trous au piège ailes sèches",
-   "F_lat": 69.7668559
+   "raison": "GZ_min ]0°,180°[ (KG+1cm) ; contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.2471541
+  },
+  "C3": {
+   "score_prop": 139.3768256,
+   "score": -11147.2720215,
+   "penalite_vent": 140.3004221,
+   "v_utile": 0.6281386,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 10 m/s ; gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 60.8529132
   },
   "C4": {
-   "score_prop": 214.7172627,
+   "score_prop": 108.5413842,
+   "score": -15095.6459961,
+   "penalite_vent": 145.2302718,
+   "v_utile": 0.464131,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm)",
-   "F_lat": 74.740486
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 60.523026
   },
   "C2": {
-   "score_prop": 207.6227899,
+   "score_prop": 19.9158454,
+   "score": -1198.5738109,
+   "penalite_vent": 151.7980717,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6260403
+  },
+  "C1": {
+   "score_prop": 227.7497625,
+   "score": 142.6801689,
+   "penalite_vent": 49.4424792,
+   "v_utile": 0.8487873,
    "go": false,
    "n_echecs": 0,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm)",
-   "F_lat": 71.3492082
-  },
-  "C1": {
-   "score_prop": 267.1938684,
-   "go": false,
-   "n_echecs": 1,
-   "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.9591788
+   "F_lat": 48.8596879
   },
   "C1-court": {
-   "score_prop": 236.7137522,
-   "go": false,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 42.2883563
+   "score_prop": 209.2152281,
+   "score": 155.8690766,
+   "penalite_vent": 53.3461515,
+   "v_utile": 0.8543767,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 43.3917842
   },
   "C1-bas": {
-   "score_prop": 267.2467354,
+   "score_prop": 240.7038519,
+   "score": 167.3302506,
+   "penalite_vent": 37.4508879,
+   "v_utile": 0.8711349,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.6648877
+   "F_lat": 50.6632497
   },
   "C5": {
-   "score_prop": 230.9683344,
+   "score_prop": 206.8120331,
+   "score": 145.9021784,
+   "penalite_vent": 29.1553211,
+   "v_utile": 0.8831132,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.4468893
+   "F_lat": 50.5980365
   }
  },
  "traînée appendices ×0,5": {
   "R0": {
-   "score_prop": 268.1004691,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 258.6687865,
-   "go": true,
+   "score_prop": 230.8823916,
+   "score": -14554.8052299,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6458583,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 172.9245636,
+   "score": -10978.9108509,
+   "penalite_vent": 140.81896,
+   "v_utile": 0.6702434,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 248.8061268,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 135.0475054,
+   "score": -10314.8713388,
+   "penalite_vent": 145.3859771,
+   "v_utile": 0.4956804,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 241.9499796,
+   "score_prop": 25.7331362,
+   "score": -1188.6748561,
+   "penalite_vent": 151.5173592,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 277.9377494,
+   "score": 227.6790262,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.8923552,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 322.4122616,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 287.7138766,
+   "score_prop": 256.3858318,
+   "score": 202.3224855,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.9063575,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 322.9635886,
+   "score_prop": 293.667293,
+   "score": 255.4827104,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.9213975,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 295.031109,
+   "score_prop": 273.1233057,
+   "score": 243.2191716,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.9618372,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
   }
  },
  "traînée appendices ×2": {
   "R0": {
-   "score_prop": 183.8873124,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 177.9953233,
-   "go": true,
+   "score_prop": 136.553391,
+   "score": -14649.4459515,
+   "penalite_vent": 85.0317824,
+   "v_utile": 0.5800235,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 101.2463028,
+   "score": -11052.571789,
+   "penalite_vent": 142.8016372,
+   "v_utile": 0.567922,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 172.5662851,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 78.5256619,
+   "score": -10373.3650357,
+   "penalite_vent": 147.3578306,
+   "v_utile": 0.4133051,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 167.1492754,
+   "score_prop": 13.7397486,
+   "score": -1201.9780815,
+   "penalite_vent": 152.8271971,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 170.0286623,
+   "score": 119.7699391,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.7875138,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 203.2222836,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 178.023028,
+   "score_prop": 155.639508,
+   "score": 101.5761617,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.781278,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 202.9395505,
+   "score_prop": 180.1764192,
+   "score": 141.9918367,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.7995643,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 164.0418271,
+   "score_prop": 140.9211813,
+   "score": 111.0170472,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.7829488,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
   }
  },
  "mousse crête 30 kg/m³": {
   "R0": {
-   "score_prop": 232.5941456,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 224.7187555,
-   "go": true,
+   "score_prop": 187.6693497,
+   "score": -14598.0182718,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11012.586366,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.8685888,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 108.9154802,
+   "score": -10341.6586315,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 230.8151958,
+   "score": 179.8883376,
+   "penalite_vent": 50.9268582,
+   "v_utile": 0.8518273,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 271.6217161,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.5449381
+   "F_lat": 49.3894945
   },
   "C1-court": {
-   "score_prop": 239.9358206,
+   "score_prop": 212.0697118,
+   "score": 157.5179449,
+   "penalite_vent": 54.5517669,
+   "v_utile": 0.8556983,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.7953343
+   "F_lat": 43.9121764
   },
   "C1-bas": {
-   "score_prop": 271.7475214,
+   "score_prop": 244.5929532,
+   "score": 205.7442828,
+   "penalite_vent": 38.8486704,
+   "v_utile": 0.8716328,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.3441846
+   "F_lat": 51.2507022
   },
   "C5": {
-   "score_prop": 234.4605359,
+   "score_prop": 209.0819271,
+   "score": 178.596957,
+   "penalite_vent": 30.4849702,
+   "v_utile": 0.8840244,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0839202
+   "F_lat": 51.1796772
   }
  },
  "mousse crête 80 kg/m³": {
   "R0": {
-   "score_prop": 232.5941456,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 224.7187555,
-   "go": true,
+   "score_prop": 187.6693497,
+   "score": -14598.0182718,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11012.586366,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.8685888,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 108.9154802,
+   "score": -10341.6586315,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 71.7055854
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
   },
   "C1": {
-   "score_prop": 264.9813902,
+   "score_prop": 226.2808407,
+   "score": -12.2785992,
+   "penalite_vent": 48.7335294,
+   "v_utile": 0.8469271,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.6722595
+   "F_lat": 48.6074503
   },
   "C1-court": {
-   "score_prop": 235.9275438,
+   "score_prop": 208.213486,
+   "score": 49.0865788,
+   "penalite_vent": 52.9428253,
+   "v_utile": 0.852855,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 42.1733372
+   "raison": "GZ_min [90°,170°] (KG+1cm)",
+   "F_lat": 43.2471144
   },
   "C1-bas": {
-   "score_prop": 264.7196365,
+   "score_prop": 238.5177999,
+   "score": 23.8358376,
+   "penalite_vent": 36.6579333,
+   "v_utile": 0.8707551,
    "go": false,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s ; franc-bord",
-   "F_lat": 49.2943196
-  },
-  "C5": {
-   "score_prop": 229.2618201,
-   "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.1511261
+   "F_lat": 50.3196514
+  },
+  "C5": {
+   "score_prop": 205.7019503,
+   "score": 47.956523,
+   "penalite_vent": 28.5752007,
+   "v_utile": 0.8825477,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
+   "F_lat": 50.3291647
   }
  },
  "peau de crête ×2": {
   "R0": {
-   "score_prop": 232.5941456,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 224.7187555,
-   "go": true,
+   "score_prop": 187.6693497,
+   "score": -14598.0182718,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11012.586366,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.8685888,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 108.9154802,
+   "score": -10341.6586315,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 71.7055854
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
   },
   "C1": {
-   "score_prop": 265.2181144,
+   "score_prop": 226.5930866,
+   "score": 13.6054131,
+   "penalite_vent": 48.888609,
+   "v_utile": 0.8472648,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.7038341
+   "F_lat": 48.6637695
   },
   "C1-court": {
-   "score_prop": 236.1516036,
+   "score_prop": 208.5914593,
+   "score": 70.1687441,
+   "penalite_vent": 53.1030487,
+   "v_utile": 0.8531421,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 42.2096608
+   "raison": "GZ_min [90°,170°] (KG+1cm)",
+   "F_lat": 43.3137861
   },
   "C1-bas": {
-   "score_prop": 265.065713,
+   "score_prop": 238.967025,
+   "score": 49.9839568,
+   "penalite_vent": 36.825127,
+   "v_utile": 0.8708319,
    "go": false,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s ; franc-bord",
-   "F_lat": 49.3446212
-  },
-  "C5": {
-   "score_prop": 229.4202099,
-   "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.1789787
+   "F_lat": 50.3905903
+  },
+  "C5": {
+   "score_prop": 205.8146841,
+   "score": 56.6700705,
+   "penalite_vent": 28.6286487,
+   "v_utile": 0.8826185,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
+   "F_lat": 50.353821
   }
  },
  "plateaux ×1,5": {
   "R0": {
-   "score_prop": 232.5941456,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 224.7187555,
-   "go": true,
+   "score_prop": 187.6693497,
+   "score": -14598.0182718,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11012.586366,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.8685888,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 108.9154802,
+   "score": -10341.6586315,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 227.7824143,
+   "score": 160.5823276,
+   "penalite_vent": 49.4452672,
+   "v_utile": 0.8488593,
+   "go": false,
+   "n_echecs": 0,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
+   "F_lat": 48.8618372
+  },
+  "C1-court": {
+   "score_prop": 209.1162977,
+   "score": 155.8236426,
+   "penalite_vent": 53.2926551,
+   "v_utile": 0.8544871,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 267.2888178,
-   "go": false,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.9677837
-  },
-  "C1-court": {
-   "score_prop": 236.568935,
-   "go": false,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 42.2596635
+   "F_lat": 43.3652151
   },
   "C1-bas": {
-   "score_prop": 267.3727012,
+   "score_prop": 240.8253961,
+   "score": 184.2014221,
+   "penalite_vent": 37.4824719,
+   "v_utile": 0.8712047,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.6803847
+   "F_lat": 50.6794041
   },
   "C5": {
-   "score_prop": 231.0418887,
+   "score_prop": 206.8430014,
+   "score": 152.1845463,
+   "penalite_vent": 29.1585643,
+   "v_utile": 0.8831572,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; franc-bord",
-   "F_lat": 49.4571705
+   "F_lat": 50.6023082
   }
  },
  "vent apparent 0 m/s": {
   "R0": {
-   "score_prop": 276.2628292,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 270.4383631,
-   "go": true,
+   "score_prop": 216.331502,
+   "score": -14569.3561195,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 158.2220382,
+   "score": -10994.2724686,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 262.4220195,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 121.8470412,
+   "score": -10328.7270705,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 257.4824105,
+   "score_prop": 21.8703312,
+   "score": -1192.9728282,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 255.7685512,
+   "score": 205.509828,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.850304,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 302.0746701,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 269.4820626,
+   "score_prop": 235.8678984,
+   "score": 181.8045521,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.8548397,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 300.1753317,
+   "score_prop": 268.2033406,
+   "score": 230.0187581,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.8713931,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 256.2722385,
+   "score_prop": 224.8991308,
+   "score": 194.9949967,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.8836298,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
   }
  },
  "vent apparent 5 m/s": {
   "R0": {
-   "score_prop": 151.6769273,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 143.0811336,
-   "go": true,
+   "score_prop": 129.6811465,
+   "score": -14656.006475,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 100.6063088,
+   "score": -11051.888198,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 136.7513217,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 80.1918185,
+   "score": -10370.3822932,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 130.3461814,
+   "score_prop": 15.345914,
+   "score": -1199.4972454,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 170.2006549,
+   "score": 119.9419317,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.850304,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 198.0313743,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 172.2597812,
+   "score_prop": 155.3477727,
+   "score": 101.2844264,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.8548397,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 201.0630275,
+   "score_prop": 183.7540319,
+   "score": 145.5694494,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.8713931,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 178.3681073,
+   "score_prop": 166.0913226,
+   "score": 136.1871885,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.8836298,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
   }
  },
  "Cd fardage 0,8": {
   "R0": {
-   "score_prop": 233.0398538,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 50.6875804
-  },
-  "C3": {
-   "score_prop": 225.1519997,
-   "go": true,
+   "score_prop": 187.7586812,
+   "score": -14587.1208195,
+   "penalite_vent": 84.7050523,
+   "v_utile": 0.7134723,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 50.9655237
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 37.5484558
+  },
+  "C3": {
+   "score_prop": 140.2174537,
+   "score": -11001.3773501,
+   "penalite_vent": 134.301858,
+   "v_utile": 0.7096725,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "trous au piège ailes sèches",
+   "F_lat": 44.3867643
   },
   "C4": {
-   "score_prop": 217.2901101,
+   "score_prop": 109.1623513,
+   "score": -10329.1959118,
+   "penalite_vent": 139.7891884,
+   "v_utile": 0.5743291,
    "go": true,
-   "n_echecs": 1,
+   "n_echecs": 2,
    "ok": false,
    "raison": "",
-   "F_lat": 54.5706239
+   "F_lat": 44.1199845
   },
   "C2": {
-   "score_prop": 210.9107521,
+   "score_prop": 19.9678169,
+   "score": -1198.7531956,
+   "penalite_vent": 147.9221622,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 25.1985103
+  },
+  "C1": {
+   "score_prop": 229.7957159,
+   "score": 179.6074855,
+   "penalite_vent": 50.1882303,
+   "v_utile": 0.9158136,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 52.1495167
-  },
-  "C1": {
-   "score_prop": 270.1653289,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 36.5681012
+   "F_lat": 35.7479008
   },
   "C1-court": {
-   "score_prop": 239.1390078,
+   "score_prop": 211.246706,
+   "score": 157.2468995,
+   "penalite_vent": 53.9998065,
+   "v_utile": 0.9225989,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 30.9874147
+   "F_lat": 31.790216
   },
   "C1-bas": {
-   "score_prop": 270.3133683,
+   "score_prop": 243.1279879,
+   "score": 205.0190416,
+   "penalite_vent": 38.1089462,
+   "v_utile": 0.9572869,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 36.380949
+   "F_lat": 37.0685733
   },
   "C5": {
-   "score_prop": 233.4610559,
+   "score_prop": 208.4116833,
+   "score": 178.58152,
+   "penalite_vent": 29.8301633,
+   "v_utile": 0.9420232,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 36.2173667
+   "F_lat": 37.0339914
   }
  },
  "Cd fardage 1,4": {
   "R0": {
-   "score_prop": 232.0463116,
-   "go": false,
-   "n_echecs": 0,
-   "ok": false,
-   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 88.7032658
-  },
-  "C3": {
-   "score_prop": 224.209195,
+   "score_prop": 187.5600492,
+   "score": -14615.5825859,
+   "penalite_vent": 91.0690954,
+   "v_utile": 0.5587189,
    "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 89.1896664
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 65.7097977
+  },
+  "C3": {
+   "score_prop": 139.5359133,
+   "score": -11244.8071231,
+   "penalite_vent": 146.2969273,
+   "v_utile": 0.5610287,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 77.6768376
   },
   "C4": {
-   "score_prop": 216.4112298,
+   "score_prop": 108.6151147,
+   "score": -10455.7433362,
+   "penalite_vent": 150.2549735,
+   "v_utile": 0.3524975,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 2,
    "ok": false,
    "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 95.4985918
+   "F_lat": 77.2099729
   },
   "C2": {
-   "score_prop": 210.0101413,
+   "score_prop": 19.8830141,
+   "score": -1294.9541106,
+   "penalite_vent": 154.5423553,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s ; vitesse utile, travers 10 m/s",
+   "F_lat": 44.0973931
+  },
+  "C1": {
+   "score_prop": 228.89997,
+   "score": 91.7631162,
+   "penalite_vent": 50.3505069,
+   "v_utile": 0.806587,
    "go": false,
    "n_echecs": 0,
    "ok": false,
    "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 91.2616542
-  },
-  "C1": {
-   "score_prop": 269.136224,
-   "go": false,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 63.994177
+   "F_lat": 62.5588264
   },
   "C1-court": {
-   "score_prop": 238.1984525,
+   "score_prop": 210.4119243,
+   "score": 61.2283982,
+   "penalite_vent": 54.1459466,
+   "v_utile": 0.8000072,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 54.2279757
+   "F_lat": 55.632878
   },
   "C1-bas": {
-   "score_prop": 269.2464282,
+   "score_prop": 242.1851468,
+   "score": 113.9360816,
+   "penalite_vent": 38.2786487,
+   "v_utile": 0.812535,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 63.6666608
+   "F_lat": 64.8700033
   },
   "C5": {
-   "score_prop": 232.5090239,
+   "score_prop": 207.6234441,
+   "score": 92.6248909,
+   "penalite_vent": 29.9963137,
+   "v_utile": 0.8329339,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "gîte sous 10 m/s ; gîte sous 7 m/s",
-   "F_lat": 63.3803918
+   "F_lat": 64.8094849
   }
  },
  "sans ombrage": {
   "R0": {
-   "score_prop": 243.2121658,
-   "go": true,
-   "n_echecs": 0,
-   "ok": true,
-   "raison": "",
-   "F_lat": 69.6954231
-  },
-  "C3": {
-   "score_prop": 233.841507,
-   "go": true,
+   "score_prop": 222.002305,
+   "score": -14557.9168219,
+   "penalite_vent": 78.9515669,
+   "v_utile": 0.7325821,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 155.9776038,
+   "score": -10975.8953761,
+   "penalite_vent": 120.8565253,
+   "v_utile": 0.7141095,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 225.203901,
-   "go": true,
-   "n_echecs": 1,
+   "score_prop": 122.9024046,
+   "score": -10309.7259308,
+   "penalite_vent": 128.0954683,
+   "v_utile": 0.5954579,
+   "go": false,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 278.571916,
+   "score": 237.220162,
+   "penalite_vent": 41.351754,
+   "v_utile": 0.9568347,
    "go": true,
    "n_echecs": 0,
    "ok": true,
    "raison": "",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 317.4624397,
-   "go": true,
-   "n_echecs": 1,
-   "ok": false,
-   "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 303.4767679,
+   "score_prop": 268.5754113,
+   "score": 224.6117893,
+   "penalite_vent": 43.9636221,
+   "v_utile": 1.0026646,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 319.3318216,
+   "score_prop": 288.6466503,
+   "score": 258.7306312,
+   "penalite_vent": 29.9160191,
+   "v_utile": 0.9821805,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 278.0556129,
+   "score_prop": 248.5661901,
+   "score": 227.2000648,
+   "penalite_vent": 21.3661253,
+   "v_utile": 0.9824185,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
   }
  },
- "eau cloisonnée sous le dôme (D3/D4)": {
+ "eau qui court dans toute la coque (D3/D4)": {
   "R0": {
-   "score_prop": 232.5941456,
-   "go": true,
-   "n_echecs": 2,
+   "score_prop": 187.6693497,
+   "score": -13159.0903112,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.6198088,
+   "go": false,
+   "n_echecs": 5,
    "ok": false,
-   "raison": "",
-   "F_lat": 69.6954231
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
   },
   "C3": {
-   "score_prop": 224.7187555,
-   "go": true,
+   "score_prop": 139.9081408,
+   "score": -10279.2232755,
+   "penalite_vent": 141.4780523,
+   "v_utile": 0.6278587,
+   "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "",
-   "F_lat": 70.077595
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.8685888,
-   "go": true,
-   "n_echecs": 2,
+   "score_prop": 108.9154802,
+   "score": -418.3545685,
+   "penalite_vent": 146.0412446,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 1,
    "ok": false,
-   "raison": "",
-   "F_lat": 75.0346078
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.5433418,
-   "go": true,
-   "n_echecs": 2,
+   "score_prop": 19.9332452,
+   "score": -432.1843884,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 0,
    "ok": false,
-   "raison": "",
-   "F_lat": 71.7055854
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
   },
   "C1": {
-   "score_prop": 269.6881753,
+   "score_prop": 229.406604,
+   "score": 179.1478807,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.850304,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 238.6900438,
+   "score_prop": 210.8837541,
+   "score": 156.8204078,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.8548397,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 269.7787318,
+   "score_prop": 242.7077642,
+   "score": 204.5231817,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.8713931,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 233.0105706,
+   "score_prop": 208.0607562,
+   "score": 178.1566221,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.8836298,
    "go": true,
-   "n_echecs": 1,
-   "ok": false,
+   "n_echecs": 0,
+   "ok": true,
    "raison": "",
-   "F_lat": 49.7988793
+   "F_lat": 50.9217381
+  }
+ },
+ "sans marge vagues (×1)": {
+  "R0": {
+   "score_prop": 187.6693497,
+   "score": -14587.6691878,
+   "penalite_vent": 74.3709775,
+   "v_utile": 0.6198088,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -10974.955959,
+   "penalite_vent": 103.8476452,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
+  },
+  "C4": {
+   "score_prop": 108.9154802,
+   "score": -10293.4920242,
+   "penalite_vent": 97.8746373,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
+  },
+  "C2": {
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.406604,
+   "score": 194.5112873,
+   "penalite_vent": 34.8953167,
+   "v_utile": 0.850304,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 49.1533636
+  },
+  "C1-court": {
+   "score_prop": 210.8837541,
+   "score": 169.8628031,
+   "penalite_vent": 41.0209509,
+   "v_utile": 0.8548397,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 43.711547
+  },
+  "C1-bas": {
+   "score_prop": 242.7077642,
+   "score": 220.9490618,
+   "penalite_vent": 21.7587024,
+   "v_utile": 0.8713931,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9692883
+  },
+  "C5": {
+   "score_prop": 208.0607562,
+   "score": 194.6681808,
+   "penalite_vent": 13.3925754,
+   "v_utile": 0.8836298,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9217381
+  }
+ },
+ "marge vagues ×2": {
+  "R0": {
+   "score_prop": 187.6693497,
+   "score": -14632.7092637,
+   "penalite_vent": 119.4110534,
+   "v_utile": 0.6198088,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11049.3464922,
+   "penalite_vent": 178.2381784,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
+  },
+  "C4": {
+   "score_prop": 108.9154802,
+   "score": -10368.4693468,
+   "penalite_vent": 172.85196,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
+  },
+  "C2": {
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.406604,
+   "score": 171.4661774,
+   "penalite_vent": 57.9404265,
+   "v_utile": 0.850304,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 49.1533636
+  },
+  "C1-court": {
+   "score_prop": 210.8837541,
+   "score": 150.2992101,
+   "penalite_vent": 60.584544,
+   "v_utile": 0.8548397,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 43.711547
+  },
+  "C1-bas": {
+   "score_prop": 242.7077642,
+   "score": 196.3102417,
+   "penalite_vent": 46.3975225,
+   "v_utile": 0.8713931,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9692883
+  },
+  "C5": {
+   "score_prop": 208.0607562,
+   "score": 169.9008428,
+   "penalite_vent": 38.1599134,
+   "v_utile": 0.8836298,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9217381
+  }
+ },
+ "charge de bord 114 Wh/j (servo gardé)": {
+  "R0": {
+   "score_prop": 187.6693497,
+   "score": -14611.286852,
+   "penalite_vent": 97.9886417,
+   "v_utile": 0.5686211,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11027.586366,
+   "penalite_vent": 156.4780523,
+   "v_utile": 0.5616108,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
+  },
+  "C4": {
+   "score_prop": 108.9154802,
+   "score": -10659.0528799,
+   "penalite_vent": 161.0412446,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; vitesse utile, travers 10 m/s",
+   "F_lat": 60.6649787
+  },
+  "C2": {
+   "score_prop": 19.9332452,
+   "score": -1194.9099142,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.406604,
+   "score": 174.1478807,
+   "penalite_vent": 55.2587233,
+   "v_utile": 0.820811,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 49.1533636
+  },
+  "C1-court": {
+   "score_prop": 210.8837541,
+   "score": 151.8204078,
+   "penalite_vent": 59.0633463,
+   "v_utile": 0.8170265,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 43.711547
+  },
+  "C1-bas": {
+   "score_prop": 242.7077642,
+   "score": 199.5231817,
+   "penalite_vent": 43.1845825,
+   "v_utile": 0.8388273,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9692883
+  },
+  "C5": {
+   "score_prop": 208.0607562,
+   "score": 173.1566221,
+   "penalite_vent": 34.9041341,
+   "v_utile": 0.8555525,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9217381
+  }
+ },
+ "pénalités de vent ignorées": {
+  "R0": {
+   "score_prop": 187.6693497,
+   "score": -14513.2982103,
+   "penalite_vent": 0.0,
+   "v_utile": 0.6198088,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -10871.1083137,
+   "penalite_vent": 0.0,
+   "v_utile": 0.6278587,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
+  },
+  "C4": {
+   "score_prop": 108.9154802,
+   "score": -10195.6173869,
+   "penalite_vent": 0.0,
+   "v_utile": 0.461935,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
+  },
+  "C2": {
+   "score_prop": 19.9332452,
+   "score": -1042.9573879,
+   "penalite_vent": 0.0,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.406604,
+   "score": 229.406604,
+   "penalite_vent": 0.0,
+   "v_utile": 0.850304,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 49.1533636
+  },
+  "C1-court": {
+   "score_prop": 210.8837541,
+   "score": 210.8837541,
+   "penalite_vent": 0.0,
+   "v_utile": 0.8548397,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 43.711547
+  },
+  "C1-bas": {
+   "score_prop": 242.7077642,
+   "score": 242.7077642,
+   "penalite_vent": 0.0,
+   "v_utile": 0.8713931,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9692883
+  },
+  "C5": {
+   "score_prop": 208.0607562,
+   "score": 208.0607562,
+   "penalite_vent": 0.0,
+   "v_utile": 0.8836298,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9217381
+  }
+ },
+ "portance carène ×0,5": {
+  "R0": {
+   "score_prop": 187.6693497,
+   "score": -14598.0182718,
+   "penalite_vent": 84.7200615,
+   "v_utile": 0.7215615,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
+  },
+  "C3": {
+   "score_prop": 139.9081408,
+   "score": -11009.5245663,
+   "penalite_vent": 138.4162525,
+   "v_utile": 0.7004712,
+   "go": false,
+   "n_echecs": 6,
+   "ok": false,
+   "raison": "gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
+  },
+  "C4": {
+   "score_prop": 108.9154802,
+   "score": -10339.1979099,
+   "penalite_vent": 143.5805231,
+   "v_utile": 0.5396981,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "gîte sous 7 m/s",
+   "F_lat": 60.6649787
+  },
+  "C2": {
+   "score_prop": 19.9332452,
+   "score": -1195.7940041,
+   "penalite_vent": 149.6080664,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.406604,
+   "score": 179.1478807,
+   "penalite_vent": 50.2587233,
+   "v_utile": 0.9190694,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 49.1533636
+  },
+  "C1-court": {
+   "score_prop": 210.8837541,
+   "score": 156.8204078,
+   "penalite_vent": 54.0633463,
+   "v_utile": 0.9299846,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 43.711547
+  },
+  "C1-bas": {
+   "score_prop": 242.7077642,
+   "score": 204.5231817,
+   "penalite_vent": 38.1845825,
+   "v_utile": 0.9361058,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9692883
+  },
+  "C5": {
+   "score_prop": 208.0607562,
+   "score": 178.1566221,
+   "penalite_vent": 29.9041341,
+   "v_utile": 0.9234077,
+   "go": true,
+   "n_echecs": 0,
+   "ok": true,
+   "raison": "",
+   "F_lat": 50.9217381
   }
  },
  "KG + 2 cm au lieu de 1": {
   "R0": {
-   "score_prop": 232.5116601,
+   "score_prop": 187.6549116,
+   "score": -15928.2762568,
+   "penalite_vent": 84.7224873,
+   "v_utile": 0.6197546,
    "go": false,
-   "n_echecs": 0,
+   "n_echecs": 7,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 69.6954231
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; GZ_min ]0°,180°[ (KG+1cm) ; contact - gîte moyenne ; inondation aile basse",
+   "F_lat": 51.6291268
   },
   "C3": {
-   "score_prop": 224.639562,
+   "score_prop": 139.846011,
+   "score": -11766.5444358,
+   "penalite_vent": 141.5577818,
+   "v_utile": 0.6274732,
    "go": false,
    "n_echecs": 6,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 70.077595
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 10 m/s ; gîte sous 7 m/s ; trous au piège ailes sèches",
+   "F_lat": 61.031801
   },
   "C4": {
-   "score_prop": 216.7975228,
+   "score_prop": 108.8631647,
+   "score": -10829.5027975,
+   "penalite_vent": 146.1083675,
+   "v_utile": 0.4612044,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 2,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 75.0346078
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 10 m/s ; gîte sous 7 m/s",
+   "F_lat": 60.6649787
   },
   "C2": {
-   "score_prop": 210.4741081,
+   "score_prop": 19.9204749,
+   "score": -1336.7191567,
+   "penalite_vent": 151.9525263,
+   "v_utile": 0.0,
+   "go": false,
+   "n_echecs": 2,
+   "ok": false,
+   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s ; vitesse utile, travers 10 m/s",
+   "F_lat": 34.6479517
+  },
+  "C1": {
+   "score_prop": 229.2794429,
+   "score": 22.0377633,
+   "penalite_vent": 50.2817602,
+   "v_utile": 0.8499973,
    "go": false,
    "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 71.7055854
-  },
-  "C1": {
-   "score_prop": 269.5375884,
-   "go": false,
-   "n_echecs": 2,
-   "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 50.2811391
+   "F_lat": 49.1533636
   },
   "C1-court": {
-   "score_prop": 238.5629032,
+   "score_prop": 210.7596212,
+   "score": 0.0928327,
+   "penalite_vent": 54.0850775,
+   "v_utile": 0.8544714,
    "go": false,
-   "n_echecs": 2,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 42.6076952
+   "F_lat": 43.711547
   },
   "C1-bas": {
-   "score_prop": 269.6461891,
+   "score_prop": 242.5692467,
+   "score": 48.8679445,
+   "penalite_vent": 38.2095144,
+   "v_utile": 0.8710256,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
    "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 50.0238049
+   "F_lat": 50.9692883
   },
   "C5": {
-   "score_prop": 232.8849392,
+   "score_prop": 207.9404154,
+   "score": 138.7636049,
+   "penalite_vent": 29.9295003,
+   "v_utile": 0.8833072,
    "go": false,
-   "n_echecs": 1,
+   "n_echecs": 0,
    "ok": false,
-   "raison": "GZ_min [90°,170°] (KG+1cm) ; gîte sous 7 m/s",
-   "F_lat": 49.7988793
+   "raison": "GZ_min [90°,170°] (KG+1cm)",
+   "F_lat": 50.9217381
   }
  }
 }

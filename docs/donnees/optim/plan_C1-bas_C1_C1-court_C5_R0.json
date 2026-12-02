@@ -1,0 +1,29 @@
+{
+ "codes": [
+  "C1-bas",
+  "C1",
+  "C1-court",
+  "C5",
+  "R0"
+ ],
+ "departs": {
+  "C1-bas": 8,
+  "C1": 3,
+  "C1-court": 3,
+  "C5": 3,
+  "R0": 2
+ },
+ "budget": 6000,
+ "heures_concept": {
+  "C1-bas": 2.132587,
+  "C1": 0.7970545,
+  "C1-court": 0.8261636,
+  "C5": 0.7886691,
+  "R0": 0.4867036
+ },
+ "heures": 5.0311779,
+ "heures_max": 4.0,
+ "date": "2026-12-02 16:06",
+ "commit": "6dea92e",
+ "plateaux_max": 0.9
+}

@@ -24,7 +24,7 @@ inondables, pour limiter la prise au vent. Le concept n'a été testé qu'en maq
 ![Coupes R0](img/coupes_R0.png)
 
 <!-- auto:fiche_R0 -->
-Calculé (candidat de la phase 1) : score 233, masse 54.1 kg, force latérale 70 N, flottaison retournée 0.34 m, 24 ouverture(s) vitale(s), 3 volume(s) creux. Se redresse dans tous les cas dégradés.
+Calculé (candidat de la phase 1) : score 188, masse 48.6 kg, force latérale 52 N, flottaison retournée 0.23 m, 24 ouverture(s) vitale(s), 3 volume(s) creux. Ne se redresse plus dans : D1, D2, D3, D4, D5, D7.
 <!-- fin -->
 
 ## C3 – Ailes inondables durcies
@@ -45,7 +45,7 @@ embarquement de vague.
 ![Coupes C3](img/coupes_C3.png)
 
 <!-- auto:fiche_C3 -->
-Calculé (candidat de la phase 1) : score 225, masse 54.6 kg, force latérale 70 N, flottaison retournée 0.35 m, 24 ouverture(s) vitale(s), 3 volume(s) creux. Ne se redresse plus dans : D1, D2, D3, D4, D5, D7.
+Calculé (candidat de la phase 1) : score 140, masse 52.1 kg, force latérale 61 N, flottaison retournée 0.30 m, 24 ouverture(s) vitale(s), 3 volume(s) creux. Ne se redresse plus dans : D1, D2, D3, D4, D5, D7.
 <!-- fin -->
 
 ## C4 – Ailes asymétriques
@@ -61,7 +61,7 @@ la flottaison est dissymétrique, ce qui doit faire basculer le bateau d'un seul
 ![Coupes C4](img/coupes_C4.png)
 
 <!-- auto:fiche_C4 -->
-Calculé (candidat de la phase 1) : score 217, masse 55.0 kg, force latérale 75 N, flottaison retournée 0.37 m, 12 ouverture(s) vitale(s), 2 volume(s) creux. Ne se redresse plus dans : D4.
+Calculé (candidat de la phase 1) : score 109, masse 50.9 kg, force latérale 61 N, flottaison retournée 0.29 m, 12 ouverture(s) vitale(s), 2 volume(s) creux. Ne se redresse plus dans : D3, D4, D4m.
 <!-- fin -->
 
 ## C2 – Dos de baleine
@@ -80,7 +80,7 @@ même aire projetée. Une voie d'eau remplit le dôme, et c'est là que l'eau se
 ![Coupes C2](img/coupes_C2.png)
 
 <!-- auto:fiche_C2 -->
-Calculé (candidat de la phase 1) : score 211, masse 52.4 kg, force latérale 72 N, flottaison retournée 0.36 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Se redresse dans tous les cas dégradés.
+Calculé (candidat de la phase 1) : score 20, masse 36.1 kg, force latérale 35 N, flottaison retournée 0.29 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D3, D4.
 <!-- fin -->
 
 ## C1 – Tortue à crête
@@ -97,7 +97,7 @@ Retourné, le bateau flotte sur la crête seule, plus étroite encore qu'un dôm
 ![Coupes C1](img/coupes_C1.png)
 
 <!-- auto:fiche_C1 -->
-Calculé (candidat de la phase 1) : score 270, masse 46.1 kg, force latérale 50 N, flottaison retournée 0.20 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D4.
+Calculé (candidat de la phase 1) : score 229, masse 49.9 kg, force latérale 49 N, flottaison retournée 0.21 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D4m.
 <!-- fin -->
 
 ## C1-court – Crête courte
@@ -109,7 +109,7 @@ fardage.
 ![Coupes C1-court](img/coupes_C1-court.png)
 
 <!-- auto:fiche_C1-court -->
-Calculé (candidat de la phase 1) : score 239, masse 40.0 kg, force latérale 43 N, flottaison retournée 0.19 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D4.
+Calculé (candidat de la phase 1) : score 211, masse 46.2 kg, force latérale 44 N, flottaison retournée 0.21 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D4m.
 <!-- fin -->
 
 ## C1-bas – Crête basse et large
@@ -120,7 +120,7 @@ le fardage minimal qui permet encore le redressement.
 ![Coupes C1-bas](img/coupes_C1-bas.png)
 
 <!-- auto:fiche_C1-bas -->
-Calculé (candidat de la phase 1) : score 270, masse 46.9 kg, force latérale 50 N, flottaison retournée 0.21 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D4.
+Calculé (candidat de la phase 1) : score 243, masse 50.8 kg, force latérale 51 N, flottaison retournée 0.21 m, 0 ouverture(s) vitale(s), 1 volume(s) creux. Ne se redresse plus dans : D4m.
 <!-- fin -->
 
 ## C5 – Quillon porte-batterie
@@ -136,5 +136,5 @@ d'enlever de la flottabilité.
 ![Coupes C5](img/coupes_C5.png)
 
 <!-- auto:fiche_C5 -->
-Calculé (candidat de la phase 1) : score 233, masse 49.4 kg, force latérale 50 N, flottaison retournée 0.20 m, 0 ouverture(s) vitale(s), 2 volume(s) creux. Ne se redresse plus dans : D4.
+Calculé (candidat de la phase 1) : score 208, masse 48.0 kg, force latérale 51 N, flottaison retournée 0.19 m, 0 ouverture(s) vitale(s), 2 volume(s) creux. Ne se redresse plus dans : D4m.
 <!-- fin -->

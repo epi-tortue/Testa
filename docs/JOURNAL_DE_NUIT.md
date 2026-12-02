@@ -224,3 +224,19 @@ c'est le dôme qui le sauve en D1 (trous bouchés).
   piégé vers 155°, pas à 180° : corrigé).
 - Non fait : la figure de la page 1 est une coupe calculée, pas un schéma dessiné à la main.
 
+
+## Campagne recalibrée : finalisation (nuit du 2 au 3 décembre 2026)
+
+- 22:50 : fin de la variante C1-bas à plateaux de 1,1 m (216,8, encore en progression).
+- 22:50-00:16 : 5 départs supplémentaires sur C1 (`phase2_c1.sh`) : 213,1, contre 211,7 avant. Écart avec
+  C1-bas : 2,2 %, d'où la coque C1 pour la maquette. Le nouvel optimum a autant de tumblehome que C1-bas.
+- 00:16-00:21 : tronçons de crête (4, 6, 8), prédictions de la maquette sur C1, étude de sensibilité refaite.
+- Choix faits sans validation :
+  - la crête basse de 16 cm reste sous la limite de 18,9 cm pour toute erreur de KG de ±2 cm, elle est donc
+    gardée telle quelle ;
+  - la variante 1,1 m est classée option secondaire, puisque son D4mc en 8 tronçons (+0,7 cm) passe sous le
+    seuil d'alerte.
+- Erreurs corrigées :
+  - dans `docs/generer_figures.py`, la couleur de la variante 1,1 m était cherchée sous son libellé au lieu de
+    son code ;
+  - le plan annexe du run `--departs-sup` (« 15 départs ») apparaissait dans la liste des plans.

@@ -3,166 +3,326 @@
 [Sommaire](README.md) · Précédent : [5. Optimisation](05-resultats-optimisation.md) · Suivant : [7. Hypothèses et limites](07-hypotheses-et-limites.md)
 
 <!-- auto:entete2 -->
-> **Phase 1** : calculé le 2026-12-02 01:23, commit `1be45ba`, graine = 20261202, n_sobol = 8192, budget_affinage = 3200.
+> **Phase 1** : calculé le 2026-12-02 15:45, commit `6dea92e`, graine = 20261202, n_sobol = 8192, budget_affinage = 3200.
 >
-> **Phase 2 (fin)** : calculé le 2026-12-02 04:10, commit `3a56ac9`.
+> **Phase 2 (fin)** : calculé le 2026-12-03 00:16, commit `7c200d0`.
 <!-- fin -->
 
-## Concept recommandé : C1-bas, crête basse et large
+## Le concept : une coque à crête, C1 ou C1-bas
 
-**Règle appliquée** :
+Les quatre concepts à crête (C1, C1-bas, C1-court, C5) sont GO et tiennent tous les cas dégradés
+éliminatoires ; les concepts à ailes (R0, C3, C4) et le dos de baleine (C2) ne le sont pas à 0,90 m de largeur
+hors-tout. C1 et C1-bas sont en tête, à 4,6 points l'un de l'autre (213,1 et 208,5).
 
-1. seuls les concepts optimisés qui sont GO et tiennent **tous** les cas dégradés ;
-2. puis le meilleur score Testa ;
-3. à moins de 5 % d'écart, la plus faible force latérale.
+**C1 et C1-bas sont deux variantes d'un même concept** : même modèle (coque, crête en mousse sans ouverture,
+deux plateaux solaires, aileron), même crête optimale d'environ 22 × 22 cm. Ils diffèrent par la **forme de la
+coque** (fond, tableau, bouchain, évasement) et la profondeur d'aileron.
 
-Après optimisation, les huit concepts tiennent tous les cas. C1-bas a le meilleur score (211), devant C1-court
-(194), C1 (190), C5 (179) et R0 (171).
+<!-- texte:choix -->
+**Résultat du calcul : C1 devant.** Après 8 départs chacun, C1 obtient 213,1 points de score pénalisé et C1-bas
+208,5, soit 2,2 % d'écart. Leur score brut est le même (248 contre 247) : l'écart vient entièrement de la
+tenue au vent (pénalité de 34 points contre 38). C1-bas a convergé ; C1 progressait encore un peu, ce qui ne
+pourrait que creuser l'écart. Ce classement dépend du modèle de vent (voir ci-dessous) : **C1 est le choix par
+défaut, C1-bas reste une alternative de même valeur** tant que ce modèle n'est pas calé.
 
-**Attention à la façon dont on y arrive.** La règle de sélection de la phase 1, appliquée telle quelle, n'avait
-retenu que R0 et C2. C1-bas avait été écarté parce que son candidat de phase 1, calé sur les seuils de l'état
-intact, échouait D4. Optimisé en complément, avec un budget plus petit que R0 et C2, il tient tous les cas et
-les dépasse. Sur les seuls R0 et C2, la règle aurait désigné R0. Ce choix de recommander sur tous les concepts
-optimisés est noté dans le [journal de nuit](JOURNAL_DE_NUIT.md).
+### Ce que la maquette ne fait pas : départager C1 et C1-bas
 
-### Pourquoi C1-bas
+C1 et C1-bas **se départagent par le calcul**, pas par la maquette : la forme de coque change la traînée de carène
+et d'appendices et la tenue au vent. Aujourd'hui, leur score brut et leur énergie par kilomètre sont identiques :
+**tout l'écart vient du modèle de vent** (pénalités de puissance au vent de travers et de face). Ce modèle dépend
+d'hypothèses à caler : puissance réellement disponible (production, charge de bord, mauvais mois), marge vagues
+×1,5, et **aucune vague dans le calcul** (eau plate, vent seul). L'écart C1 / C1-bas n'est donc pas plus solide
+que ces hypothèses ; l'étude de sensibilité ([7. Hypothèses](07-hypotheses-et-limites.md)) montre quand il
+s'inverse. Une maquette 1:3 ne mesure pas ces écarts de quelques pour cent (la
+traînée ne se transpose pas à l'échelle sans correction). Voir
+[5. Optimisation](05-resultats-optimisation.md#c1-et-c1-bas--le-calcul-les-départage-par-la-coque).
 
-- **Aucune ouverture.** Le redressement ne dépend que de la forme. Rien ne peut se boucher.
-- **Une flottaison retournée étroite** : 0,25 m, la plus étroite des concepts optimisés (0,34 m pour R0,
-  0,43 m pour C2). Retourné, il ne flotte que sur sa crête.
-- **Moins d'énergie par kilomètre** : 2,79 Wh/km, contre 3,12 pour R0 et 3,48 pour C2. La coque est plus légère
-  et moins enfoncée.
-- **Assez de panneaux** malgré l'ombre de la crête (perte estimée : 15 %).
-- **Le meilleur score sous toutes les hypothèses testées** dans l'étude de sensibilité. Si l'eau d'une voie d'eau reste sous le dôme au lieu de courir dans la coque, les quatre
-  concepts à dôme (R0, C3, C4, C2) ne se redressent plus ; les concepts à crête, si (voir
-  [7. Hypothèses](07-hypotheses-et-limites.md)).
+### Ce que la maquette fait : valider le redressement prédit
 
-### Ses points faibles
+Le calcul de redressement (courbes GZ, équilibres, cas dégradés) est de l'hydrostatique : il se transpose
+exactement à l'échelle 1:3. La maquette sert à **vérifier ces prédictions**, pas à choisir la coque.
 
-- Il tient D4 (25 % d'eau dans la crête) **de justesse** : 1,5 mm de GZ au plus bas. L'optimiseur s'arrête au
-  bord de chaque cas, comme il le fait pour les critères de l'état intact.
-- La crête mesure 22 cm de haut, la borne du concept : elle voudrait être plus haute. La crête « C1 », moins
-  bornée, n'a pas fait mieux avec le même budget. C'est à revoir avec un budget plus grand.
-- La force latérale est au seuil de pénalité (40 N), comme pour tous les concepts : la taille du bateau est en
-  partie fixée par ce seuil (voir [5. Optimisation](05-resultats-optimisation.md#le-seuil-de-force-latérale-dessine-loptimum)).
-- Franc-bord au seuil (8,1 cm pour 8 cm) et largeur au seuil (0,90 m).
+## La maquette : une coque, des crêtes interchangeables
 
-![Vue 3D de la coque recommandée](img/vue_3d.png)
+Coque de la maquette :
 
-*Vue de la coque recommandée, avec la crête, les deux plateaux et les panneaux sur le dessus. Les tuyères ne
-sont pas dessinées.*
+<!-- auto:maquette_coque -->
+**C1**, optimum de phase 2.
+<!-- fin -->
 
-![Coupes C1-bas optimisé](img/optim_coupes_C1-bas.png)
+<!-- texte:coque_maquette -->
+**Pourquoi C1 :** c'est la coque qui gagne après les 5 départs supplémentaires, avec un écart pénalisé de 2,2 %,
+au-dessus du seuil de 2 % fixé pour départager. La règle « à moins de 2 %, prendre la plus simple à fabriquer »
+ne s'applique donc pas. Elle n'aurait d'ailleurs rien tranché : le nouvel optimum de C1 a autant de tumblehome
+que C1-bas (`FLARE` -9,9° contre -10,0°, tous deux en butée). Côté fabrication, C1 a un fond plus en V, un
+aileron moins profond (5 cm contre 13) et un tirant d'eau plus faible (0,19 m contre 0,25 m). Comme la maquette
+valide le redressement et non la coque, ses résultats valent pour les deux variantes, à quelques millimètres de
+GZ près.
 
-![Courbes GZ de C1-bas optimisé, intact et cas dégradés](img/optim_gz_degrades_C1-bas.png)
+Crêtes interchangeables (fixation démontable, même plan de pont), toutes en **8 tronçons étanches** :
 
-## Cotes principales, grandeur nature et à l'échelle 1:3
+1. une crête **basse de 16 cm**, nettement sous la limite de redressement prédite (18,9 cm avec le KG prévu,
+   jamais moins de 18,1 cm pour une erreur de KG de ±2 cm) : la maquette ne doit PAS se redresser ;
+2. la crête de **22 cm**, celle de l'optimum : elle doit se redresser ;
+3. une crête **haute de 28 cm** : elle doit se redresser, avec une courbe GZ différente ;
+4. en option, une crête de **17,5 cm**, juste sous la limite prédite de 18,9 cm (environ 5 mm sur la maquette) : son résultat
+   dépend surtout de l'erreur sur G, elle ne sert qu'à affiner la limite une fois G mesuré.
 
-À l'échelle 1:3 :
+La hauteur de crête limite dépend du G réel de la maquette : le tableau « La limite dépend du G réel » ci-dessous
+la donne pour une erreur de KG de −2 à +2 cm (grandeur réelle). Si la maquette se comporte comme prévu avec les
+crêtes de 16, 22 et 28 cm, le modèle de redressement est validé de part et d'autre de sa limite. Les lest, batteries et masses restent les mêmes d'une crête à l'autre.
 
-- les longueurs sont divisées par 3 ;
-- les surfaces, par 9 ;
-- les volumes et les masses, par 27, si la maquette flotte en eau de mer. En eau douce (1000 kg/m³ au lieu de
-  1025), toutes les masses de la maquette sont à multiplier en plus par 1000/1025 = 0,976 ;
-- les angles et les fractions (`DEADRISE`, `FLARE`, `X_MAITRE`…) ne changent pas.
+### Prédictions Testa à comparer aux mesures
 
-La maquette doit respecter **la masse et la hauteur de G** à l'échelle, sinon elle ne dit rien sur le
-redressement.
+<!-- auto:maquette -->
+Coque : optimum de phase 2 de C1 (optim), lest et aménagement inchangés ; seule la hauteur de crête change (crêtes interchangeables). Crête en 8 tronçons étanches, masse des 7 cloisons comptée (0.73 kg en grandeur réelle pour la crête de 22 cm).
+
+**Prédictions nominales** : KG tel que construit, sans la marge de 1 cm des optimisations. La maquette doit mesurer son KG réel (essai d'inclinaison ou bascule) et corriger la prédiction : GZ corrigé = GZ prédit − (KG mesuré − KG prédit) × sin(gîte).
+
+Masses données pour l'eau de mer (1025 kg/m³). En eau douce, toutes les masses sont à multiplier par 0.976 (ligne « eau douce ») : les GZ prédits restent alors valables.
+
+Échelle 1:3 : longueurs et GZ / 3, masses / 27, moments / 81. L'hydrostatique (redressement, équilibres) se transpose exactement ; seuls les effets dynamiques (vagues, roulis) ne se transposent pas.
+
+#### Limite de redressement prédite
+
+Avec le KG prédit, hauteur de crête minimale qui se redresse encore : **18.9 cm** (maquette 6.3 cm).
+
+##### La limite dépend du G réel
+
+Un G plus haut que prévu relève la crête limite. Mesurer le KG de la maquette (avec la crête montée) et lire la limite dans ce tableau ; une crête nettement sous la limite ne doit pas se redresser, une crête nettement au-dessus doit se redresser. Écart de KG mesuré moins prédit, grandeur nature et maquette :
+
+| Erreur de KG 1:1 (cm) | Erreur de KG maquette (mm) | Crête limite 1:1 (cm) | Crête limite maquette (cm) | 16 cm | 17,5 cm |
+|---:|---:|---:|---:|---|---|
+| -2.0 | -6.7 | 18.1 | 6.05 | **ne se redresse pas** | **ne se redresse pas** |
+| -1.5 | -5.0 | 18.3 | 6.10 | **ne se redresse pas** | **ne se redresse pas** |
+| -1.0 | -3.3 | 18.6 | 6.19 | **ne se redresse pas** | **ne se redresse pas** |
+| -0.5 | -1.7 | 18.7 | 6.25 | **ne se redresse pas** | **ne se redresse pas** |
+| +0.0 | +0.0 | 18.9 | 6.30 | **ne se redresse pas** | **ne se redresse pas** |
+| +0.5 | +1.7 | 19.1 | 6.36 | **ne se redresse pas** | **ne se redresse pas** |
+| +1.0 | +3.3 | 19.3 | 6.42 | **ne se redresse pas** | **ne se redresse pas** |
+| +1.5 | +5.0 | 19.4 | 6.48 | **ne se redresse pas** | **ne se redresse pas** |
+| +2.0 | +6.7 | 19.6 | 6.53 | **ne se redresse pas** | **ne se redresse pas** |
+
+La crête basse de **16 cm** (maquette 5.3 cm) est la crête de validation : elle reste sous la limite tant que le G réel n'est pas plus bas que prévu de plus de 2 cm (en grandeur réelle). La crête de 17,5 cm est une **option** : trop près de la limite (environ -4.6 mm sur la maquette), son résultat dépend surtout de l'erreur sur G.
+
+Balayage de la hauteur de crête avec le KG prédit :
+
+| Crête 1:1 (cm) | Crête 1:3 (cm) | Se redresse | GZ min ]0°,180°[ 1:3 (mm) |
+|---:|---:|---|---:|
+| 6 | 2.0 | non | -23.7 |
+| 7 | 2.3 | non | -22.3 |
+| 8 | 2.7 | non | -20.8 |
+| 9 | 3.0 | non | -20.2 |
+| 10 | 3.3 | non | -19.2 |
+| 11 | 3.7 | non | -17.5 |
+| 12 | 4.0 | non | -15.0 |
+| 13 | 4.3 | non | -13.4 |
+| 14 | 4.7 | non | -11.4 |
+| 15 | 5.0 | non | -9.0 |
+| 16 | 5.3 | non | -6.4 |
+| 17 | 5.7 | non | -4.2 |
+| 18 | 6.0 | non | -2.0 |
+| 19 | 6.3 | oui | +0.3 |
+| 20 | 6.7 | oui | +2.8 |
+| 21 | 7.0 | oui | +5.1 |
+| 22 | 7.3 | oui | +5.0 |
+| 23 | 7.7 | oui | +5.0 |
+| 24 | 8.0 | oui | +4.9 |
+| 25 | 8.3 | oui | +4.8 |
+| 26 | 8.7 | oui | +4.8 |
+| 27 | 9.0 | oui | +4.7 |
+| 28 | 9.3 | oui | +4.6 |
+| 29 | 9.7 | oui | +4.5 |
+| 30 | 10.0 | oui | +4.5 |
+
+#### Prédictions par crête
+
+| Grandeur | crête 16.0 cm (1:3 : 5.3 cm) | crête 17.5 cm (1:3 : 5.8 cm) | crête 22.0 cm (1:3 : 7.3 cm) | crête 28.0 cm (1:3 : 9.3 cm) |
+|---|---:|---:|---:|---:|
+| Masse maquette (g) | 1818 | 1834 | 1882 | 1946 |
+| Masse maquette en eau douce (g) | 1774 | 1789 | 1836 | 1899 |
+| dont lest (g) | 370 | 370 | 370 | 370 |
+| KG maquette (mm) | 50.1 | 51.0 | 53.7 | 57.7 |
+| Tirant d'eau coque (mm) | 44.5 | 44.7 | 45.2 | 45.8 |
+| GM0 (mm) | 65.3 | 64.2 | 60.7 | 55.6 |
+| GZ max (mm) à (°) | 36.2 à 40 | 35.5 à 40 | 33.2 à 40 | 35.1 à 135 |
+| AVS (°) | 154 | 158 | 180 | 180 |
+| GZ min ]0°,180°[ (mm) | -6.4 | -3.1 | +5.0 | +4.6 |
+| **Se redresse (intact)** | **non** (équilibres stables +0°, +180°) | **non** (équilibres stables -172°, +0°, +172°) | **oui** | **oui** |
+| D4mc Crête cloisonnée en 8 : 25 % d'eau dans un tronçon | ÉCHEC, GZ min -7.7 mm, gîte d'équilibre +0°, +180° | ÉCHEC, GZ min -4.3 mm, gîte d'équilibre -173°, +0°, +173° | OK, GZ min +5.2 mm | OK, GZ min +4.1 mm |
+| D5 +5 % de masse sur le pont | ÉCHEC, GZ min -7.4 mm, gîte d'équilibre +0°, +180° | ÉCHEC, GZ min -3.8 mm, gîte d'équilibre -174°, +0°, +174° | OK, GZ min +5.7 mm | OK, GZ min +7.1 mm |
+| D7 Lest décalé de 3 cm | ÉCHEC, GZ min -8.4 mm, gîte d'équilibre +2°, +174° | ÉCHEC, GZ min -5.0 mm, gîte d'équilibre -175°, +2°, +170° | OK, GZ min +4.0 mm, gîte d'équilibre +2° | OK, GZ min +5.5 mm, gîte d'équilibre +2° |
+| D8 Un plateau arraché | OK, GZ min -1.2 mm, gîte d'équilibre -5° | OK, GZ min -0.7 mm, gîte d'équilibre -5° | OK, GZ min +0.5 mm, gîte d'équilibre -6° | OK, GZ min +2.0 mm, gîte d'équilibre -6° |
+| D4mc : eau à mettre dans le tronçon (g, 1:3) | 82 (crête 2/8) | 90 (crête 2/8) | 113 (crête 7/8) | 144 (crête 5/8) |
+| D5 : masse à poser sur le pont (g, 1:3) | 91 | 92 | 94 | 97 |
+
+Cas testables en piscine :
+
+- **D4mc** : 25 % du volume d'un seul tronçon rempli d'eau (le pire, indiqué ; sur la maquette, remplir réellement ce tronçon ou y fixer la même masse d'eau en sac souple, qui doit pouvoir se déplacer dans le tronçon).
+- **D5** : 5 % de la masse posé sur le pont (centre des panneaux).
+- **D7** : lest décalé latéralement de 3 cm grandeur réelle, soit 1.0 cm sur la maquette : mesurer la gîte d'équilibre.
+- Pour un cas dissymétrique (D7, D8), « OK » signifie un seul équilibre stable, à moins de 20° ; le GZ min est celui du côté le plus faible et peut être négatif sans chavirage durable (le bateau revient par l'autre bord).
+- **D8** : plateau tribord démonté (avec ses panneaux) : mesurer la gîte d'équilibre et le redressement.
+
+À mesurer sur la maquette, pour chaque crête et chaque cas : se redresse ou non depuis le chavirage complet (180°), gîte(s) d'équilibre, et si possible la courbe GZ (moment de redressement mesuré à gîte imposée / poids). Courbes prédites : img/maquette_gz_intact_cretes.png, img/maquette_gz_crete_*mm.png ; valeurs : donnees/optim/maquette_C1/gz_maquette.csv (GZ en mm à l'échelle 1:3).
+
+
+![gz_crete_160mm](img/maquette_gz_crete_160mm.png)
+
+![gz_crete_175mm](img/maquette_gz_crete_175mm.png)
+
+![gz_crete_220mm](img/maquette_gz_crete_220mm.png)
+
+![gz_crete_280mm](img/maquette_gz_crete_280mm.png)
+
+![gz_intact_cretes](img/maquette_gz_intact_cretes.png)
+<!-- fin -->
+
+**En eau douce (piscine)**, toutes les masses de la maquette sont à multiplier par 1000/1025 = 0,976 pour garder
+le même enfoncement : les GZ prédits restent alors valables tels quels.
+
+## Consignes de construction
+
+- **Crête en 8 tronçons étanches** (environ 27 cm de long en grandeur réelle, 9 cm sur la maquette). C'est le
+  découpage qui garde une marge nette (+1,4 cm de GZ sur C1, masse des 7 cloisons comprise, soit environ 0,8 kg) quand 25 % d'un
+  tronçon est plein d'eau ; voir [5. Optimisation](05-resultats-optimisation.md#eau-dans-la-crête--d4m-d4mc-et-nombre-de-tronçons).
+- **Aucune ouverture** dans la crête ni dans la coque : le redressement ne dépend que de la forme.
+- **Longueur hors-tout.** La règle de classe compte tout ce qui dépasse. Les tuyères sont comptées dans le calcul
+  de la LOA ; elles sont sous la coque, à 88 % de la longueur, et ne dépassent pas le tableau. Une réserve de
+  3 cm est prise pour ce qui dépasse encore (antennes, fixations) :
+
+<!-- auto:loa -->
+- C1 : LOA 2.380 m pour 2.40 m autorisés (marge 2.0 cm).
+- C1-bas : LOA 2.380 m pour 2.40 m autorisés (marge 2.0 cm).
+- C1-bas 1,1 m (option) : LOA 2.378 m pour 2.40 m autorisés (marge 2.2 cm).
+<!-- fin -->
+
+## Cotes, grandeur nature et à l'échelle 1:3
+
+C1 et C1-bas, plus **C1-bas à plateaux de 1,1 m en option**.
+
+> **Option C1-bas à plateaux de 1,1 m : la tenue structurelle des plateaux n'est pas modélisée** (chocs de
+> vagues sur les plateaux en porte-à-faux, flexion, renfort nécessaire). À ne construire qu'avec un essai de
+> tenue des plateaux. Elle tient aussi moins bien la crête noyée : même en 8 tronçons, le pire tronçon ne
+> garde que +0,7 cm de GZ, sous le seuil d'alerte de 1 cm.
+
+À l'échelle 1:3 (similitude de Froude) : longueurs divisées par 3, surfaces par 9, masses par 27 ; angles et
+fractions (`DEADRISE`, `FLARE`, `X_MAITRE`…) inchangés. La maquette doit respecter **la masse et la hauteur de
+G** à l'échelle, sinon elle ne dit rien sur le redressement.
+
+<!-- auto:cotes_maquette -->
+| Cote | C1 1:1 | C1 1:3 | C1-bas 1:1 | C1-bas 1:3 | C1-bas 1,1 m (option) 1:1 | C1-bas 1,1 m (option) 1:3 |
+|---|---:|---:|---:|---:|---:|---:|
+| L_COQUE | 2.350 | 0.7833 | 2.350 | 0.7833 | 2.348 | 0.7828 |
+| B_MAX | 0.459 | 0.1529 | 0.468 | 0.1561 | 0.467 | 0.1555 |
+| CREUX | 0.216 | 0.0720 | 0.206 | 0.0687 | 0.209 | 0.0697 |
+| DEADRISE | 26.663 | 26.6626 | 22.741 | 22.7412 | 25.424 | 25.4236 |
+| FLARE | -9.896 | -9.8958 | -9.976 | -9.9760 | -9.915 | -9.9149 |
+| F_BOUCHAIN | 0.167 | 0.1668 | 0.501 | 0.5006 | 0.084 | 0.0843 |
+| W_BOUCHAIN | 1.402 | 1.4019 | 2.780 | 2.7796 | 2.159 | 2.1588 |
+| X_MAITRE | 0.593 | 0.5934 | 0.642 | 0.6419 | 0.450 | 0.4501 |
+| REMPL_AV | 0.416 | 0.4160 | 0.623 | 0.6233 | 0.539 | 0.5389 |
+| REMPL_AR | 0.836 | 0.8361 | 0.878 | 0.8780 | 0.494 | 0.4943 |
+| B_ETRAVE | 0.050 | 0.0497 | 0.030 | 0.0304 | 0.165 | 0.1646 |
+| B_TABLEAU | 0.405 | 0.4053 | 0.441 | 0.4407 | 0.693 | 0.6931 |
+| ROCKER_AV | 0.135 | 0.0450 | 0.126 | 0.0419 | 0.038 | 0.0125 |
+| ROCKER_AR | 0.079 | 0.0263 | 0.052 | 0.0175 | 0.099 | 0.0332 |
+| HAUTEUR_BOMBE | 0.030 | 0.0100 | 0.030 | 0.0100 | 0.030 | 0.0100 |
+| CRETE_LARGEUR | 0.214 | 0.0712 | 0.220 | 0.0734 | 0.251 | 0.0837 |
+| CRETE_HAUTEUR | 0.234 | 0.0779 | 0.220 | 0.0733 | 0.220 | 0.0733 |
+| CRETE_LONGUEUR | 2.199 | 0.7330 | 2.199 | 0.7332 | 2.200 | 0.7333 |
+| CRETE_X | 0.648 | 0.6483 | 0.593 | 0.5930 | 0.650 | 0.6500 |
+| CRETE_RELEVE | 0.000 | 0.0000 | 0.024 | 0.0079 | 0.082 | 0.0274 |
+| PLATEAUX_LARGEUR | 0.896 | 0.2987 | 0.896 | 0.2986 | 1.063 | 0.3544 |
+| AILERON_AIRE | 0.020 | 0.0022 | 0.020 | 0.0022 | 0.020 | 0.0022 |
+| AILERON_PROF | 0.050 | 0.0167 | 0.126 | 0.0419 | 0.149 | 0.0496 |
+| Tirant d'eau coque (m) | 0.135 | 0.0450 | 0.125 | 0.0417 | 0.129 | 0.0429 |
+| Tirant d'eau maxi, aileron compris (m) | 0.185 | 0.0617 | 0.251 | 0.0836 | 0.278 | 0.0925 |
+| Largeur hors-tout (m) | 0.896 | 0.2987 | 0.896 | 0.2986 | 1.063 | 0.3544 |
+| LOA (m) | 2.380 | 0.7933 | 2.380 | 0.7933 | 2.378 | 0.7928 |
+| Masse totale (kg) | 50.436 | 1.8680 | 49.961 | 1.8504 | 54.414 | 2.0153 |
+| Lest (kg) | 10.000 | 0.3704 | 9.822 | 0.3638 | 10.000 | 0.3704 |
+| KG (m) | 0.161 | 0.0536 | 0.153 | 0.0511 | 0.167 | 0.0558 |
+| LCG (m) | 1.347 | 0.4488 | 1.411 | 0.4704 | 1.201 | 0.4004 |
+<!-- fin -->
+
+Masses détaillées de la coque de la maquette :
 
 <!-- auto:cotes -->
 | Cote | Grandeur nature | Maquette 1:3 |
 |---|---:|---:|
-| `L_COQUE` | 1.872 | 0.624 m |
-| `B_MAX` | 0.450 | 0.150 m |
-| `CREUX` | 0.232 | 0.077 m |
-| `DEADRISE` | 30.437 | 30.437 (sans échelle) |
-| `FLARE` | -2.200 | -2.200 (sans échelle) |
-| `F_BOUCHAIN` | 0.067 | 0.067 (sans échelle) |
-| `W_BOUCHAIN` | 0.905 | 0.905 (sans échelle) |
-| `X_MAITRE` | 0.622 | 0.622 (sans échelle) |
-| `REMPL_AV` | 0.675 | 0.675 (sans échelle) |
-| `REMPL_AR` | 0.898 | 0.898 (sans échelle) |
-| `B_ETRAVE` | 0.159 | 0.159 (sans échelle) |
-| `B_TABLEAU` | 0.993 | 0.993 (sans échelle) |
-| `ROCKER_AV` | 0.149 | 0.050 m |
-| `ROCKER_AR` | 0.074 | 0.025 m |
+| `L_COQUE` | 2.350 | 0.783 m |
+| `B_MAX` | 0.459 | 0.153 m |
+| `CREUX` | 0.216 | 0.072 m |
+| `DEADRISE` | 26.663 | 26.663 (sans échelle) |
+| `FLARE` | -9.896 | -9.896 (sans échelle) |
+| `F_BOUCHAIN` | 0.167 | 0.167 (sans échelle) |
+| `W_BOUCHAIN` | 1.402 | 1.402 (sans échelle) |
+| `X_MAITRE` | 0.593 | 0.593 (sans échelle) |
+| `REMPL_AV` | 0.416 | 0.416 (sans échelle) |
+| `REMPL_AR` | 0.836 | 0.836 (sans échelle) |
+| `B_ETRAVE` | 0.050 | 0.050 (sans échelle) |
+| `B_TABLEAU` | 0.405 | 0.405 (sans échelle) |
+| `ROCKER_AV` | 0.135 | 0.045 m |
+| `ROCKER_AR` | 0.079 | 0.026 m |
 | `HAUTEUR_BOMBE` | 0.030 | 0.010 m |
-| `CRETE_LARGEUR` | 0.264 | 0.088 m |
-| `CRETE_HAUTEUR` | 0.220 | 0.073 m |
-| `CRETE_LONGUEUR` | 2.049 | 0.683 m |
-| `CRETE_X` | 0.644 | 0.644 (sans échelle) |
-| `CRETE_RELEVE` | 0.001 | 0.000 m |
-| `PLATEAUX_LARGEUR` | 0.895 | 0.298 m |
-| Longueur hors-tout (réserve antennes comprise) | 1.902 m | 0.6341 m |
-| Largeur hors-tout | 0.895 m | 0.2985 m |
-| Tirant d'eau | 0.151 m | 0.0502 m |
-| Franc-bord | 0.081 m | 0.0271 m |
-| Masse totale | 44.472 kg | 1.6471 kg |
-| KG (hauteur de G au-dessus de la quille) | 0.148 m | 0.0492 m |
-| LCG (G depuis l'étrave) | 1.098 m | 0.3661 m |
+| `CRETE_LARGEUR` | 0.214 | 0.071 m |
+| `CRETE_HAUTEUR` | 0.234 | 0.078 m |
+| `CRETE_LONGUEUR` | 2.199 | 0.733 m |
+| `CRETE_X` | 0.648 | 0.648 (sans échelle) |
+| `CRETE_RELEVE` | 0.000 | 0.000 m |
+| `PLATEAUX_LARGEUR` | 0.896 | 0.299 m |
+| `AILERON_AIRE` | 0.020 | 0.007 m |
+| `AILERON_PROF` | 0.050 | 0.017 m |
+| Longueur hors-tout (réserve antennes comprise) | 2.380 m | 0.7933 m |
+| Largeur hors-tout | 0.896 m | 0.2987 m |
+| Tirant d'eau | 0.135 m | 0.0450 m |
+| Franc-bord | 0.081 m | 0.0270 m |
+| Masse totale | 50.436 kg | 1.8680 kg |
+| KG (hauteur de G au-dessus de la quille) | 0.161 m | 0.0536 m |
+| LCG (G depuis l'étrave) | 1.347 m | 0.4488 m |
 | Écart des tuyères | 0.300 m | 0.1000 m |
 
 | Masse | kg (réel) | g (1:3) | x (m, réel) | z (m, réel) |
 |---|---:|---:|---:|---:|
-| structure coque | 10.55 | 391 | 1.085 | 0.168 |
-| batteries | 8.00 | 296 | 1.165 | 0.045 |
-| electronique | 2.00 | 74 | 0.843 | 0.093 |
-| divers | 1.50 | 56 | 1.165 | 0.081 |
-| tuyère tribord | 1.00 | 37 | 1.648 | -0.055 |
-| tuyère bâbord | 1.00 | 37 | 1.648 | -0.055 |
-| crête peau | 2.90 | 107 | 0.925 | 0.361 |
-| crête mousse | 4.31 | 160 | 0.925 | 0.361 |
-| plateau tribord | 1.20 | 45 | 1.039 | 0.262 |
-| plateau bâbord | 1.20 | 45 | 1.039 | 0.262 |
-| panneaux crête | 0.66 | 24 | 0.936 | 0.487 |
-| panneaux plateau tribord | 1.00 | 37 | 1.039 | 0.276 |
-| panneaux plateau bâbord | 1.00 | 37 | 1.039 | 0.276 |
-| lest interne | 8.15 | 302 | 1.165 | 0.015 |
+| structure coque | 12.87 | 477 | 1.285 | 0.157 |
+| batteries | 8.00 | 296 | 1.394 | 0.109 |
+| electronique | 2.00 | 74 | 1.068 | 0.130 |
+| divers | 1.50 | 56 | 1.394 | 0.076 |
+| tuyère tribord | 1.00 | 37 | 2.068 | -0.051 |
+| tuyère bâbord | 1.00 | 37 | 2.068 | -0.051 |
+| aileron | 0.12 | 4 | 1.292 | -0.024 |
+| crête peau | 3.05 | 113 | 1.250 | 0.356 |
+| crête mousse | 4.27 | 158 | 1.250 | 0.356 |
+| plateau tribord | 1.63 | 60 | 1.304 | 0.251 |
+| plateau bâbord | 1.63 | 60 | 1.304 | 0.251 |
+| panneaux crête | 0.65 | 24 | 1.251 | 0.485 |
+| panneaux plateau tribord | 1.35 | 50 | 1.304 | 0.265 |
+| panneaux plateau bâbord | 1.35 | 50 | 1.304 | 0.265 |
+| lest interne | 10.00 | 370 | 1.394 | 0.049 |
 <!-- fin -->
 
-Volumes étanches :
+![Vue 3D de la coque](img/vue_3d.png)
 
-<!-- auto:volumes -->
-| Volume | Litres (réel) | Litres (1:3) |
-|---|---:|---:|
-| coque | 110.5 | 4.09 |
-| crête | 95.7 | 3.55 |
-| plateau tribord | 9.0 | 0.33 |
-| plateau bâbord | 9.0 | 0.33 |
-| sous le dôme | 13.2 | 0.49 |
-<!-- fin -->
+## Ce que la maquette doit tester, dans l'ordre
 
-## Ce que la maquette doit tester en priorité
-
-Dans l'ordre :
-
-1. **Le redressement depuis 180°, en eau calme puis avec vagues.** Lâcher la maquette retournée, puis la
-   coucher à 90°, 120° et 150°. Le calcul dit qu'aucune position n'est stable en dehors de la verticale.
-   L'aire sous GZ près de 180° est faible : c'est la phase qu'il faut filmer. Mesurer le temps de
-   redressement.
-2. **Le cas D4 : la crête alourdie.** Ajouter dans la crête, à son centre, une masse égale à 25 % de son volume
-   en eau, à l'échelle : 23,9 L réels, soit 0,89 L sur la maquette (0,91 kg en eau de mer, 0,89 kg en eau douce). C'est le cas tenu avec le moins de marge.
-   Puis 10 % (D3).
-3. **Le cas D8 : un plateau arraché.** Retirer un plateau et vérifier le redressement des deux côtés. La gîte
-   permanente qui en résulte est un résultat à mesurer.
-4. **Les cas D5 et D7** : une masse de 5 % du déplacement sur le pont, puis le lest décalé de 1 cm sur la
-   maquette (3 cm réels).
-5. **La position de G.** Avant tout essai, mesurer la masse et le KG réels de la maquette (pesée, essai
-   d'inclinaison). Tous les verdicts dépendent de G : un écart d'1 cm réel (3 mm sur la maquette) fait plus
-   que toutes les incertitudes de forme.
-6. **La gîte sous le vent** (ventilateur), à comparer aux 4,7° et 10,8° calculés pour 7 et 10 m/s. C'est le
-   critère qui dimensionne la raideur.
-
-Pour comparer, une maquette de **R0 optimisé** (dôme et ailes inondables), trous ouverts puis bouchés, montrerait
-directement le compromis ouvertures contre forme.
+1. **La masse et la position de G** de la maquette, avant tout essai (pesée, essai d'inclinaison). Tous les
+   verdicts dépendent de G : un écart d'1 cm réel (3 mm sur la maquette) pèse plus que toutes les incertitudes
+   de forme. Corriger les prédictions avec : GZ corrigé = GZ prédit − (KG mesuré − KG prédit) × sin(gîte).
+2. **Le redressement depuis 180° avec chaque crête**, en eau calme : se redresse ou non, équilibres où elle
+   reste, temps de redressement. Filmer la phase près de 180°, où le GZ est faible.
+3. **Les cas de panne testables** pour chaque crête : D4mc (un tronçon à 25 % d'eau), D5 (masse sur le pont),
+   D7 (lest décalé de 1 cm), D8 (un plateau démonté). Mesurer la gîte d'équilibre de D7 et D8.
+4. **Si possible, la courbe GZ** à quelques gîtes imposées (moment de redressement / poids), à comparer aux
+   courbes prédites.
+5. Puis, en vagues : hors du modèle, c'est ce que la maquette apporte de nouveau.
 
 ## Incertitudes restantes
 
-- **Coefficients de traînée des tuyères et supports** : ils pèsent environ un tiers de la traînée. Ils
-  changent le score de ±25 %, mais pas le classement.
-- **Densité de la mousse de crête, peau de crête, masse des plateaux** : dans la sensibilité, une mousse de
-  80 kg/m³ ou une peau deux fois plus lourde fait perdre un critère à C1-bas. Il faut peser une éprouvette de
+- **Traînée des tuyères et supports** : environ un tiers de la traînée, coefficient estimé. Il compte pour
+  départager C1 et C1-bas, pas pour le redressement.
+- **Densité de la mousse et peau de crête, masse des plateaux et des cloisons** : à peser sur une éprouvette de
   la construction réelle.
-- **Eau embarquée** : modèle quasi statique. Une mousse à cellules fermées n'absorbe sans doute pas 25 % de son
-  volume. D4 est alors pessimiste pour la crête, mais il couvre une crête creuse ou délaminée.
-- **Vagues et dynamique** : rien de ce qui précède n'en tient compte. C'est l'objet de la maquette.
+- **Eau embarquée** : modèle quasi statique. D4m et D4mc sont des tests extrêmes.
+- **Structure des plateaux** : non modélisée, en particulier pour l'option à 1,1 m.
+- **Vagues et dynamique** : rien de ce qui précède n'en tient compte.

@@ -1,9 +1,10 @@
 {
- "date": "2026-12-02 01:23",
- "commit": "1be45ba",
+ "date": "2026-12-02 15:45",
+ "commit": "6dea92e",
+ "plateaux_max": 0.9,
  "phase": 1,
  "graine": 20261202,
  "n_sobol": 8192,
  "budget_affinage": 3200,
- "duree_s": 497.8157508
+ "duree_s": 1539.2605329
 }

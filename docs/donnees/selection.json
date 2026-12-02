@@ -1,14 +1,20 @@
 {
  "retenus": [
-  "R0",
-  "C2"
+  "C1-bas",
+  "C1",
+  "C1-court",
+  "C5",
+  "R0"
  ],
  "classement": [
-  "R0",
-  "C2"
+  "C1-bas",
+  "C1",
+  "C1-court",
+  "C5"
  ],
  "explications": [
-  "Filtre (GO intact et tous les cas dégradés) : R0, C2.",
-  "Classement par score Testa (écart < 5 % : plus faible force latérale) : R0 (233, 70 N), C2 (211, 72 N)."
+  "Filtre (GO intact et tous les cas dégradés) : C1, C1-court, C1-bas, C5.",
+  "Classement par score Testa : C1-bas (243), C1 (229), C1-court (211), C5 (208).",
+  "R0 est ajouté comme référence d'optimisation."
  ]
 }

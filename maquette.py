@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prédictions Testa pour la maquette 1:3 de validation du redressement : une coque, quatre crêtes
-interchangeables (basse juste sous la limite de redressement prédite, 22 cm, 28 cm), crête en
+interchangeables (16 cm sous la limite de redressement prédite, 17,5 cm en option, 22 cm, 28 cm), crête en
 CLOISONS tronçons étanches (masse des cloisons comptée). Pour chaque crête : courbe GZ à l'échelle 1:3,
 se redresse ou non, et les cas de panne testables en piscine (D4mc, D5, D7, D8).
 

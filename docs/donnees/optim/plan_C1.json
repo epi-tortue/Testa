@@ -1,0 +1,17 @@
+{
+ "codes": [
+  "C1"
+ ],
+ "departs": {
+  "C1": 15
+ },
+ "budget": 6000,
+ "heures_concept": {
+  "C1": 3.9852725
+ },
+ "heures": 3.9852725,
+ "heures_max": 4.0,
+ "date": "2026-12-02 22:50",
+ "commit": "7c200d0",
+ "plateaux_max": 0.9
+}

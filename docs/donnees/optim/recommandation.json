@@ -1,7 +1,8 @@
 {
- "code": "C1-bas",
+ "code": "C1",
  "tout_tenu": true,
- "code_selection_stricte": "R0",
- "date": "2026-12-02 04:10",
- "commit": "3a56ac9"
+ "code_selection_stricte": "C1",
+ "date": "2026-12-03 00:16",
+ "commit": "7c200d0",
+ "plateaux_max": 0.9
 }
