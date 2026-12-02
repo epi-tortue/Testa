@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-02 01:23",
+ "commit": "1be45ba",
+ "phase": 1,
+ "graine": 20261202,
+ "n_sobol": 8192,
+ "budget_affinage": 3200,
+ "duree_s": 497.8157508
+}

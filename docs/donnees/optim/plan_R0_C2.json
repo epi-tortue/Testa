@@ -1,0 +1,13 @@
+{
+ "codes": [
+  "R0",
+  "C2"
+ ],
+ "departs": 4,
+ "budget": 4000,
+ "heures_par_depart": 0.2423919,
+ "heures": 0.9695677,
+ "heures_max": 4.0,
+ "date": "2026-12-02 01:29",
+ "commit": "4dfb9cc"
+}

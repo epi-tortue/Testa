@@ -1,0 +1,14 @@
+{
+ "retenus": [
+  "R0",
+  "C2"
+ ],
+ "classement": [
+  "R0",
+  "C2"
+ ],
+ "explications": [
+  "Filtre (GO intact et tous les cas dégradés) : R0, C2.",
+  "Classement par score Testa (écart < 5 % : plus faible force latérale) : R0 (233, 70 N), C2 (211, 72 N)."
+ ]
+}

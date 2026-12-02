@@ -31,6 +31,50 @@ python3 trace_top_go.py                 # courbes GZ réel / A / B des meilleure
 pytest                                  # validation (formes analytiques, étanchéité, non-régression)
 ```
 
+## Comparaison de concepts de coque
+
+Au-delà de R0 (ailes inondables, modèle ci-dessous, inchangé), Testa compare plusieurs concepts. Ils ont tous
+la même propulsion : deux tuyères écartées, direction différentielle, sans safran. Les résultats sont expliqués
+dans [docs/](docs/README.md).
+
+| Code | Concept |
+|---|---|
+| R0 | Ailes inondables (actuel) |
+| C3 | Ailes inondables durcies : fentes larges côté pont, évents dédiés |
+| C4 | Ailes asymétriques : une inondable, une scellée en mousse |
+| C2 | Dos de baleine : pas d'ailes, pont très bombé couvert de panneaux souples |
+| C1 | Tortue à crête : crête en mousse sur le pont, plateaux solaires minces jusqu'à 0,90 m |
+| C1-court | Crête limitée au milieu et à l'arrière |
+| C1-bas | Crête basse et large |
+| C5 | Coque C1 avec un quillon court qui loge les batteries |
+
+Cas dégradés (défaillances possibles en mer sans le savoir, appliquées une par une) :
+
+| Code | Cas |
+|---|---|
+| D1 | Tous les trous bouchés |
+| D2 | Trous d'une seule aile bouchés |
+| D3 | Volume scellé (crête, aile scellée, pont intérieur) avec 10 % d'eau |
+| D4 | Même chose avec 25 % d'eau |
+| D5 | +5 % du déplacement sur le pont |
+| D6 | +5 % du déplacement sous la coque |
+| D7 | Lest décalé latéralement de 3 cm |
+| D8 | Un plateau solaire arraché |
+
+```bash
+python3 comparer_concepts.py              # phase 1 : balayage + comparaison -> outputs/comparaison_concepts/
+python3 comparer_concepts.py --optimiser  # phase 2 sur la sélection (reprise automatique sur checkpoint)
+python3 comparer_concepts.py --optimiser --concepts C1 C5 --budget 3000 --departs 2   # autres concepts
+python3 comparer_concepts.py --sensibilite  # sensibilité du classement aux hypothèses
+python3 comparer_concepts.py --tableaux     # réécrit tableaux et figures sans recalculer
+python3 docs/generer_figures.py           # phase 3 : régénère docs/img/ et les tableaux de docs/
+pytest
+```
+
+Modules : `coque/flottaison.py` (moteur hydrostatique rapide, numba, mêmes équilibres que `gz.py`),
+`coque/composants.py`, `coque/concepts.py`, `coque/evaluation.py` (critères, cas dégradés, vent, traînée
+d'appendices), `coque/sorties.py`, `coque/figures.py`. Hypothèses nouvelles : section 5 de `coque/params.py`.
+
 ## Ce que calcule le score
 
 ```

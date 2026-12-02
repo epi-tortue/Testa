@@ -134,8 +134,8 @@ def schema_gz(r, chemin):
 def large_etroit(r_large, r_etroit, chemin):
     """Flottaison retournée large (ailes restées sèches, cas D1) contre étroite."""
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 5))
-    _section(a, r_large["section"], "#257de0", f"{r_large['titre']} : flotte large, reste à l'envers")
-    _section(b, r_etroit["section"], COULEUR[r_etroit["code"]], f"{r_etroit['titre']} : flotte étroit, bascule")
+    _section(a, r_large["section"], "#257de0", f"{r_large['titre']}\nappuyé sur une aile sèche, il y reste")
+    _section(b, r_etroit["section"], COULEUR[r_etroit["code"]], f"{r_etroit['titre']}\nflottaison étroite, il bascule")
     fig.tight_layout()
     return sauver(fig, chemin)
 

@@ -20,7 +20,7 @@ from coque import figures as F
 from coque import params as P
 from coque import sorties as S
 from coque.concepts import CONCEPTS, REF, AILES_REF, Assemblage
-from coque.evaluation import CAS, evaluer, etats_degrades
+from coque.evaluation import CAS, evaluer, etats_degrades, verdict
 
 IMG, DON = os.path.join(ICI, "img"), os.path.join(ICI, "donnees")
 
@@ -130,11 +130,13 @@ def main():
     ref = evaluer("R0", x, degrades=True)
     F.schema_gz(S.serialiser(ref), img("principe_gz60"))
     xm = ref["asm"].coque.X_MAITRE * ref["asm"].coque.L_COQUE
-    d1 = etats_degrades(ref["asm"], "D1", ref["e0"])[0][1].equilibre(180.0, (), 0.0, -0.5)
+    et1 = etats_degrades(ref["asm"], "D1", ref["e0"])[0][1]
+    piege = max(verdict(et1)["stables"], key=abs)          # position où il reste coincé
+    d1 = et1.equilibre(piege, (), 0.0, -0.3)
     rec = S.lire(os.path.join(DON, "optim", "recommandation.json"))
     e = next((r for r in r2 if rec and r["code"] == rec["code"]), None) or av["C2"]
-    F.large_etroit(dict(section=S.section(ref["asm"], d1, xm), titre="R0 de référence, trous bouchés"),
-                   dict(section=e["coupes"]["retourne"], titre=f"{e['code']}", code=e["code"]), img("flottaison_large_etroite"))
+    F.large_etroit(dict(section=S.section(ref["asm"], d1, xm), titre=f"R0 de référence, trous bouchés, {abs(piege):.0f}°"),
+                   dict(section=e["coupes"]["retourne"], titre=f"{e['code']} retourné", code=e["code"]), img("flottaison_large_etroite"))
 
     # phase 1
     F.gz_superposees(r1, img("gz_intact"))
@@ -148,7 +150,7 @@ def main():
                                             ("gite_10", "Gîte sous 10 m/s (°)", 1, ".1f"), ("M", "Masse totale (kg)", 1, ".1f")], "Vent et masse")
     b["tableau1"] = S.tableau_transpose(r1)
     b["selection"] = "\n".join(f"- {x}" for x in S.lire(os.path.join(DON, "selection.json"))["explications"])
-    s = "| Concept | Tirages | GO | Tiennent tous les cas (sur les meilleurs GO testés) | Secours CMA-ES | Butées |\n|---|---:|---:|---:|---|---|\n"
+    s = "| Concept | Tirages | GO | Tiennent tous les cas (sur les meilleurs GO testés) | Butées |\n|---|---:|---:|---:|---|\n"
     for r in r1:
         w = r["balayage"]
         s += (f"| {r['code']} | {w['n_tirages'] + 1} | {w['n_go']} | {w['n_robustes']} / {w['n_go_testes']} | "
@@ -176,12 +178,10 @@ def main():
                 F.convergence(cv, c, img(f"convergence_{c}"))
             b[f"variables_{c}"], b[f"marges_{c}"] = variables(av[c], r), bilan(r)
             b[f"butees_{c}"] = ", ".join(r["butees"]) or "aucune"
-        b["plan"] = "
-".join(f"- {', '.join(pl['codes'])} : {pl['departs']} départs de {pl['budget']} évaluations, durée estimée "
+        b["plan"] = "\n".join(f"- {', '.join(pl['codes'])} : {pl['departs']} départs de {pl['budget']} évaluations, durée estimée "
                               f"{pl['heures']:.1f} h (calculé le {pl['date']}, commit `{pl['commit']}`)."
                               for pl in map(S.lire, sorted(glob.glob(os.path.join(DON, "optim", "plan_*.json")))))
-        b["plan"] += "
-- Durées réelles : " + ", ".join(f"{r['code']} {r['duree_s'] / 60:.0f} min" for r in r2) + "."
+        b["plan"] += "\n- Durées réelles : " + ", ".join(f"{r['code']} {r['duree_s'] / 60:.0f} min" for r in r2) + "."
         a = Assemblage(CONCEPTS[e["code"]], e["valeurs"])
         n, vs, fs = 0, [], []
         for k in a.corps:
