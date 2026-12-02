@@ -87,3 +87,8 @@ c'est le dôme qui le sauve en D1 (trous bouchés).
   - Puis la sensibilité. Total estimé : environ 4,5 h, fin vers 06:00.
 - Un seul lot à la fois, 14 processus sur 16 cœurs : la machine n'est pas saturée.
 - La règle ne retient que 2 concepts (pas 3) : seuls 2 passent le filtre, la règle ne complète que s'il y en a moins de 2.
+- 01:39 : départ 1 de R0 incohérent (score 173 sur le maillage rapide, −452 sur le complet). Cause : dans les cas
+  dégradés, la surcote du maillage rapide (1 mm × sin φ) disparaît vers 155-180°, justement là où se joue D1. Le
+  maillage rapide laissait passer D1 avec 0,0 mm de marge, le complet l'échoue de 0,6 mm. Corrigé par une
+  surcote constante de 1 mm (au-delà de 10°). Phase 2 relancée de zéro à 01:45 (les runs courts sont gardés comme
+  points de départ).

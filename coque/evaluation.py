@@ -38,6 +38,7 @@ class Etat:
     eau: tuple | None = None               # (sommets, faces, volume) : eau libre
     symetrique: bool = True
     mk: float = P.MARGE_KG                 # marge sur KG, surcotée sur le maillage rapide
+    mc: float = 0.0                        # surcote constante de GZ (maillage rapide)
 
     def __post_init__(self):
         self.M, self.cg = total_mass_and_cg(self.masses)
@@ -68,14 +69,21 @@ class Bras:
     inond: dict = field(default_factory=dict)          # corps -> (dernier angle sec, angle noyé)
     apres: list = field(default_factory=list)          # (angle, gz) juste après noyade
     mk: float = P.MARGE_KG
+    mc: float = 0.0
+
+    def retire(self, phi):
+        """Marge retranchée à GZ : KG relevé (en sin phi) et, sur le maillage rapide, une surcote
+        constante (la marge en sin phi s'annule vers 180°, là où se jouent les pièges)."""
+        phi = np.asarray(phi, float)
+        return self.mk * np.sin(np.radians(phi)) + self.mc * np.minimum(phi / 10.0, 1.0)
 
     @property
     def rob(self):
-        return self.gz - self.mk * np.sin(np.radians(self.phi))
+        return self.gz - self.retire(self.phi)
 
     def points(self):
         """(phi, gz robuste) avec les points post-inondation, triés."""
-        pts = list(zip(self.phi, self.rob)) + [(a, g - self.mk * math.sin(math.radians(a))) for a, g in self.apres]
+        pts = list(zip(self.phi, self.rob)) + [(a, g - float(self.retire(a))) for a, g in self.apres]
         return np.array(sorted(pts))
 
 
@@ -107,7 +115,7 @@ def balayer(etat, angles, s=+1, sec=False):
                 apres.append((hi, s * etat.equilibre(s * hi, pleines, th, zg)["GZ"]))
         rows.append(e)
         th, zg, prec = e["theta"], e["zw"], a
-    return Bras(np.asarray(angles, float), s * np.array([r["GZ"] for r in rows]), rows, inond, apres, etat.mk)
+    return Bras(np.asarray(angles, float), s * np.array([r["GZ"] for r in rows]), rows, inond, apres, etat.mk, etat.mc)
 
 
 def equilibres_cercle(br_d, br_g):
@@ -176,7 +184,7 @@ def verdict(etat, pas=5.0):
 
 # ------------------------------------------------------------------ cas dégradés
 def etat_intact(asm):
-    return Etat(asm, asm.masses, tuple(range(len(asm.corps))), symetrique=asm.symetrique, mk=asm.mk)
+    return Etat(asm, asm.masses, tuple(range(len(asm.corps))), symetrique=asm.symetrique, mk=asm.mk, mc=asm.mc)
 
 
 def dome(asm):
@@ -190,7 +198,7 @@ def dome(asm):
 
 def etats_degrades(asm, cas, e0):
     """Liste de (libellé, Etat) pour un cas : plusieurs si plusieurs volumes sont concernés."""
-    base = dict(asm=asm, masses=asm.masses, corps=tuple(range(len(asm.corps))), symetrique=asm.symetrique, mk=asm.mk)
+    base = dict(asm=asm, masses=asm.masses, corps=tuple(range(len(asm.corps))), symetrique=asm.symetrique, mk=asm.mk, mc=asm.mc)
     cotes = {k.cote for k in asm.corps if k.inondable}
     M = sum(m.mass_kg for m in asm.masses)
 
@@ -287,7 +295,7 @@ def evaluer(code, val, pas=5.0, degrades=False, fin=False, phase2=False):
 def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     c = asm.coque
     ml, md = (0.0, 0.0) if fin else (P.MARGE_MAILLAGE, P.MARGE_MAILLAGE_DEG)
-    asm.mk = P.MARGE_KG + ml
+    asm.mk, asm.mc = P.MARGE_KG + ml, ml
     asm.flotteur = Flotteur([(k.v, k.f) for k in asm.corps], P.RHO_EAU)
     et = etat_intact(asm)
     M, cg = et.M, et.cg
@@ -321,7 +329,7 @@ def _evaluer(con, asm, res, pas, degrades, phase2, fin):
     for b in (d,) if et.symetrique else (d, g):
         inon, apr = {+1: None, -1: None}, {+1: None, -1: None}
         for s, (a, gz) in zip((+1, -1), b.apres):
-            inon[s], apr[s] = a, gz - asm.mk * math.sin(math.radians(a))
+            inon[s], apr[s] = a, gz - float(b.retire(a))
         pd, gd = courbe_dense(b.phi, b.rob, gm0, inon, apr, contact=contact if larges else None)
         gite7 = max(gite7, W.gite_sous_vent(pd, gd, P.VENT_MOYEN, M, *fard))
         gite10 = max(gite10, W.gite_sous_vent(pd, gd, P.VENT_GITE, M, *fard))
