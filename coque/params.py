@@ -193,6 +193,9 @@ VARIABLES_COQUE = {
                                      # quand les ailes sont noyées       [m]
 }
 
+if os.environ.get("TESTA_FLARE_MIN"):     # variante de moule : borne basse de l'évasement (0 = sans tumblehome)
+    VARIABLES_COQUE["FLARE"] = (float(os.environ["TESTA_FLARE_MIN"]), VARIABLES_COQUE["FLARE"][1])
+
 # ---- 2.2 Ailes : arguments de Ailes (S1 §7 : volume + épaississement du bord) ----
 VARIABLES_AILES = {
     "AILE_LARGEUR":   (0.05, 0.30),  # largeur d'une aile                [m]
@@ -432,6 +435,20 @@ MARGE_MAILLAGE_DEG = 0.1    # surcote des critères d'angle                     
 MARGE_LARGEUR_RAPIDE = 0.008   # le maillage complet mesure jusqu'à 5 mm de plus en largeur que le
                             # rapide (bouchain mieux décrit, ailes repoussées d'autant)   [m]
 MAILLAGE_RAPIDE = dict(N_SECTIONS=41, M_FOND=6, M_BOUCHAIN=20, M_BORDE=6, M_PONT=9)
+
+
+# ---- Scénario d'hypothèses, lu dans l'environnement (hérité des processus fils) ----
+# « prudent » : toutes les hypothèses défavorables à la fois, pour une version robuste de l'optimum.
+PRUDENT = dict(MARGE_KG=0.020,                       # G 2 cm plus haut que prévu (au lieu de 1 cm)
+               M_SURF_SOLAIRE=3.0,                   # panneaux à 3 kg/m² (au lieu de 2)
+               RHO_MOUSSE_CRETE=RHO_MOUSSE_CRETE * 1.2,   # crête 20 % plus lourde : mousse...
+               M_SURF_PEAU_CRETE=M_SURF_PEAU_CRETE * 1.2,  # ... et peau
+               CD_FARDAGE=1.4)                       # Cd de fardage 1,4 (au lieu de 1,1)
+SCENARIO = os.environ.get("TESTA_SCENARIO", "")
+if SCENARIO == "prudent":
+    globals().update(PRUDENT)
+elif SCENARIO:
+    raise ValueError(f"TESTA_SCENARIO inconnu : {SCENARIO}")
 
 
 if __name__ == "__main__":

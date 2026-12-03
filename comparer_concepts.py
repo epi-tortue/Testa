@@ -258,6 +258,12 @@ def optimiser(a):
                 print(f"  {code} : déjà fait", flush=True)
                 continue
             con, t0 = CONCEPTS[code], time.time()
+            if a.depuis:                          # point de départ : l'optimum d'un autre dossier (variantes)
+                d = S.lire(os.path.join(a.depuis, f"optim_{code}.json"))
+                u = np.clip(con.valeurs_vers_curseur(d["valeurs"]), 0, 1)
+                print(f"  {code} : départ depuis {a.depuis} (score d'origine {d['score']:.1f})", flush=True)
+                finir_optim(code, [u], [], 0.0, depuis=os.path.relpath(a.depuis, S.RACINE))
+                continue
             print(f"  === {code} ===", flush=True)
             dossier = os.path.join(CHECK, os.path.basename(S.OPTIM), "complet", code)
             nd = pl["departs"][code]
@@ -306,8 +312,8 @@ def optimiser(a):
                     print(f"  {code} : affinage arrêté au maximum de {a.affiner_max} passes", flush=True)
                     break
                 k = len(hist) + 1
-                dossiers = [base] + [d for d in [base + "_sup"] + [f"{base}_aff{j}" for j in range(1, k + 1)]
-                                     if os.path.exists(os.path.join(d, "essais.jsonl")) or d.endswith(f"_aff{k}")]
+                dossiers = [d for d in [base, base + "_sup"] + [f"{base}_aff{j}" for j in range(1, k + 1)]
+                            if os.path.exists(os.path.join(d, "essais.jsonl")) or d.endswith(f"_aff{k}")]
                 premier = sum(len(lire_convergence(os.path.join(d, "essais.jsonl"))) for d in dossiers[:-1])
                 u0 = con.valeurs_vers_curseur(d0["valeurs"])
                 t0 = time.time()
@@ -317,7 +323,8 @@ def optimiser(a):
                                      score_fn=functools.partial(_score2, code), valider=functools.partial(_valider2, code),
                                      noms=con.variables, dossier=dossiers[-1], sigma0=a.affiner_sigma, premier=premier)
                 finir_optim(code, [m["go_x"], m["best_x"], u0], dossiers, d0.get("duree_s", 0.0) + time.time() - t0,
-                            departs_sup=d0.get("departs_sup", 0), affinage=hist)
+                            departs_sup=d0.get("departs_sup", 0), affinage=hist,
+                            **({"depuis": d0["depuis"]} if "depuis" in d0 else {}))
                 d1 = S.lire(p)
                 d1["affinage"] = hist + [dict(passe=k, avant=d0["score"], apres=d1["score"], gain=d1["score"] - d0["score"],
                                               duree_s=time.time() - t0, **S.provenance())]
@@ -608,6 +615,8 @@ def main():
                     help="phase 2 : N départs de plus sur un concept déjà optimisé")
     ap.add_argument("--affiner", nargs="*", metavar="CODE",
                     help="phase 2 : affine un concept optimisé depuis son optimum, passe après passe, jusqu'à convergence")
+    ap.add_argument("--depuis", metavar="DOSSIER",
+                    help="phase 2 : un concept pas encore optimisé part de l'optimum de ce dossier (à affiner ensuite)")
     ap.add_argument("--affiner-seuil", type=float, default=0.3, help="gain mini d'une passe d'affinage (points)")
     ap.add_argument("--affiner-max", type=int, default=8, help="nombre maxi de passes d'affinage")
     ap.add_argument("--affiner-sigma", type=float, default=0.08, help="pas initial de CMA-ES pour l'affinage")

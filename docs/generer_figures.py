@@ -23,6 +23,11 @@ from coque.concepts import CONCEPTS, REF, AILES_REF, Assemblage
 from coque.evaluation import CAS, evaluer, etats_degrades, verdict
 
 IMG, DON = os.path.join(ICI, "img"), os.path.join(ICI, "donnees")
+# maquette présentée page 6 : la première de cette liste qui existe (les autres ont chacune leur bloc auto:<dossier>)
+MAQUETTE_CHOISIE = ("maquette_C1_robuste_arrondi", "maquette_C1_arrondi", "maquette_C1")
+LIBELLES_MAQUETTE = {"maquette_C1_robuste_arrondi": "C1, version robuste, cotes arrondies",
+                     "maquette_C1_arrondi": "C1, optimum nominal, cotes arrondies",
+                     "maquette_C1": "C1, optimum de phase 2"}
 
 
 def recopier():
@@ -180,20 +185,33 @@ def blocs_campagne(b, r2, av):
         fig = {**large, "code": "C1-bas"}
         F.gz_degrades(fig, img("optim_gz_degrades_C1-bas_plateaux110"))
         F.coupes(fig, img("optim_coupes_C1-bas_plateaux110"))
-    maq = sorted(glob.glob(os.path.join(DON, "optim", "maquette_*", "MAQUETTE.md")))
-    if maq:
-        dossier = os.path.dirname(maq[-1])
-        b["maquette_coque"] = f"**{os.path.basename(dossier).split('_', 1)[1]}**, optimum de phase 2."
-        txt = sans_titre(maq[-1]).replace("\n### ", "\n##### ").replace("\n## ", "\n#### ")
-        txt = txt.replace("gz_crete_*mm.png", "img/maquette_gz_crete_*mm.png")
+    maqs = {os.path.basename(os.path.dirname(m)): m
+            for m in glob.glob(os.path.join(DON, "optim", "maquette_*", "MAQUETTE.md"))}
+    choix = next((n for n in MAQUETTE_CHOISIE if n in maqs), max(maqs) if maqs else None)
+    for nom_d, chemin in maqs.items():
+        dossier, pre = os.path.dirname(chemin), nom_d.replace("maquette_", "maquette_", 1) + "_"
+        txt = sans_titre(chemin).replace("\n### ", "\n##### ").replace("\n## ", "\n#### ")
+        txt = txt.replace("gz_crete_*mm.png", f"img/{pre}gz_crete_*mm.png")
         figs = []
         for png in sorted(glob.glob(os.path.join(dossier, "*.png"))):
-            n = "maquette_" + os.path.basename(png)
+            n = pre + os.path.basename(png)
             shutil.copyfile(png, os.path.join(IMG, n))
             txt = txt.replace(os.path.basename(png), f"img/{n}")
             figs.append(f"![{os.path.splitext(os.path.basename(png))[0]}](img/{n})")
         txt += "\n\n" + "\n\n".join(figs)
-        b["maquette"] = txt.replace("gz_maquette.csv", f"donnees/optim/{os.path.basename(dossier)}/gz_maquette.csv")
+        b[nom_d] = txt.replace("gz_maquette.csv", f"donnees/optim/{nom_d}/gz_maquette.csv")
+    if choix:
+        b["maquette"] = b[choix]
+        b["maquette_coque"] = f"**{LIBELLES_MAQUETTE.get(choix, choix)}**."
+    for nom_b, f in (("robuste", "ROBUSTE_C1.md"), ("arrondi_nominal", "ARRONDI_C1.md"),
+                     ("amenagement_nominal", "AMENAGEMENT_C1_arrondi.md"),
+                     ("amenagement_robuste", "AMENAGEMENT_C1_robuste_arrondi.md")):
+        t = sans_titre(os.path.join(DON, "optim", f))
+        if t:
+            b[nom_b] = t.replace("\n## ", "\n#### ")
+    t = sans_titre(os.path.join(DON, "optim_prudent", "ARRONDI_C1.md"))
+    if t:
+        b["arrondi_robuste"] = t.replace("\n## ", "\n#### ")
 
 
 def main():

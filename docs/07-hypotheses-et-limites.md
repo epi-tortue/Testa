@@ -165,6 +165,7 @@ Le tableau est extrait automatiquement de `coque/params.py`. La colonne commenta
 | `MARGE_MAILLAGE` | 0.001 | surcote des critères GZ et longueurs sur le maillage rapide [m] |
 | `MARGE_MAILLAGE_DEG` | 0.1 | surcote des critères d'angle [°] |
 | `MARGE_LARGEUR_RAPIDE` | 0.008 | le maillage complet mesure jusqu'à 5 mm de plus en largeur que le |
+| `PRUDENT` | {'MARGE_KG': 0.02, 'M_SURF_SOLAIRE': 3.0, 'RHO_MOUSSE_CRETE': 54.0, 'M_SURF_PEAU_CRETE': 1.92, 'CD_FARDAGE': 1.4} | G 2 cm plus haut que prévu (au lieu de 1 cm) |
 <!-- fin -->
 
 ## Étude de sensibilité
@@ -518,9 +519,14 @@ Voir aussi [2. Méthode](02-methode.md#ce-que-le-modèle-ignore).
   locale). Leur traînée de forme est forfaitaire.
 - **Maillage allégé pendant la recherche.** Seuils surcotés, résultats revalidés sur le maillage complet.
   Entre les deux maillages, la largeur hors-tout diffère jusqu'à 5 mm (voir le journal de nuit).
-- **Masses.** Batteries, électronique et lest aux mêmes positions que dans `masses.py`. L'aménagement réel
-  (logement des batteries dans un V de fond) n'est pas vérifié ici. Le travail en cours sur ce sujet, dans
-  l'arbre local non commité, n'a pas été intégré.
+- **Masses.** Le lest est coulé au fond du V, et les batteries et l'électronique sont posées au plus bas, au-dessus
+  du lest (`masses.py`). Un contrôle plus fin de ce logement, avec des lingots du commerce, est fait sur les
+  versions arrondies ([6. Recommandation](06-recommandation.md)).
+- **Travail local pas encore intégré.** L'étude repose sur l'état de la branche `pont-trapeze` au commit
+  `5e6757e` (pont trapézoïdal, lest et batteries logés). Le travail local postérieur sur le pont trapèze et sur
+  le logement du lest, dont les variantes `outputs/trapeze*` (non commitées), **n'est pas pris en compte par
+  l'optimum**. Il peut déplacer G, donc changer les marges de redressement et de gîte. Repasser l'optimum retenu
+  dans ce modèle avant de construire.
 - **Structure des plateaux non modélisée.** Ni chocs de vagues, ni flexion, ni renfort : seule la masse
   surfacique est comptée. Cela pèse surtout sur les variantes à plateaux de 1,1 m et 1,2 m.
 - **Cloisons de crête.** Leur masse (`CLOISONS_CRETE`, `M_SURF_CLOISON_CRETE`) n'est pas comptée dans les

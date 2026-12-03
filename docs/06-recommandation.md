@@ -47,7 +47,7 @@ exactement à l'échelle 1:3. La maquette sert à **vérifier ces prédictions**
 Coque de la maquette :
 
 <!-- auto:maquette_coque -->
-**C1**, optimum de phase 2.
+**C1, optimum de phase 2**.
 <!-- fin -->
 
 <!-- texte:coque_maquette -->
@@ -164,24 +164,28 @@ Cas testables en piscine :
 - Pour un cas dissymétrique (D7, D8), « OK » signifie un seul équilibre stable, à moins de 20° ; le GZ min est celui du côté le plus faible et peut être négatif sans chavirage durable (le bateau revient par l'autre bord).
 - **D8** : plateau tribord démonté (avec ses panneaux) : mesurer la gîte d'équilibre et le redressement.
 
-À mesurer sur la maquette, pour chaque crête et chaque cas : se redresse ou non depuis le chavirage complet (180°), gîte(s) d'équilibre, et si possible la courbe GZ (moment de redressement mesuré à gîte imposée / poids). Courbes prédites : img/maquette_gz_intact_cretes.png, img/maquette_gz_crete_*mm.png ; valeurs : donnees/optim/maquette_C1/gz_maquette.csv (GZ en mm à l'échelle 1:3).
+À mesurer sur la maquette, pour chaque crête et chaque cas : se redresse ou non depuis le chavirage complet (180°), gîte(s) d'équilibre, et si possible la courbe GZ (moment de redressement mesuré à gîte imposée / poids). Courbes prédites : img/maquette_C1_gz_intact_cretes.png, img/maquette_C1_gz_crete_*mm.png ; valeurs : donnees/optim/maquette_C1/gz_maquette.csv (GZ en mm à l'échelle 1:3).
 
 
-![gz_crete_160mm](img/maquette_gz_crete_160mm.png)
+![gz_crete_160mm](img/maquette_C1_gz_crete_160mm.png)
 
-![gz_crete_175mm](img/maquette_gz_crete_175mm.png)
+![gz_crete_175mm](img/maquette_C1_gz_crete_175mm.png)
 
-![gz_crete_220mm](img/maquette_gz_crete_220mm.png)
+![gz_crete_220mm](img/maquette_C1_gz_crete_220mm.png)
 
-![gz_crete_280mm](img/maquette_gz_crete_280mm.png)
+![gz_crete_280mm](img/maquette_C1_gz_crete_280mm.png)
 
-![gz_intact_cretes](img/maquette_gz_intact_cretes.png)
+![gz_intact_cretes](img/maquette_C1_gz_intact_cretes.png)
 <!-- fin -->
 
 **En eau douce (piscine)**, toutes les masses de la maquette sont à multiplier par 1000/1025 = 0,976 pour garder
 le même enfoncement : les GZ prédits restent alors valables tels quels.
 
 ## Consignes de construction
+
+> **Travail local non intégré.** L'optimum ne tient pas compte du travail local en cours sur le pont trapèze et le
+> logement du lest, postérieur au commit `5e6757e` de `pont-trapeze`. Ce travail peut déplacer G, et toutes les
+> prédictions de cette page dépendent de G : repasser la coque retenue dans le modèle à jour avant de construire.
 
 - **Crête en 8 tronçons étanches** (environ 27 cm de long en grandeur réelle, 9 cm sur la maquette). C'est le
   découpage qui garde une marge nette (+1,4 cm de GZ sur C1, masse des 7 cloisons comprise, soit environ 0,8 kg) quand 25 % d'un

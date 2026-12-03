@@ -89,13 +89,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("code")
     ap.add_argument("--dossier", default=os.path.join(S.SORTIE, "optim"))
+    ap.add_argument("--valeurs", help="fichier de valeurs (sinon valeurs_<code>.json du dossier), ex. cotes arrondies")
+    ap.add_argument("--nom", help="suffixe du dossier de sortie : maquette_<code>_<nom>")
+    ap.add_argument("--libelle", help="description de la coque en tête du rapport")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf8")
     P.MARGE_KG = 0.0                                  # prédiction nominale : KG tel que construit
     P.CLOISONS_CRETE = P.TRONCONS_CRETE = CLOISONS
-    val = S.lire(os.path.join(a.dossier, f"valeurs_{a.code}.json"))
-    out = os.path.join(a.dossier, f"maquette_{a.code}")
+    val = S.lire(a.valeurs or os.path.join(a.dossier, f"valeurs_{a.code}.json"))
+    out = os.path.join(a.dossier, f"maquette_{a.code}" + (f"_{a.nom}" if a.nom else ""))
+    libelle = a.libelle or f"optimum de phase 2 de {a.code} ({os.path.basename(a.dossier)})"
     os.makedirs(out, exist_ok=True)
 
     h_lim, scan = limite_redressement(a.code, val)
@@ -155,7 +159,7 @@ def main():
     # ---- rapport
     m_cl = sum(m.mass_kg for m in res[0.22]["asm"].masses if m.name.startswith("cloison"))
     l = [f"# Maquette 1:3 de validation du redressement : {a.code}", "",
-         f"Coque : optimum de phase 2 de {a.code} ({os.path.basename(a.dossier)}), lest et aménagement inchangés ; seule "
+         f"Coque : {libelle}, lest et aménagement inchangés ; seule "
          f"la hauteur de crête change (crêtes interchangeables). Crête en {CLOISONS} tronçons étanches, masse des "
          f"{CLOISONS - 1} cloisons comptée ({m_cl:.2f} kg en grandeur réelle pour la crête de 22 cm).", "",
          "**Prédictions nominales** : KG tel que construit, sans la marge de 1 cm des optimisations. La maquette doit "
