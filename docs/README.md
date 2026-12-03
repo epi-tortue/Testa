@@ -1,16 +1,17 @@
 # Comparaison des concepts de coque d'Epi'Tortue
 
-> **Résumé de la nuit du 2 au 3 décembre 2026**
+> **Résumé, 3 décembre 2026**
 >
 > - **Résultat.** Les 4 concepts à crête sont GO et tiennent tous les cas dégradés éliminatoires ; R0 et les
->   concepts à dôme ne le sont pas à 0,90 m de large. Score pénalisé (objectif) : **C1 213,1** (8 départs),
+>   concepts à dôme ne le sont pas à 0,90 m de large. Score pénalisé (objectif) : **C1 213,7** (10 départs puis affinage, convergé),
 >   C1-bas 208,5 (8 départs, convergé), C5 196,1, C1-court 169,5, R0 NO-GO.
-> - **C1 contre C1-bas : 2,2 % d'écart, au-dessus du seuil de 2 %.** Même score brut (248 / 247), même énergie
+> - **C1 contre C1-bas : 2,5 % d'écart, au-dessus du seuil de 2 %.** Même score brut (248 / 247), même énergie
 >   par km. Tout l'écart vient du **modèle de vent** (pénalité 34 contre 38 points), qui dépend d'hypothèses à
 >   caler : puissance disponible, marge vagues, pas de vagues dans le calcul. Sans pénalités de vent, l'écart
 >   tombe à 1 point ; avec ou sans marge vagues, il reste de 4,6 points. C1 est le choix par défaut, C1-bas une
 >   alternative de même valeur.
-> - **Coque de la maquette 1:3 : C1**, choisie sur le score. La règle « moins de tumblehome si < 2 % » ne s'est
+> - **Coque de la maquette 1:3 : C1, cotes arrondies** (crête au cm, coque au mm, angles au degré) :
+>   209,9 points, tout tenu et revalidé dans tous les cas dégradés. Choisie sur le score. La règle « moins de tumblehome si < 2 % » ne s'est
 >   pas appliquée. Elle n'aurait rien tranché : après les départs supplémentaires, C1 a autant de tumblehome que
 >   C1-bas (`FLARE` −9,9° contre −10,0°).
 > - **La maquette valide le redressement, elle ne départage pas C1 et C1-bas.** Ses crêtes interchangeables, en
@@ -18,10 +19,19 @@
 >   - **16 cm** : ne doit pas se redresser ;
 >   - **22 cm** et **28 cm** : doivent se redresser et tenir D4mc, D5, D7 et D8 ;
 >   - **17,5 cm**, en option.
-> - **Limite de redressement prédite : 18,9 cm** de hauteur de crête (6,3 cm sur la maquette). Elle va de
->   18,1 à 19,6 cm pour une erreur de KG de −2 à +2 cm : la crête de 16 cm reste nettement en dessous dans
+> - **Limite de redressement prédite : 18,4 cm** de hauteur de crête (6,1 cm sur la maquette). Elle va de
+>   17,7 à 19,2 cm pour une erreur de KG de −2 à +2 cm : la crête de 16 cm reste nettement en dessous dans
 >   toute la plage. Le tableau en fonction du G mesuré et toutes les prédictions 1:3 (GZ, masses, eau douce)
 >   sont dans [6. Recommandation](06-recommandation.md).
+> - **Version robuste : trop chère.** Réaffiné sous hypothèses prudentes (G +2 cm, panneaux 3 kg/m², crête
+>   +20 %, Cd 1,4), C1 tient tout mais ne fait plus que 145,9 points sous hypothèses nominales (−32 %) : la
+>   maquette reste sur l'optimum nominal. Sous hypothèses prudentes, celui-ci perd des marges mais se redresse
+>   toujours (GZ ]0°,180°[ +1,2 cm).
+> - **Batteries et lest logent** dans le V au plus bas, si le plomb est **coulé** dans le V. Avec des lingots du
+>   commerce et un berceau, G monte de 0,5 à 0,9 cm : la marge de 3 cm entre 90° et 170° est perdue, pas le
+>   redressement.
+> - **Sans tumblehome** (`FLARE` ≥ 0, pour le moule) : −1,7 point (−0,8 %). Pour information.
+> - **Travail local** (pont trapèze, lest logé, sur `pont-trapeze`) : pas intégré ; G peut changer.
 > - **Crête en 8 tronçons étanches** (consigne de construction). Avec la masse des 7 cloisons (≈ 0,8 kg), le
 >   pire tronçon à 25 % d'eau garde +1,4 cm de GZ sur C1. En 4 tronçons, il ne reste que +0,2 cm.
 > - **LOA :** les tuyères sont comptées. Elles sont sous la coque et ne dépassent pas le tableau ; LOA 2,380 m,
@@ -41,7 +51,7 @@
 >
 >   La largeur n'est jamais touchée. Détail critère par critère : page 7.
 > - **Ce qui reste incertain :**
->   - la convergence de C1, qui progressait encore un peu, ce qui ne ferait que creuser l'écart ;
+>   - la version robuste, qui n'a pas convergé ;
 >   - C5 et C1-court, qui n'ont eu que 3 départs ;
 >   - le modèle de vent ;
 >   - la traînée des appendices ;
@@ -55,7 +65,7 @@ sans être architecte naval.
 <!-- auto:entete2 -->
 > **Phase 1** : calculé le 2026-12-02 15:45, commit `6dea92e`, graine = 20261202, n_sobol = 8192, budget_affinage = 3200.
 >
-> **Phase 2 (fin)** : calculé le 2026-12-03 00:16, commit `7c200d0`.
+> **Phase 2 (fin)** : calculé le 2026-12-03 17:44, commit `396e5d4`.
 <!-- fin -->
 
 ## En 10 lignes
@@ -71,13 +81,13 @@ sans être architecte naval.
    (C1, C1-bas, C1-court, C5) sont GO ; R0 n'atteint pas la vitesse utile minimale par travers de 10 m/s.
 6. Optimisés avec la pénalité des cas dégradés, les quatre concepts à crête tiennent tous les cas
    éliminatoires. Une crête noyée d'un bloc (D4m) les fait tous chavirer : il faut la cloisonner.
-7. Score pénalisé après optimisation : C1 213, C1-bas 209, C5 196, C1-court 170. C1 et C1-bas ont le même
+7. Score pénalisé après optimisation : C1 214, C1-bas 209, C5 196, C1-court 170. C1 et C1-bas ont le même
    score brut ; l'écart vient du modèle de vent, encore à caler.
 8. Une crête en **8 tronçons étanches** garde +1,4 cm de GZ avec un tronçon à 25 % d'eau, cloisons comprises.
 9. Les marges finales sont minces : l'optimiseur s'arrête au bord de chaque critère (gîte, GZ minimal). Une crête
    plus lourde ou un G plus haut que prévu fait perdre un critère : il faut peser avant de construire.
 10. **Maquette 1:3 : coque C1, crêtes interchangeables de 16, 22 et 28 cm** (17,5 cm en option), sans aucune
-    ouverture, pour **valider le redressement prédit** (limite prédite : 18,9 cm).
+    ouverture, pour **valider le redressement prédit** (limite prédite : 18,4 cm), sur les cotes arrondies de C1.
 
 ## Pages
 
@@ -98,9 +108,12 @@ sans être architecte naval.
 python3 comparer_concepts.py                # phase 1 (environ 35 min sur 14 cœurs)
 bash phase2.sh                              # phase 2 (C1-bas, C1, C1-court, C5, R0) puis variante 1,1 m ; reprise automatique
 bash phase2_c1.sh                           # 5 départs supplémentaires sur C1 (--departs-sup C1=5)
+bash phase2_c1_affinage.sh                  # affinage de C1 jusqu'à convergence (--affiner C1)
+bash suite_c1.sh                            # version robuste, FLARE >= 0, cotes arrondies, logement, maquettes
 python3 troncons_crete.py outputs/comparaison_concepts/optim outputs/comparaison_concepts/optim_plateaux110
                                             # D4mc à 4, 6, 8 tronçons, avec et sans masse des cloisons
-python3 maquette.py C1                      # prédictions de la maquette 1:3 (crêtes 16, 17,5, 22, 28 cm)
+python3 maquette.py C1 --valeurs outputs/comparaison_concepts/optim/arrondi_C1.json --nom arrondi
+                                            # prédictions de la maquette 1:3 (crêtes 16, 17,5, 22, 28 cm)
 python3 comparer_concepts.py --sensibilite  # sensibilité sur les candidats de phase 1 et les optimums
 python3 docs/generer_figures.py             # régénère docs/img/ et les tableaux de ces pages
 ```

@@ -1,0 +1,64 @@
+{
+ "variantes": [
+  {
+   "lib": "plomb coulé, contrôle fin, batteries contre la paroi",
+   "dz_lest": -0.0014226,
+   "dz_bat": 0.0,
+   "dkg": -0.0002799
+  },
+  {
+   "lib": "plomb coulé, batteries à 5 mm de la paroi",
+   "dz_lest": -0.0014226,
+   "dz_bat": 0.006,
+   "dkg": 0.0006646
+  },
+  {
+   "lib": "lingots 40 × 6 × 3.7 cm, jeu 5 mm",
+   "dz_lest": 0.0229338,
+   "dz_bat": 0.0191226,
+   "dkg": 0.0075229
+  },
+  {
+   "lib": "lingots 40 × 6 × 3.7 cm, jeu 5 mm, batteries sur berceau de 15 mm",
+   "dz_lest": 0.0229338,
+   "dz_bat": 0.0341226,
+   "dkg": 0.0098842
+  },
+  {
+   "lib": "lingots 40 × 8 × 2.8 cm, jeu 5 mm",
+   "dz_lest": 0.0223409,
+   "dz_bat": 0.0139368,
+   "dkg": 0.0065899
+  },
+  {
+   "lib": "lingots 40 × 8 × 2.8 cm, jeu 5 mm, batteries sur berceau de 15 mm",
+   "dz_lest": 0.0223409,
+   "dz_bat": 0.0289368,
+   "dkg": 0.0089512
+  },
+  {
+   "lib": "lingots 60 × 5 × 2.9 cm, jeu 5 mm",
+   "dz_lest": 0.0199113,
+   "dz_bat": 0.0124258,
+   "dkg": 0.005874
+  },
+  {
+   "lib": "lingots 60 × 5 × 2.9 cm, jeu 5 mm, batteries sur berceau de 15 mm",
+   "dz_lest": 0.0199113,
+   "dz_bat": 0.0274258,
+   "dkg": 0.0082352
+  }
+ ],
+ "pire": {
+  "lib": "lingots 40 × 6 × 3.7 cm, jeu 5 mm, batteries sur berceau de 15 mm",
+  "dz_lest": 0.0229338,
+  "dz_bat": 0.0341226,
+  "dkg": 0.0098842
+ },
+ "score_base": 140.1644102,
+ "score_pire": 140.1259604,
+ "raison_pire": "",
+ "echecs_pire": [
+  "D4m"
+ ]
+}

@@ -52,16 +52,16 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 
 | Hypothèse | Concept | Famille | Critère | Base | Hypothèse | Seuil | Dépassement | GZ min ]0°,180°[ | Cas dégradés nouveaux |
 |---|---|---|---|---:|---:|---:|---:|---:|---|
-| panneaux ×1,5 (3 kg/m²) | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.88 | 3.00 | **0.12 cm** | +1.4 cm | aucun |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.91 | 8.00 | **0.09 cm** | |  |
+| panneaux ×1,5 (3 kg/m²) | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.87 | 3.00 | **0.13 cm** | +1.4 cm | aucun |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.91 | 8.00 | **0.09 cm** | |  |
 | panneaux ×1,5 (3 kg/m²) | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.87 | 3.00 | **0.13 cm** | +1.3 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.91 | 8.00 | **0.09 cm** | |  |
 | panneaux ×1,5 (3 kg/m²) | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.65 | 3.00 | **0.35 cm** | +1.2 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.92 | 8.00 | **0.08 cm** | |  |
 | panneaux ×1,5 (3 kg/m²) | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.72 | 3.00 | **0.28 cm** | +1.4 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.94 | 8.00 | **0.06 cm** | |  |
-| mousse crête 80 kg/m³ | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.43 | 3.00 | **0.57 cm** | +1.3 cm | D4mc |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.73 | 8.00 | **0.27 cm** | |  |
+| mousse crête 80 kg/m³ | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.42 | 3.00 | **0.58 cm** | +1.3 cm | D4mc |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.73 | 8.00 | **0.27 cm** | |  |
 | mousse crête 80 kg/m³ | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.45 | 3.00 | **0.55 cm** | +1.2 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.72 | 8.00 | **0.28 cm** | |  |
 | mousse crête 80 kg/m³ | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.35 | 3.00 | **0.65 cm** | +1.1 cm | D4mc |
@@ -69,23 +69,23 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.80 | 8.00 | **0.20 cm** | |  |
 | mousse crête 80 kg/m³ | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.24 | 3.00 | **0.76 cm** | +1.3 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.77 | 8.00 | **0.23 cm** | |  |
-| peau de crête ×2 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.49 | 3.00 | **0.51 cm** | +1.3 cm | D4mc |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.76 | 8.00 | **0.24 cm** | |  |
+| peau de crête ×2 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.48 | 3.00 | **0.52 cm** | +1.3 cm | D4mc |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.76 | 8.00 | **0.24 cm** | |  |
 | peau de crête ×2 | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.52 | 3.00 | **0.48 cm** | +1.2 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.75 | 8.00 | **0.25 cm** | |  |
 | peau de crête ×2 | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.45 | 3.00 | **0.55 cm** | +1.1 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.84 | 8.00 | **0.16 cm** | |  |
 | peau de crête ×2 | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.24 | 3.00 | **0.76 cm** | +1.3 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.76 | 8.00 | **0.24 cm** | |  |
-| plateaux ×1,5 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.95 | 3.00 | **0.05 cm** | +1.4 cm | aucun |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.92 | 8.00 | **0.08 cm** | |  |
+| plateaux ×1,5 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.94 | 3.00 | **0.06 cm** | +1.4 cm | aucun |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.92 | 8.00 | **0.08 cm** | |  |
 | plateaux ×1,5 | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.94 | 3.00 | **0.06 cm** | +1.3 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.92 | 8.00 | **0.08 cm** | |  |
 | plateaux ×1,5 | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.65 | 3.00 | **0.35 cm** | +1.2 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.91 | 8.00 | **0.09 cm** | |  |
 | plateaux ×1,5 | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.75 | 3.00 | **0.25 cm** | +1.4 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.94 | 8.00 | **0.06 cm** | |  |
-| Cd fardage 1,4 | C1 | **gîte** | gîte sous 10 m/s | 10.69 | 16.05 | 12.00 | **4.05 °** | +1.4 cm | aucun |
+| Cd fardage 1,4 | C1 | **gîte** | gîte sous 10 m/s | 10.69 | 16.03 | 12.00 | **4.03 °** | +1.4 cm | aucun |
 |  |  | **gîte** | gîte sous 7 m/s | 4.62 | 5.87 | 5.00 | **0.87 °** | |  |
 | Cd fardage 1,4 | C1-bas | **gîte** | gîte sous 10 m/s | 10.72 | 15.42 | 12.00 | **3.42 °** | +1.4 cm | aucun |
 |  |  | **gîte** | gîte sous 7 m/s | 4.64 | 5.95 | 5.00 | **0.95 °** | |  |
@@ -93,7 +93,7 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 |  |  | **gîte** | gîte sous 7 m/s | 4.63 | 5.99 | 5.00 | **0.99 °** | |  |
 | Cd fardage 1,4 | C5 | **gîte** | gîte sous 10 m/s | 10.69 | 15.48 | 12.00 | **3.48 °** | +1.5 cm | aucun |
 |  |  | **gîte** | gîte sous 7 m/s | 4.67 | 5.96 | 5.00 | **0.96 °** | |  |
-| KG + 2 cm au lieu de 1 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.20 | 3.00 | **0.80 cm** | +1.3 cm | D4mc |
+| KG + 2 cm au lieu de 1 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.20 | 3.00 | **0.80 cm** | +1.3 cm | D4mc |
 |  |  | **gîte** | gîte sous 7 m/s | 4.62 | 5.04 | 5.00 | **0.04 °** | |  |
 | KG + 2 cm au lieu de 1 | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.23 | 3.00 | **0.77 cm** | +1.3 cm | D4mc |
 |  |  | **gîte** | gîte sous 7 m/s | 4.64 | 5.03 | 5.00 | **0.03 °** | |  |
@@ -109,9 +109,9 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 | redressement | GZ_min [90°,170°] (KG+1cm) | KG + 2 cm au lieu de 1 | 0.77 à 0.80 cm (4 concepts) |
 | redressement | GZ_min [90°,170°] (KG+1cm) | peau de crête ×2 | 0.48 à 0.76 cm (4 concepts) |
 | redressement | GZ_min [90°,170°] (KG+1cm) | mousse crête 80 kg/m³ | 0.55 à 0.76 cm (4 concepts) |
-| redressement | GZ_min [90°,170°] (KG+1cm) | panneaux ×1,5 (3 kg/m²) | 0.12 à 0.35 cm (4 concepts) |
-| redressement | GZ_min [90°,170°] (KG+1cm) | plateaux ×1,5 | 0.05 à 0.35 cm (4 concepts) |
-| gîte | gîte sous 10 m/s | Cd fardage 1,4 | 3.38 à 4.05 ° (4 concepts) |
+| redressement | GZ_min [90°,170°] (KG+1cm) | panneaux ×1,5 (3 kg/m²) | 0.13 à 0.35 cm (4 concepts) |
+| redressement | GZ_min [90°,170°] (KG+1cm) | plateaux ×1,5 | 0.06 à 0.35 cm (4 concepts) |
+| gîte | gîte sous 10 m/s | Cd fardage 1,4 | 3.38 à 4.03 ° (4 concepts) |
 | gîte | gîte sous 7 m/s | Cd fardage 1,4 | 0.87 à 0.99 ° (4 concepts) |
 | gîte | gîte sous 7 m/s | KG + 2 cm au lieu de 1 | 0.03 à 0.05 ° (4 concepts) |
 | gîte | gîte sous 7 m/s | mousse crête 80 kg/m³ | 0.04 à 0.04 ° (1 concept) |
@@ -129,8 +129,8 @@ Optimums de la phase 2. GZ min du pire tronçon à 25 % d'eau (KG + 1 cm) ; 8 tr
 | Hypothèse | C1 4 tr. | C1 8 tr. | C1-bas 4 tr. | C1-bas 8 tr. | C1-court 4 tr. | C1-court 8 tr. | C5 4 tr. | C5 8 tr. |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | base | +0.3 (alerte) | +1.4 | +0.2 (alerte) | +1.3 | +0.2 (alerte) | +1.2 | +0.3 (alerte) | +1.3 |
-| panneaux ×1,5 (3 kg/m²) | +0.1 (alerte) | +1.1 | +0.1 (alerte) | +1.0 | -0.0 ÉCHEC | +1.0 (alerte) | +0.1 (alerte) | +1.0 |
-| mousse crête 80 kg/m³ | -0.3 ÉCHEC | +0.6 (alerte) | -0.4 ÉCHEC | +0.6 (alerte) | -0.5 ÉCHEC | +0.5 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) |
+| panneaux ×1,5 (3 kg/m²) | +0.1 (alerte) | +1.2 | +0.1 (alerte) | +1.0 | -0.0 ÉCHEC | +1.0 (alerte) | +0.1 (alerte) | +1.0 |
+| mousse crête 80 kg/m³ | -0.3 ÉCHEC | +0.7 (alerte) | -0.4 ÉCHEC | +0.6 (alerte) | -0.5 ÉCHEC | +0.5 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) |
 | peau de crête ×2 | -0.3 ÉCHEC | +0.7 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) | -0.4 ÉCHEC | +0.6 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) |
 | plateaux ×1,5 | +0.3 (alerte) | +1.3 | +0.2 (alerte) | +1.2 | +0.1 (alerte) | +1.1 | +0.2 (alerte) | +1.2 |
 | Cd fardage 1,4 | +0.3 (alerte) | +1.4 | +0.2 (alerte) | +1.3 | +0.2 (alerte) | +1.2 | +0.3 (alerte) | +1.3 |

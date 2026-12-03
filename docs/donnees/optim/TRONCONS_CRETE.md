@@ -4,7 +4,7 @@ Optimums de phase 2 (optim), sans réoptimisation. Un seul tronçon contient 25 
 
 | Concept | D4m (crête d'un bloc) | 4 tronçons (pire) | 6 tronçons (pire) | 8 tronçons (pire) |
 |---|---:|---:|---:|---:|
-| C1 | -4.7 cm | +0.3 cm (3/4) | +1.1 cm (4/6) | +1.6 cm (5/8) |
+| C1 | -4.7 cm | +0.3 cm (3/4) | +1.2 cm (4/6) | +1.5 cm (7/8) |
 | C1-court | -4.8 cm | +0.2 cm (2/4) | +1.1 cm (2/6) | +1.4 cm (7/8) |
 | C1-bas | -4.7 cm | +0.2 cm (3/4) | +1.0 cm (5/6) | +1.5 cm (7/8) |
 | C5 | -5.1 cm | +0.3 cm (3/4) | +1.0 cm (5/6) | +1.5 cm (7/8) |
@@ -13,7 +13,7 @@ Avec la masse des cloisons (2.4 kg/m², n - 1 cloisons à la section locale de l
 
 | Concept | 4 tronçons | 6 tronçons | 8 tronçons |
 |---|---|---|---|
-| C1 | **+0.2 cm**, +0.33 kg, intact +1.4 -> +1.4 cm | **+1.0 cm**, +0.55 kg, intact +1.4 -> +1.4 cm | **+1.4 cm**, +0.77 kg, intact +1.4 -> +1.4 cm |
+| C1 | **+0.3 cm**, +0.33 kg, intact +1.4 -> +1.4 cm | **+1.0 cm**, +0.55 kg, intact +1.4 -> +1.4 cm | **+1.4 cm**, +0.77 kg, intact +1.4 -> +1.4 cm |
 | C1-court | **+0.0 cm**, +0.41 kg, intact +1.3 -> +1.3 cm | **+0.8 cm**, +0.68 kg, intact +1.3 -> +1.2 cm | **+1.2 cm**, +0.92 kg, intact +1.3 -> +1.2 cm |
 | C1-bas | **+0.1 cm**, +0.34 kg, intact +1.4 -> +1.4 cm | **+0.9 cm**, +0.56 kg, intact +1.4 -> +1.4 cm | **+1.3 cm**, +0.79 kg, intact +1.4 -> +1.4 cm |
 | C5 | **+0.2 cm**, +0.28 kg, intact +1.5 -> +1.5 cm | **+0.9 cm**, +0.47 kg, intact +1.5 -> +1.4 cm | **+1.3 cm**, +0.66 kg, intact +1.5 -> +1.4 cm |
@@ -23,8 +23,8 @@ GZ min de chaque tronçon, tronçon 1 = x minimal (cm) :
 | Concept | Tronçons | GZ min |
 |---|---:|---|
 | C1 | 4 | +0.9 ; +0.4 ; +0.3 ; +0.8 |
-| C1 | 6 | +1.7 ; +1.2 ; +1.2 ; +1.1 ; +1.2 ; +1.6 |
-| C1 | 8 | +1.7 ; +1.7 ; +1.6 ; +1.6 ; +1.6 ; +1.6 ; +1.6 ; +1.7 |
+| C1 | 6 | +1.7 ; +1.2 ; +1.2 ; +1.2 ; +1.2 ; +1.4 |
+| C1 | 8 | +1.7 ; +1.7 ; +1.7 ; +1.6 ; +1.6 ; +1.6 ; +1.5 ; +1.6 |
 | C1-court | 4 | +0.9 ; +0.2 ; +0.2 ; +0.9 |
 | C1-court | 6 | +1.8 ; +1.1 ; +1.1 ; +1.1 ; +1.1 ; +1.3 |
 | C1-court | 8 | +1.9 ; +1.6 ; +1.5 ; +1.5 ; +1.5 ; +1.5 ; +1.4 ; +1.6 |

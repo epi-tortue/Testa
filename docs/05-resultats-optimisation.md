@@ -5,7 +5,7 @@
 <!-- auto:entete2 -->
 > **Phase 1** : calculé le 2026-12-02 15:45, commit `6dea92e`, graine = 20261202, n_sobol = 8192, budget_affinage = 3200.
 >
-> **Phase 2 (fin)** : calculé le 2026-12-03 00:16, commit `7c200d0`.
+> **Phase 2 (fin)** : calculé le 2026-12-03 17:44, commit `396e5d4`.
 <!-- fin -->
 
 ## Ce qui a été optimisé
@@ -31,7 +31,7 @@ plus, R0 (référence) le moins. C1 a reçu 5 départs de plus après coup pour 
 <!-- auto:plan -->
 - C1-bas 8, C1 3, C1-court 3, C5 3, R0 2 départs de 6000 évaluations, durée estimée 5.0 h (calculé le 2026-12-02 16:06, commit `6dea92e`).
 - C1 : 5 départs supplémentaires, lancés après coup.
-- Durées réelles : R0 37 min, C1 133 min, C1-court 52 min, C1-bas 131 min, C5 58 min.
+- Durées réelles : R0 37 min, C1 167 min, C1-court 52 min, C1-bas 131 min, C5 58 min.
 <!-- fin -->
 
 ## Deux scores : comparer la même colonne
@@ -48,7 +48,7 @@ Deux scores coexistent. Le **score Testa brut** (production solaire / énergie p
 | Concept | Phase 1 brut | Phase 2 brut | Phase 1 pénalisé | Phase 2 pénalisé | dont pénalité vent (ph. 2) | dont cas dégradés (ph. 2) |
 |---|---:|---:|---:|---:|---:|---:|
 | R0 | 187.7 | 24.8 | -32.9 | -452.3 | 177.1 | 0.0 |
-| C1 | 229.4 | 247.6 | 179.1 | 213.2 | 34.4 | 0.0 |
+| C1 | 229.4 | 248.2 | 179.1 | 213.7 | 34.5 | 0.0 |
 | C1-court | 210.9 | 216.1 | 156.8 | 169.6 | 46.5 | 0.0 |
 | C1-bas | 242.7 | 246.6 | 204.5 | 208.5 | 38.1 | 0.0 |
 | C5 | 208.1 | 219.8 | 178.2 | 196.2 | 23.6 | 0.0 |
@@ -76,13 +76,13 @@ Le pénalisé de phase 1 ne contient pas les cas dégradés (même s'il en manqu
 | Panneaux proj. (m²) | 0.18 | 1.68 | 1.51 | 1.68 | 1.70 |
 | Panneaux dév. (m²) | 0.18 | 1.68 | 1.51 | 1.68 | 1.70 |
 | Perte ombrage (%) | 10 | 16 | 21 | 16 | 17 |
-| Production (Wh/j) | 83 | 734 | 623 | 733 | 734 |
-| Wh/km | 3.36 | 2.97 | 2.88 | 2.97 | 3.34 |
-| Carène (N) | 2.32 | 2.49 | 2.32 | 2.45 | 2.39 |
+| Production (Wh/j) | 83 | 735 | 623 | 733 | 734 |
+| Wh/km | 3.36 | 2.96 | 2.88 | 2.97 | 3.34 |
+| Carène (N) | 2.32 | 2.48 | 2.32 | 2.45 | 2.39 |
 | Appendices (N) | 2.26 | 1.57 | 1.59 | 1.61 | 2.29 |
 | Air (N) | 0.56 | 0.48 | 0.50 | 0.49 | 0.42 |
 | Score Testa | 25 | 248 | 216 | 247 | 220 |
-| Score pénalisé (objectif) | -452.3 | 213.2 | 169.6 | 208.5 | 196.2 |
+| Score pénalisé (objectif) | -452.3 | 213.7 | 169.6 | 208.5 | 196.2 |
 | Surface au vent (m²) | 0.35 | 0.76 | 0.62 | 0.76 | 0.78 |
 | Force lat. 10 m/s (N) | 24 | 51 | 42 | 51 | 53 |
 | V utile travers 10 m/s (m/s) | 0.00 | 0.93 | 0.88 | 0.88 | 0.97 |
@@ -90,22 +90,22 @@ Le pénalisé de phase 1 ne contient pas les cas dégradés (même s'il en manqu
 | V fond debout 10 m/s (m/s) | 0.00 | 0.47 | 0.34 | 0.45 | 0.51 |
 | V fond debout 12 m/s (m/s) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | Pénalité vent (pts) | 177 | 34 | 46 | 38 | 24 |
-| P dispo brute, journée moyenne (W) | 0.2 | 27.3 | 22.7 | 27.3 | 27.3 |
+| P dispo brute, journée moyenne (W) | 0.2 | 27.4 | 22.7 | 27.3 | 27.3 |
 | P dispo moyenne / marge vagues (W) | 0.1 | 18.2 | 15.1 | 18.2 | 18.2 |
 | P dispo mauvais mois / marge (W) | 0.0 | 6.6 | 5.3 | 6.6 | 6.6 |
 | P mini travers 0,3 m/s (W) | 9 | 9 | 9 | 9 | 8 |
 | P mini debout 10 m/s (W) | 10 | 8 | 8 | 8 | 7 |
-| P mini debout 12 m/s (W) | 17 | 13 | 15 | 14 | 11 |
+| P mini debout 12 m/s (W) | 17 | 14 | 15 | 14 | 11 |
 | Aileron (m²) | 0.120 | 0.020 | 0.020 | 0.020 | 0.020 |
 | Aileron prof. (cm) | 6 | 5 | 8 | 13 | 7 |
 | Tirant d'eau maxi (m) | 0.22 | 0.19 | 0.19 | 0.25 | 0.16 |
-| Masse (kg) | 35.1 | 50.4 | 44.1 | 50.0 | 47.0 |
+| Masse (kg) | 35.1 | 50.3 | 44.1 | 50.0 | 47.0 |
 | Masse panneaux (kg) | 0.35 | 3.36 | 3.02 | 3.36 | 3.40 |
-| KG (cm) | 13.8 | 16.1 | 14.1 | 15.3 | 12.0 |
-| Stratifié (m²) | 2.17 | 7.04 | 6.25 | 6.97 | 7.26 |
+| KG (cm) | 13.8 | 16.0 | 14.1 | 15.3 | 12.0 |
+| Stratifié (m²) | 2.17 | 7.02 | 6.25 | 6.97 | 7.26 |
 | Volumes creux | 3 | 1 | 1 | 1 | 2 |
 | Ouvertures vitales | 24 | 0 | 0 | 0 | 0 |
-| Immersion tuyères 15° (cm) | 11.2 | 8.7 | 9.7 | 9.1 | 3.7 |
+| Immersion tuyères 15° (cm) | 11.2 | 9.5 | 9.7 | 9.1 | 3.7 |
 | LOA (m) | 1.08 | 2.38 | 2.38 | 2.38 | 2.38 |
 | Largeur (m) | 0.54 | 0.90 | 0.90 | 0.90 | 0.90 |
 | Remplissage aile (s) | 24.6 | - | - | - | - |
@@ -136,7 +136,7 @@ du meilleur score ; sinon « plateau, optimum d'un seul départ ».
 | Concept | Départs | Meilleur score pénalisé | Gain sur le dernier quart | Départs à 2 % du meilleur | Avis |
 |---|---:|---:|---:|---:|---|
 | R0 | 2 | -451.7 | +1.9 | 2 | **convergé (optimum retrouvé par plusieurs départs)** |
-| C1 | 8 | 213.1 | +1.4 | 5 | **encore en progression** |
+| C1 | 10 | 213.7 | +0.2 | 7 | **convergé (optimum retrouvé par plusieurs départs)** |
 | C1-court | 3 | 169.5 | +1.6 | 1 | **encore en progression** |
 | C1-bas | 8 | 208.5 | +0.9 | 5 | **convergé (optimum retrouvé par plusieurs départs)** |
 | C5 | 3 | 196.1 | +1.3 | 1 | **encore en progression** |
@@ -151,9 +151,10 @@ du meilleur score ; sinon « plateau, optimum d'un seul départ ».
 
 <!-- texte:convergence -->
 **Lecture.** C1-bas a convergé : 5 de ses 8 départs arrivent à 2 % du meilleur score. C1, après ses 5 départs
-supplémentaires, a aussi 5 départs sur 8 à 2 % du meilleur (213,1), mais son meilleur départ gagnait encore
-1,4 point sur le dernier quart : il peut monter encore un peu. Cela ne pourrait que creuser son avance sur C1-bas,
-pas l'inverser. C1-court et C5 n'ont eu que 3 départs et progressent encore, mais leur retard sur C1 (44 et
+supplémentaires, avait 5 départs sur 8 à 2 % du meilleur (213,1), mais son meilleur départ gagnait encore
+1,4 point sur le dernier quart. Il a donc été **affiné jusqu'à convergence** : deux passes repartant de
+l'optimum, 213,1 → 213,5 → 213,7, la seconde gagnant moins de 0,3 point. Il a convergé (7 départs sur 10 à 2 % du
+meilleur), et son avance sur C1-bas passe à 2,5 %. C1-court et C5 n'ont eu que 3 départs et progressent encore, mais leur retard sur C1 (44 et
 17 points) dépasse largement ce qui reste à gagner au vu des courbes. La variante à 1,1 m (4 départs) progresse
 encore aussi : son 216,8 est un minimum.
 
@@ -167,20 +168,17 @@ optimums finissent pourtant avec presque la même crête, environ 22 cm sur 22 c
 <!-- auto:duo_variables -->
 | Variable | C1 | C1-bas |
 |---|---:|---:|
-| `DEADRISE` | 26.663 | 22.741 |
-| `F_BOUCHAIN` | 0.167 | 0.501 |
-| `W_BOUCHAIN` | 1.402 | 2.780 |
-| `X_MAITRE` | 0.593 | 0.642 |
-| `REMPL_AV` | 0.416 | 0.623 |
-| `REMPL_AR` | 0.836 | 0.878 |
-| `B_ETRAVE` | 0.050 | 0.030 |
-| `B_TABLEAU` | 0.405 | 0.441 |
-| `ROCKER_AR` | 0.079 | 0.052 |
-| `CRETE_HAUTEUR` | 0.234 | 0.220 |
-| `CRETE_X` | 0.648 | 0.593 |
+| `DEADRISE` | 26.461 | 22.741 |
+| `FLARE` | -9.641 | -9.976 |
+| `F_BOUCHAIN` | 0.226 | 0.501 |
+| `W_BOUCHAIN` | 2.028 | 2.780 |
+| `REMPL_AV` | 0.421 | 0.623 |
+| `B_TABLEAU` | 0.375 | 0.441 |
+| `ROCKER_AR` | 0.067 | 0.052 |
+| `CRETE_HAUTEUR` | 0.233 | 0.220 |
+| `CRETE_X` | 0.537 | 0.593 |
 | `CRETE_RELEVE` | 0.000 | 0.024 |
-| `AILERON_PROF` | 0.050 | 0.126 |
-| `LEST` | 10.000 | 9.822 |
+| `AILERON_PROF` | 0.053 | 0.126 |
 <!-- fin -->
 
 Échanger les crêtes entre les deux coques optimisées ne change le score pénalisé que de 1 à 2 points. Le choix
@@ -200,24 +198,24 @@ points n'est pas plus solide que ces hypothèses : voir l'étude de sensibilité
 |---|---:|---:|---:|
 | GZ min 0-180° (cm) | 1.4 | 1.4 | 1.5 |
 | Flottaison retournée (m) | 0.20 | 0.21 | 0.23 |
-| Production (Wh/j) | 734 | 733 | 881 |
-| Wh/km | 2.97 | 2.97 | 3.25 |
-| Carène (N) | 2.49 | 2.45 | 2.76 |
+| Production (Wh/j) | 735 | 733 | 881 |
+| Wh/km | 2.96 | 2.97 | 3.25 |
+| Carène (N) | 2.48 | 2.45 | 2.76 |
 | Appendices (N) | 1.57 | 1.61 | 1.61 |
 | Air (N) | 0.48 | 0.49 | 0.60 |
 | Score Testa | 248 | 247 | 271 |
-| Score pénalisé (objectif) | 213.2 | 208.5 | 216.9 |
+| Score pénalisé (objectif) | 213.7 | 208.5 | 216.9 |
 | V utile travers 10 m/s (m/s) | 0.93 | 0.88 | 0.97 |
 | Dérive en crabe (°) | 27 | 27 | 24 |
 | Pénalité vent (pts) | 34 | 38 | 54 |
 | Tirant d'eau maxi (m) | 0.19 | 0.25 | 0.28 |
-| Masse (kg) | 50.4 | 50.0 | 54.4 |
-| KG (cm) | 16.1 | 15.3 | 16.7 |
+| Masse (kg) | 50.3 | 50.0 | 54.4 |
+| KG (cm) | 16.0 | 15.3 | 16.7 |
 <!-- fin -->
 
 <!-- texte:duo -->
 **Lecture.** Même production (734 Wh/j), même énergie par km (2,97 Wh/km), même score brut (248 contre 247).
-L'écart de score pénalisé, 213,2 contre 208,5 (2,2 %), vient de la pénalité de vent (34 contre 38 points) : C1
+L'écart de score pénalisé, 213,7 contre 208,5 (2,5 %), vient de la pénalité de vent (34 contre 38 points) : C1
 garde 0,93 m/s de vitesse utile par travers de 10 m/s, C1-bas 0,88 m/s. C1 l'obtient avec un fond plus en V
 (`DEADRISE` 26,7° contre 22,7°), un bouchain plus bas et plus vif, et un aileron court (5 cm de profondeur
 contre 13). Son tirant d'eau maxi est aussi plus faible (0,19 m contre 0,25 m). Après les départs
@@ -245,7 +243,7 @@ Optimums de phase 2 (optim), sans réoptimisation. Un seul tronçon contient 25 
 
 | Concept | D4m (crête d'un bloc) | 4 tronçons (pire) | 6 tronçons (pire) | 8 tronçons (pire) |
 |---|---:|---:|---:|---:|
-| C1 | -4.7 cm | +0.3 cm (3/4) | +1.1 cm (4/6) | +1.6 cm (5/8) |
+| C1 | -4.7 cm | +0.3 cm (3/4) | +1.2 cm (4/6) | +1.5 cm (7/8) |
 | C1-court | -4.8 cm | +0.2 cm (2/4) | +1.1 cm (2/6) | +1.4 cm (7/8) |
 | C1-bas | -4.7 cm | +0.2 cm (3/4) | +1.0 cm (5/6) | +1.5 cm (7/8) |
 | C5 | -5.1 cm | +0.3 cm (3/4) | +1.0 cm (5/6) | +1.5 cm (7/8) |
@@ -254,7 +252,7 @@ Avec la masse des cloisons (2.4 kg/m², n - 1 cloisons à la section locale de l
 
 | Concept | 4 tronçons | 6 tronçons | 8 tronçons |
 |---|---|---|---|
-| C1 | **+0.2 cm**, +0.33 kg, intact +1.4 -> +1.4 cm | **+1.0 cm**, +0.55 kg, intact +1.4 -> +1.4 cm | **+1.4 cm**, +0.77 kg, intact +1.4 -> +1.4 cm |
+| C1 | **+0.3 cm**, +0.33 kg, intact +1.4 -> +1.4 cm | **+1.0 cm**, +0.55 kg, intact +1.4 -> +1.4 cm | **+1.4 cm**, +0.77 kg, intact +1.4 -> +1.4 cm |
 | C1-court | **+0.0 cm**, +0.41 kg, intact +1.3 -> +1.3 cm | **+0.8 cm**, +0.68 kg, intact +1.3 -> +1.2 cm | **+1.2 cm**, +0.92 kg, intact +1.3 -> +1.2 cm |
 | C1-bas | **+0.1 cm**, +0.34 kg, intact +1.4 -> +1.4 cm | **+0.9 cm**, +0.56 kg, intact +1.4 -> +1.4 cm | **+1.3 cm**, +0.79 kg, intact +1.4 -> +1.4 cm |
 | C5 | **+0.2 cm**, +0.28 kg, intact +1.5 -> +1.5 cm | **+0.9 cm**, +0.47 kg, intact +1.5 -> +1.4 cm | **+1.3 cm**, +0.66 kg, intact +1.5 -> +1.4 cm |
@@ -264,8 +262,8 @@ GZ min de chaque tronçon, tronçon 1 = x minimal (cm) :
 | Concept | Tronçons | GZ min |
 |---|---:|---|
 | C1 | 4 | +0.9 ; +0.4 ; +0.3 ; +0.8 |
-| C1 | 6 | +1.7 ; +1.2 ; +1.2 ; +1.1 ; +1.2 ; +1.6 |
-| C1 | 8 | +1.7 ; +1.7 ; +1.6 ; +1.6 ; +1.6 ; +1.6 ; +1.6 ; +1.7 |
+| C1 | 6 | +1.7 ; +1.2 ; +1.2 ; +1.2 ; +1.2 ; +1.4 |
+| C1 | 8 | +1.7 ; +1.7 ; +1.7 ; +1.6 ; +1.6 ; +1.6 ; +1.5 ; +1.6 |
 | C1-court | 4 | +0.9 ; +0.2 ; +0.2 ; +0.9 |
 | C1-court | 6 | +1.8 ; +1.1 ; +1.1 ; +1.1 ; +1.1 ; +1.3 |
 | C1-court | 8 | +1.9 ; +1.6 ; +1.5 ; +1.5 ; +1.5 ; +1.5 ; +1.4 ; +1.6 |
@@ -360,48 +358,48 @@ l'optimiseur essaie de satisfaire ses contraintes. Il est gardé comme référen
 | Variable | Avant | Après | Bornes | |
 |---|---:|---:|---|---|
 | `L_COQUE` | 2.347 | 2.35 | 1 à 2.35 | **butée** |
-| `B_MAX` | 0.4942 | 0.4586 | 0.25 à 0.5 |  |
-| `CREUX` | 0.2167 | 0.2161 | 0.15 à 0.55 |  |
-| `DEADRISE` | 22.42 | 26.66 | 0 à 45 |  |
-| `FLARE` | -7.213 | -9.896 | -10 à 30 | **butée** |
-| `F_BOUCHAIN` | 0.8865 | 0.1668 | 0.05 à 0.95 |  |
-| `W_BOUCHAIN` | 2.878 | 1.402 | 0.2 à 3 |  |
-| `X_MAITRE` | 0.6717 | 0.5934 | 0.4 à 0.7 |  |
-| `REMPL_AV` | 0.3443 | 0.416 | 0.3 à 0.8 |  |
-| `REMPL_AR` | 0.4018 | 0.8361 | 0.3 à 0.9 |  |
-| `B_ETRAVE` | 0.2889 | 0.04966 | 0.02 à 0.3 |  |
-| `B_TABLEAU` | 0.3394 | 0.4053 | 0.3 à 1 |  |
-| `ROCKER_AV` | 0.1459 | 0.135 | 0 à 0.15 |  |
-| `ROCKER_AR` | 0.09654 | 0.079 | 0 à 0.1 |  |
+| `B_MAX` | 0.4942 | 0.4621 | 0.25 à 0.5 |  |
+| `CREUX` | 0.2167 | 0.2152 | 0.15 à 0.55 |  |
+| `DEADRISE` | 22.42 | 26.46 | 0 à 45 |  |
+| `FLARE` | -7.213 | -9.641 | -10 à 30 | **butée** |
+| `F_BOUCHAIN` | 0.8865 | 0.226 | 0.05 à 0.95 |  |
+| `W_BOUCHAIN` | 2.878 | 2.028 | 0.2 à 3 |  |
+| `X_MAITRE` | 0.6717 | 0.636 | 0.4 à 0.7 |  |
+| `REMPL_AV` | 0.3443 | 0.4209 | 0.3 à 0.8 |  |
+| `REMPL_AR` | 0.4018 | 0.8854 | 0.3 à 0.9 |  |
+| `B_ETRAVE` | 0.2889 | 0.02115 | 0.02 à 0.3 | **butée** |
+| `B_TABLEAU` | 0.3394 | 0.3748 | 0.3 à 1 |  |
+| `ROCKER_AV` | 0.1459 | 0.1342 | 0 à 0.15 |  |
+| `ROCKER_AR` | 0.09654 | 0.06676 | 0 à 0.1 |  |
 | `HAUTEUR_BOMBE` | 0.03015 | 0.03 | 0.03 à 0.2 | **butée** |
-| `CRETE_LARGEUR` | 0.2188 | 0.2137 | 0.1 à 0.35 |  |
-| `CRETE_HAUTEUR` | 0.2045 | 0.2336 | 0.1 à 0.45 |  |
-| `CRETE_LONGUEUR` | 1.942 | 2.199 | 1.5 à 2.2 | **butée** |
-| `CRETE_X` | 0.562 | 0.6483 | 0.35 à 0.65 | **butée** |
-| `CRETE_RELEVE` | 0.07222 | 2.95e-05 | 0 à 0.15 | **butée** |
+| `CRETE_LARGEUR` | 0.2188 | 0.214 | 0.1 à 0.35 |  |
+| `CRETE_HAUTEUR` | 0.2045 | 0.233 | 0.1 à 0.45 |  |
+| `CRETE_LONGUEUR` | 1.942 | 2.2 | 1.5 à 2.2 | **butée** |
+| `CRETE_X` | 0.562 | 0.5371 | 0.35 à 0.65 |  |
+| `CRETE_RELEVE` | 0.07222 | 2.08e-05 | 0 à 0.15 | **butée** |
 | `PLATEAUX_LARGEUR` | 0.8921 | 0.896 | 0.45 à 0.9 | **butée** |
-| `AILERON_AIRE` | 0.02094 | 0.02 | 0.02 à 0.12 | **butée** |
-| `AILERON_PROF` | 0.1481 | 0.05012 | 0.05 à 0.15 | **butée** |
-| `LEST` | 9.769 | 10 | 0 à 10 | **butée** |
+| `AILERON_AIRE` | 0.02094 | 0.02004 | 0.02 à 0.12 | **butée** |
+| `AILERON_PROF` | 0.1481 | 0.05297 | 0.05 à 0.15 |  |
+| `LEST` | 9.769 | 9.92 | 0 à 10 | **butée** |
 <!-- fin -->
 
 <!-- auto:marges_C1 -->
 | Contrainte | Valeur | Seuil | Marge |
 |---|---:|---:|---:|
-| GZ_min [90°,170°] (KG+1cm) | 3.14 | >= 3.00 | +0.14 cm |
+| GZ_min [90°,170°] (KG+1cm) | 3.12 | >= 3.00 | +0.12 cm |
 | GZ_min ]0°,180°[ (KG+1cm) | 1.43 | >= 0.00 | +1.43 cm |
-| GM0 (KG+1cm) | 17.32 | >= 3.00 | +14.32 cm |
-| aire GZ 0-60° | 70.30 | >= 15.00 | +55.30 mm.rad |
+| GM0 (KG+1cm) | 17.30 | >= 3.00 | +14.30 cm |
+| aire GZ 0-60° | 70.48 | >= 15.00 | +55.48 mm.rad |
 | gîte sous 10 m/s | 10.69 | <= 12.00 | +1.31 ° |
 | gîte sous 7 m/s | 4.62 | <= 5.00 | +0.38 ° |
-| franc-bord | 8.11 | >= 8.00 | +0.11 cm |
-| immersion des tuyères | 8.67 | >= 0.00 | +8.67 cm |
+| franc-bord | 8.10 | >= 8.00 | +0.10 cm |
+| immersion des tuyères | 9.52 | >= 0.00 | +9.52 cm |
 | vitesse utile, travers 10 m/s | 0.93 | >= 0.30 | +0.63 m/s |
-| assiette au repos | 0.03 | <= 5.00 | +4.97 ° |
+| assiette au repos | 0.01 | <= 5.00 | +4.99 ° |
 | LOA | 2.38 | <= 2.40 | +0.02 m |
 | largeur hors-tout | 0.90 | <= 0.90 | +0.01 m |
-| garde des ailes/plateaux | 10.60 | >= 0.00 | +10.60 cm |
-| contact - gîte moyenne | 8.69 | >= 2.00 | +6.69 ° |
+| garde des ailes/plateaux | 10.63 | >= 0.00 | +10.63 cm |
+| contact - gîte moyenne | 8.72 | >= 2.00 | +6.72 ° |
 <!-- fin -->
 
 ### C1-bas

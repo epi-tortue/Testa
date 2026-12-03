@@ -240,3 +240,33 @@ c'est le dôme qui le sauve en D1 (trous bouchés).
   - dans `docs/generer_figures.py`, la couleur de la variante 1,1 m était cherchée sous son libellé au lieu de
     son code ;
   - le plan annexe du run `--departs-sup` (« 15 départs ») apparaissait dans la liste des plans.
+
+## Affinage de C1, version robuste, cotes constructibles (3 décembre 2026)
+
+- **Affinage de C1** (`--affiner C1`) : deux passes repartant de l'optimum, 213,16 → 213,47 → 213,71 ; la
+  seconde gagne moins de 0,3 point, d'où l'arrêt. Convergé : 7 départs sur 10 à 2 % du meilleur.
+- **Version robuste** (`TESTA_SCENARIO=prudent` : G +2 cm, panneaux 3 kg/m², crête +20 %, Cd 1,4), réaffinée
+  depuis l'optimum nominal :
+  - la première passe s'arrête sur une coque NO-GO à 160,4 (gîte sous 7 m/s 5,37° pour 5°) ;
+  - j'ai d'abord laissé la règle d'arrêt couper l'affinage alors que la coque était NO-GO. Erreur corrigée : il
+    continue désormais par des passes exploratoires (sigma 0,3) tant que la coque ne tient pas tout ;
+  - cinq passes bloquées, puis la septième trouve une coque qui tient tout : 144,5 sous hypothèses prudentes,
+    145,9 sous hypothèses nominales, soit **−32 %**. Non convergée.
+- **Choix fait seul : la maquette est construite sur l'optimum nominal arrondi**, puisque l'écart avec la version
+  robuste est loin d'être faible.
+- **FLARE ≥ 0** (`TESTA_FLARE_MIN=0`) : 211,98, tout tenu, soit −1,7 point (−0,8 %). Recommandation inchangée.
+- **Cotes arrondies** (`arrondir.py`) :
+  - l'arrondi au plus proche perdait la marge GZ entre 90° et 170° ; l'arrondi de `CRETE_LARGEUR` vers le haut
+    (22 cm) la rend ;
+  - nominal arrondi : 209,9, tout tenu, revalidé dans tous les cas dégradés ;
+  - robuste arrondie : 140,2 / 138,8, tout tenu ;
+  - prédictions de la maquette refaites sur le nominal arrondi : limite de redressement 18,4 cm (17,7 à 19,2 pour
+    ±2 cm de KG).
+- **Logement** (`verif_amenagement.py`) :
+  - batteries et lest coulé tiennent, mais les batteries n'ont que 1 mm de jeu à la paroi ;
+  - avec des lingots et un berceau, G monte de 0,5 à 0,9 cm ; dans le pire cas, la marge GZ entre 90° et 170° et
+    D4mc en 4 tronçons sont perdues, pas le redressement.
+- **Travail local de `pont-trapeze`** (pont trapèze, lest logé) : pas intégré ; une note le signale pages 6 et 7.
+- **Tests** : `pytest` donne 88 réussis sur 88 sur cette branche, et 41 sur 41 sur `pont-trapeze` (5e6757e) avec
+  le même venv. Les 4 tests rouges signalés comme hérités de `pont-trapeze` **ne se reproduisent pas ici** :
+  aucun test n'est masqué ni ignoré.

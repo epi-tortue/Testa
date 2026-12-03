@@ -5,7 +5,7 @@
 <!-- auto:entete2 -->
 > **Phase 1** : calculé le 2026-12-02 15:45, commit `6dea92e`, graine = 20261202, n_sobol = 8192, budget_affinage = 3200.
 >
-> **Phase 2 (fin)** : calculé le 2026-12-03 00:16, commit `7c200d0`.
+> **Phase 2 (fin)** : calculé le 2026-12-03 17:44, commit `396e5d4`.
 <!-- fin -->
 
 ## Ce qui est calculé, estimé, ou à vérifier
@@ -254,26 +254,26 @@ Score Testa brut :
 | Hypothèse | R0 | C1 | C1-court | C1-bas | C5 | Ordre (GO et tous cas tenus) |
 |---|---:|---:|---:|---:|---:|---|
 | base | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
-| panneaux ×0,5 (1 kg/m²) | 25 (NO-GO) | 249 | 217 | 248 | 222 | C1 > C1-bas > C5 > C1-court |
-| panneaux ×1,5 (3 kg/m²) | 25 (NO-GO) | 245 (NO-GO) | 214 (NO-GO) | 245 (NO-GO) | 218 (NO-GO) | aucun |
-| traînée appendices ×0,5 | 32 (NO-GO) | 299 | 263 | 300 | 283 | C1-bas > C1 > C5 > C1-court |
+| panneaux ×0,5 (1 kg/m²) | 25 (NO-GO) | 250 | 217 | 248 | 222 | C1 > C1-bas > C5 > C1-court |
+| panneaux ×1,5 (3 kg/m²) | 25 (NO-GO) | 246 (NO-GO) | 214 (NO-GO) | 245 (NO-GO) | 218 (NO-GO) | aucun |
+| traînée appendices ×0,5 | 32 (NO-GO) | 300 | 263 | 300 | 283 | C1 > C1-bas > C5 > C1-court |
 | traînée appendices ×2 | 17 (NO-GO) | 184 | 159 | 182 | 152 | C1 > C1-bas > C1-court > C5 |
-| mousse crête 30 kg/m³ | 25 (NO-GO) | 249 | 217 | 248 | 221 | C1 > C1-bas > C5 > C1-court |
-| mousse crête 80 kg/m³ | 25 (NO-GO) | 243 (NO-GO) | 213 (NO-GO) | 243 (NO-GO) | 217 (NO-GO) | aucun |
+| mousse crête 30 kg/m³ | 25 (NO-GO) | 250 | 217 | 248 | 221 | C1 > C1-bas > C5 > C1-court |
+| mousse crête 80 kg/m³ | 25 (NO-GO) | 244 (NO-GO) | 213 (NO-GO) | 243 (NO-GO) | 217 (NO-GO) | aucun |
 | peau de crête ×2 | 25 (NO-GO) | 244 (NO-GO) | 214 (NO-GO) | 243 (NO-GO) | 217 (NO-GO) | aucun |
 | plateaux ×1,5 | 25 (NO-GO) | 246 (NO-GO) | 214 (NO-GO) | 245 (NO-GO) | 218 (NO-GO) | aucun |
-| vent apparent 0 m/s | 27 (NO-GO) | 273 | 240 | 273 | 237 | C1 > C1-bas > C1-court > C5 |
-| vent apparent 5 m/s | 19 (NO-GO) | 188 | 161 | 186 | 176 | C1 > C1-bas > C5 > C1-court |
-| Cd fardage 0,8 | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
-| Cd fardage 1,4 | 25 (NO-GO) | 247 (NO-GO) | 216 (NO-GO) | 246 (NO-GO) | 219 (NO-GO) | aucun |
-| sans ombrage | 27 (NO-GO) | 295 | 273 | 294 | 265 | C1 > C1-bas > C1-court > C5 |
+| vent apparent 0 m/s | 27 (NO-GO) | 274 | 240 | 273 | 237 | C1 > C1-bas > C1-court > C5 |
+| vent apparent 5 m/s | 19 (NO-GO) | 189 | 161 | 186 | 176 | C1 > C1-bas > C5 > C1-court |
+| Cd fardage 0,8 | 25 (NO-GO) | 249 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
+| Cd fardage 1,4 | 25 (NO-GO) | 248 (NO-GO) | 216 (NO-GO) | 246 (NO-GO) | 219 (NO-GO) | aucun |
+| sans ombrage | 27 (NO-GO) | 296 | 273 | 294 | 265 | C1 > C1-bas > C1-court > C5 |
 | eau qui court dans toute la coque (D3/D4) | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
 | sans marge vagues (×1) | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
 | marge vagues ×2 | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
 | charge de bord 114 Wh/j (servo gardé) | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
 | pénalités de vent ignorées | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
 | portance carène ×0,5 | 25 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
-| KG + 2 cm au lieu de 1 | 25 (NO-GO) | 247 (NO-GO) | 216 (NO-GO) | 246 (NO-GO) | 220 (NO-GO) | aucun |
+| KG + 2 cm au lieu de 1 | 25 (NO-GO) | 248 (NO-GO) | 216 (NO-GO) | 246 (NO-GO) | 220 (NO-GO) | aucun |
 <!-- fin -->
 
 Score pénalisé (objectif des optimisations) :
@@ -283,27 +283,27 @@ Score pénalisé (objectif des optimisations) :
 <!-- auto:sens_phase2_penalise -->
 | Hypothèse | R0 | C1 | C1-court | C1-bas | C5 | Ordre (GO et tous cas tenus) |
 |---|---:|---:|---:|---:|---:|---|
-| base | -452 (NO-GO) | 213 | 170 | 209 | 196 | C1 > C1-bas > C5 > C1-court |
-| panneaux ×0,5 (1 kg/m²) | -453 (NO-GO) | 214 | 170 | 209 | 197 | C1 > C1-bas > C5 > C1-court |
+| base | -452 (NO-GO) | 214 | 170 | 209 | 196 | C1 > C1-bas > C5 > C1-court |
+| panneaux ×0,5 (1 kg/m²) | -453 (NO-GO) | 215 | 170 | 209 | 197 | C1 > C1-bas > C5 > C1-court |
 | panneaux ×1,5 (3 kg/m²) | -477 (NO-GO) | 169 (NO-GO) | 84 (NO-GO) | 164 (NO-GO) | 126 (NO-GO) | aucun |
-| traînée appendices ×0,5 | -445 (NO-GO) | 265 | 217 | 261 | 260 | C1 > C1-bas > C5 > C1-court |
-| traînée appendices ×2 | -461 (NO-GO) | 149 | 112 | 144 | 128 | C1 > C1-bas > C5 > C1-court |
-| mousse crête 30 kg/m³ | -452 (NO-GO) | 214 | 170 | 209 | 197 | C1 > C1-bas > C5 > C1-court |
-| mousse crête 80 kg/m³ | -452 (NO-GO) | 41 (NO-GO) | -3 (NO-GO) | 40 (NO-GO) | -5 (NO-GO) | aucun |
-| peau de crête ×2 | -452 (NO-GO) | 60 (NO-GO) | 27 (NO-GO) | 61 (NO-GO) | -5 (NO-GO) | aucun |
-| plateaux ×1,5 | -452 (NO-GO) | 184 (NO-GO) | 82 (NO-GO) | 180 (NO-GO) | 133 (NO-GO) | aucun |
+| traînée appendices ×0,5 | -445 (NO-GO) | 266 | 217 | 261 | 260 | C1 > C1-bas > C5 > C1-court |
+| traînée appendices ×2 | -461 (NO-GO) | 150 | 112 | 144 | 128 | C1 > C1-bas > C5 > C1-court |
+| mousse crête 30 kg/m³ | -452 (NO-GO) | 215 | 170 | 209 | 197 | C1 > C1-bas > C5 > C1-court |
+| mousse crête 80 kg/m³ | -452 (NO-GO) | 42 (NO-GO) | -3 (NO-GO) | 40 (NO-GO) | -5 (NO-GO) | aucun |
+| peau de crête ×2 | -452 (NO-GO) | 61 (NO-GO) | 27 (NO-GO) | 61 (NO-GO) | -5 (NO-GO) | aucun |
+| plateaux ×1,5 | -452 (NO-GO) | 183 (NO-GO) | 82 (NO-GO) | 180 (NO-GO) | 133 (NO-GO) | aucun |
 | vent apparent 0 m/s | -450 (NO-GO) | 239 | 194 | 235 | 214 | C1 > C1-bas > C5 > C1-court |
 | vent apparent 5 m/s | -458 (NO-GO) | 154 | 115 | 148 | 152 | C1 > C5 > C1-bas > C1-court |
 | Cd fardage 0,8 | -455 (NO-GO) | 214 | 170 | 209 | 197 | C1 > C1-bas > C5 > C1-court |
-| Cd fardage 1,4 | -505 (NO-GO) | 114 (NO-GO) | 82 (NO-GO) | 120 (NO-GO) | 107 (NO-GO) | aucun |
-| sans ombrage | -447 (NO-GO) | 269 | 236 | 265 | 251 | C1 > C1-bas > C5 > C1-court |
-| eau qui court dans toute la coque (D3/D4) | -452 (NO-GO) | 213 | 170 | 209 | 196 | C1 > C1-bas > C5 > C1-court |
+| Cd fardage 1,4 | -505 (NO-GO) | 115 (NO-GO) | 82 (NO-GO) | 120 (NO-GO) | 107 (NO-GO) | aucun |
+| sans ombrage | -447 (NO-GO) | 270 | 236 | 265 | 251 | C1 > C1-bas > C5 > C1-court |
+| eau qui court dans toute la coque (D3/D4) | -452 (NO-GO) | 214 | 170 | 209 | 196 | C1 > C1-bas > C5 > C1-court |
 | sans marge vagues (×1) | -452 (NO-GO) | 230 | 183 | 225 | 213 | C1 > C1-bas > C5 > C1-court |
 | marge vagues ×2 | -453 (NO-GO) | 205 | 163 | 200 | 188 | C1 > C1-bas > C5 > C1-court |
-| charge de bord 114 Wh/j (servo gardé) | -454 (NO-GO) | 208 | 165 | 204 | 191 | C1 > C1-bas > C5 > C1-court |
+| charge de bord 114 Wh/j (servo gardé) | -454 (NO-GO) | 209 | 165 | 204 | 191 | C1 > C1-bas > C5 > C1-court |
 | pénalités de vent ignorées | -275 (NO-GO) | 248 | 216 | 247 | 220 | C1 > C1-bas > C5 > C1-court |
-| portance carène ×0,5 | -453 (NO-GO) | 213 | 170 | 209 | 196 | C1 > C1-bas > C5 > C1-court |
-| KG + 2 cm au lieu de 1 | -1123 (NO-GO) | 53 (NO-GO) | 9 (NO-GO) | 54 (NO-GO) | 35 (NO-GO) | aucun |
+| portance carène ×0,5 | -453 (NO-GO) | 214 | 170 | 209 | 196 | C1 > C1-bas > C5 > C1-court |
+| KG + 2 cm au lieu de 1 | -1123 (NO-GO) | 52 (NO-GO) | 9 (NO-GO) | 54 (NO-GO) | 35 (NO-GO) | aucun |
 <!-- fin -->
 
 ### Ce qu'il faut en retenir
@@ -415,16 +415,16 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 
 | Hypothèse | Concept | Famille | Critère | Base | Hypothèse | Seuil | Dépassement | GZ min ]0°,180°[ | Cas dégradés nouveaux |
 |---|---|---|---|---:|---:|---:|---:|---:|---|
-| panneaux ×1,5 (3 kg/m²) | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.88 | 3.00 | **0.12 cm** | +1.4 cm | aucun |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.91 | 8.00 | **0.09 cm** | |  |
+| panneaux ×1,5 (3 kg/m²) | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.87 | 3.00 | **0.13 cm** | +1.4 cm | aucun |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.91 | 8.00 | **0.09 cm** | |  |
 | panneaux ×1,5 (3 kg/m²) | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.87 | 3.00 | **0.13 cm** | +1.3 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.91 | 8.00 | **0.09 cm** | |  |
 | panneaux ×1,5 (3 kg/m²) | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.65 | 3.00 | **0.35 cm** | +1.2 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.92 | 8.00 | **0.08 cm** | |  |
 | panneaux ×1,5 (3 kg/m²) | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.72 | 3.00 | **0.28 cm** | +1.4 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.94 | 8.00 | **0.06 cm** | |  |
-| mousse crête 80 kg/m³ | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.43 | 3.00 | **0.57 cm** | +1.3 cm | D4mc |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.73 | 8.00 | **0.27 cm** | |  |
+| mousse crête 80 kg/m³ | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.42 | 3.00 | **0.58 cm** | +1.3 cm | D4mc |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.73 | 8.00 | **0.27 cm** | |  |
 | mousse crête 80 kg/m³ | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.45 | 3.00 | **0.55 cm** | +1.2 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.72 | 8.00 | **0.28 cm** | |  |
 | mousse crête 80 kg/m³ | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.35 | 3.00 | **0.65 cm** | +1.1 cm | D4mc |
@@ -432,23 +432,23 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.80 | 8.00 | **0.20 cm** | |  |
 | mousse crête 80 kg/m³ | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.24 | 3.00 | **0.76 cm** | +1.3 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.77 | 8.00 | **0.23 cm** | |  |
-| peau de crête ×2 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.49 | 3.00 | **0.51 cm** | +1.3 cm | D4mc |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.76 | 8.00 | **0.24 cm** | |  |
+| peau de crête ×2 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.48 | 3.00 | **0.52 cm** | +1.3 cm | D4mc |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.76 | 8.00 | **0.24 cm** | |  |
 | peau de crête ×2 | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.52 | 3.00 | **0.48 cm** | +1.2 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.75 | 8.00 | **0.25 cm** | |  |
 | peau de crête ×2 | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.45 | 3.00 | **0.55 cm** | +1.1 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.84 | 8.00 | **0.16 cm** | |  |
 | peau de crête ×2 | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.24 | 3.00 | **0.76 cm** | +1.3 cm | D4mc |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.76 | 8.00 | **0.24 cm** | |  |
-| plateaux ×1,5 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.95 | 3.00 | **0.05 cm** | +1.4 cm | aucun |
-|  |  | **franc-bord** | franc-bord | 8.11 | 7.92 | 8.00 | **0.08 cm** | |  |
+| plateaux ×1,5 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.94 | 3.00 | **0.06 cm** | +1.4 cm | aucun |
+|  |  | **franc-bord** | franc-bord | 8.10 | 7.92 | 8.00 | **0.08 cm** | |  |
 | plateaux ×1,5 | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.94 | 3.00 | **0.06 cm** | +1.3 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.11 | 7.92 | 8.00 | **0.08 cm** | |  |
 | plateaux ×1,5 | C1-court | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.65 | 3.00 | **0.35 cm** | +1.2 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.10 | 7.91 | 8.00 | **0.09 cm** | |  |
 | plateaux ×1,5 | C5 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.13 | 2.75 | 3.00 | **0.25 cm** | +1.4 cm | aucun |
 |  |  | **franc-bord** | franc-bord | 8.12 | 7.94 | 8.00 | **0.06 cm** | |  |
-| Cd fardage 1,4 | C1 | **gîte** | gîte sous 10 m/s | 10.69 | 16.05 | 12.00 | **4.05 °** | +1.4 cm | aucun |
+| Cd fardage 1,4 | C1 | **gîte** | gîte sous 10 m/s | 10.69 | 16.03 | 12.00 | **4.03 °** | +1.4 cm | aucun |
 |  |  | **gîte** | gîte sous 7 m/s | 4.62 | 5.87 | 5.00 | **0.87 °** | |  |
 | Cd fardage 1,4 | C1-bas | **gîte** | gîte sous 10 m/s | 10.72 | 15.42 | 12.00 | **3.42 °** | +1.4 cm | aucun |
 |  |  | **gîte** | gîte sous 7 m/s | 4.64 | 5.95 | 5.00 | **0.95 °** | |  |
@@ -456,7 +456,7 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 |  |  | **gîte** | gîte sous 7 m/s | 4.63 | 5.99 | 5.00 | **0.99 °** | |  |
 | Cd fardage 1,4 | C5 | **gîte** | gîte sous 10 m/s | 10.69 | 15.48 | 12.00 | **3.48 °** | +1.5 cm | aucun |
 |  |  | **gîte** | gîte sous 7 m/s | 4.67 | 5.96 | 5.00 | **0.96 °** | |  |
-| KG + 2 cm au lieu de 1 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.20 | 3.00 | **0.80 cm** | +1.3 cm | D4mc |
+| KG + 2 cm au lieu de 1 | C1 | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.12 | 2.20 | 3.00 | **0.80 cm** | +1.3 cm | D4mc |
 |  |  | **gîte** | gîte sous 7 m/s | 4.62 | 5.04 | 5.00 | **0.04 °** | |  |
 | KG + 2 cm au lieu de 1 | C1-bas | **redressement** | GZ_min [90°,170°] (KG+1cm) | 3.14 | 2.23 | 3.00 | **0.77 cm** | +1.3 cm | D4mc |
 |  |  | **gîte** | gîte sous 7 m/s | 4.64 | 5.03 | 5.00 | **0.03 °** | |  |
@@ -472,9 +472,9 @@ Coques figées, réévaluées sur le maillage complet avec KG + 1 cm (comme dans
 | redressement | GZ_min [90°,170°] (KG+1cm) | KG + 2 cm au lieu de 1 | 0.77 à 0.80 cm (4 concepts) |
 | redressement | GZ_min [90°,170°] (KG+1cm) | peau de crête ×2 | 0.48 à 0.76 cm (4 concepts) |
 | redressement | GZ_min [90°,170°] (KG+1cm) | mousse crête 80 kg/m³ | 0.55 à 0.76 cm (4 concepts) |
-| redressement | GZ_min [90°,170°] (KG+1cm) | panneaux ×1,5 (3 kg/m²) | 0.12 à 0.35 cm (4 concepts) |
-| redressement | GZ_min [90°,170°] (KG+1cm) | plateaux ×1,5 | 0.05 à 0.35 cm (4 concepts) |
-| gîte | gîte sous 10 m/s | Cd fardage 1,4 | 3.38 à 4.05 ° (4 concepts) |
+| redressement | GZ_min [90°,170°] (KG+1cm) | panneaux ×1,5 (3 kg/m²) | 0.13 à 0.35 cm (4 concepts) |
+| redressement | GZ_min [90°,170°] (KG+1cm) | plateaux ×1,5 | 0.06 à 0.35 cm (4 concepts) |
+| gîte | gîte sous 10 m/s | Cd fardage 1,4 | 3.38 à 4.03 ° (4 concepts) |
 | gîte | gîte sous 7 m/s | Cd fardage 1,4 | 0.87 à 0.99 ° (4 concepts) |
 | gîte | gîte sous 7 m/s | KG + 2 cm au lieu de 1 | 0.03 à 0.05 ° (4 concepts) |
 | gîte | gîte sous 7 m/s | mousse crête 80 kg/m³ | 0.04 à 0.04 ° (1 concept) |
@@ -492,8 +492,8 @@ Optimums de la phase 2. GZ min du pire tronçon à 25 % d'eau (KG + 1 cm) ; 8 tr
 | Hypothèse | C1 4 tr. | C1 8 tr. | C1-bas 4 tr. | C1-bas 8 tr. | C1-court 4 tr. | C1-court 8 tr. | C5 4 tr. | C5 8 tr. |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | base | +0.3 (alerte) | +1.4 | +0.2 (alerte) | +1.3 | +0.2 (alerte) | +1.2 | +0.3 (alerte) | +1.3 |
-| panneaux ×1,5 (3 kg/m²) | +0.1 (alerte) | +1.1 | +0.1 (alerte) | +1.0 | -0.0 ÉCHEC | +1.0 (alerte) | +0.1 (alerte) | +1.0 |
-| mousse crête 80 kg/m³ | -0.3 ÉCHEC | +0.6 (alerte) | -0.4 ÉCHEC | +0.6 (alerte) | -0.5 ÉCHEC | +0.5 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) |
+| panneaux ×1,5 (3 kg/m²) | +0.1 (alerte) | +1.2 | +0.1 (alerte) | +1.0 | -0.0 ÉCHEC | +1.0 (alerte) | +0.1 (alerte) | +1.0 |
+| mousse crête 80 kg/m³ | -0.3 ÉCHEC | +0.7 (alerte) | -0.4 ÉCHEC | +0.6 (alerte) | -0.5 ÉCHEC | +0.5 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) |
 | peau de crête ×2 | -0.3 ÉCHEC | +0.7 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) | -0.4 ÉCHEC | +0.6 (alerte) | -0.3 ÉCHEC | +0.6 (alerte) |
 | plateaux ×1,5 | +0.3 (alerte) | +1.3 | +0.2 (alerte) | +1.2 | +0.1 (alerte) | +1.1 | +0.2 (alerte) | +1.2 |
 | Cd fardage 1,4 | +0.3 (alerte) | +1.4 | +0.2 (alerte) | +1.3 | +0.2 (alerte) | +1.2 | +0.3 (alerte) | +1.3 |

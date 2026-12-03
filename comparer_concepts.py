@@ -305,9 +305,12 @@ def optimiser(a):
                 if d0 is None:
                     sys.exit(f"{code} : pas encore optimisé, affinage impossible")
                 hist = d0.get("affinage", [])
-                if hist and hist[-1]["gain"] < a.affiner_seuil:
+                bloque = bool(hist) and hist[-1]["gain"] < a.affiner_seuil
+                if bloque and d0.get("tout_tenu"):
                     print(f"  {code} : affinage terminé, dernière passe +{hist[-1]['gain']:.2f} < {a.affiner_seuil}", flush=True)
                     break
+                # optimum qui ne tient pas tout et n'avance plus : passe exploratoire, pas initial plus grand
+                sigma = a.affiner_sigma_explo if bloque else a.affiner_sigma
                 if len(hist) >= a.affiner_max:
                     print(f"  {code} : affinage arrêté au maximum de {a.affiner_max} passes", flush=True)
                     break
@@ -317,11 +320,11 @@ def optimiser(a):
                 premier = sum(len(lire_convergence(os.path.join(d, "essais.jsonl"))) for d in dossiers[:-1])
                 u0 = con.valeurs_vers_curseur(d0["valeurs"])
                 t0 = time.time()
-                print(f"  === {code} : affinage, passe {k} (run {premier + 1}, sigma {a.affiner_sigma}), "
+                print(f"  === {code} : affinage, passe {k} (run {premier + 1}, sigma {sigma}), "
                       f"départ {d0['score']:.2f} ===", flush=True)
                 m = cmaes_multistart(np.array(u0), n_runs=1, budget_total=a.budget, executor=ex, verbose=False,
                                      score_fn=functools.partial(_score2, code), valider=functools.partial(_valider2, code),
-                                     noms=con.variables, dossier=dossiers[-1], sigma0=a.affiner_sigma, premier=premier)
+                                     noms=con.variables, dossier=dossiers[-1], sigma0=sigma, premier=premier)
                 finir_optim(code, [m["go_x"], m["best_x"], u0], dossiers, d0.get("duree_s", 0.0) + time.time() - t0,
                             departs_sup=d0.get("departs_sup", 0), affinage=hist,
                             **({"depuis": d0["depuis"]} if "depuis" in d0 else {}))
@@ -620,6 +623,8 @@ def main():
     ap.add_argument("--affiner-seuil", type=float, default=0.3, help="gain mini d'une passe d'affinage (points)")
     ap.add_argument("--affiner-max", type=int, default=8, help="nombre maxi de passes d'affinage")
     ap.add_argument("--affiner-sigma", type=float, default=0.08, help="pas initial de CMA-ES pour l'affinage")
+    ap.add_argument("--affiner-sigma-explo", type=float, default=0.3,
+                    help="pas initial d'une passe exploratoire (optimum qui ne tient pas tout et n'avance plus)")
     ap.add_argument("--estimer", action="store_true", help="phase 2 : runs courts, plan et estimation, puis arrêt")
     ap.add_argument("--replanifier", action="store_true")
     ap.add_argument("--workers", type=int, default=int(os.environ.get("WORKERS") or max(1, (os.cpu_count() or 2) - 2)))

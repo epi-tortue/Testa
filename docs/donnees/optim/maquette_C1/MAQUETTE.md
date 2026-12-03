@@ -10,7 +10,7 @@ Masses données pour l'eau de mer (1025 kg/m³). En eau douce, toutes les masses
 
 ## Limite de redressement prédite
 
-Avec le KG prédit, hauteur de crête minimale qui se redresse encore : **18.9 cm** (maquette 6.3 cm).
+Avec le KG prédit, hauteur de crête minimale qui se redresse encore : **18.7 cm** (maquette 6.2 cm).
 
 ### La limite dépend du G réel
 
@@ -18,37 +18,37 @@ Un G plus haut que prévu relève la crête limite. Mesurer le KG de la maquette
 
 | Erreur de KG 1:1 (cm) | Erreur de KG maquette (mm) | Crête limite 1:1 (cm) | Crête limite maquette (cm) | 16 cm | 17,5 cm |
 |---:|---:|---:|---:|---|---|
-| -2.0 | -6.7 | 18.1 | 6.05 | **ne se redresse pas** | **ne se redresse pas** |
-| -1.5 | -5.0 | 18.3 | 6.10 | **ne se redresse pas** | **ne se redresse pas** |
-| -1.0 | -3.3 | 18.6 | 6.19 | **ne se redresse pas** | **ne se redresse pas** |
-| -0.5 | -1.7 | 18.7 | 6.25 | **ne se redresse pas** | **ne se redresse pas** |
-| +0.0 | +0.0 | 18.9 | 6.30 | **ne se redresse pas** | **ne se redresse pas** |
-| +0.5 | +1.7 | 19.1 | 6.36 | **ne se redresse pas** | **ne se redresse pas** |
-| +1.0 | +3.3 | 19.3 | 6.42 | **ne se redresse pas** | **ne se redresse pas** |
-| +1.5 | +5.0 | 19.4 | 6.48 | **ne se redresse pas** | **ne se redresse pas** |
-| +2.0 | +6.7 | 19.6 | 6.53 | **ne se redresse pas** | **ne se redresse pas** |
+| -2.0 | -6.7 | 18.1 | 6.02 | **ne se redresse pas** | **ne se redresse pas** |
+| -1.5 | -5.0 | 18.2 | 6.08 | **ne se redresse pas** | **ne se redresse pas** |
+| -1.0 | -3.3 | 18.4 | 6.13 | **ne se redresse pas** | **ne se redresse pas** |
+| -0.5 | -1.7 | 18.6 | 6.19 | **ne se redresse pas** | **ne se redresse pas** |
+| +0.0 | +0.0 | 18.8 | 6.28 | **ne se redresse pas** | **ne se redresse pas** |
+| +0.5 | +1.7 | 19.0 | 6.33 | **ne se redresse pas** | **ne se redresse pas** |
+| +1.0 | +3.3 | 19.2 | 6.39 | **ne se redresse pas** | **ne se redresse pas** |
+| +1.5 | +5.0 | 19.3 | 6.45 | **ne se redresse pas** | **ne se redresse pas** |
+| +2.0 | +6.7 | 19.5 | 6.51 | **ne se redresse pas** | **ne se redresse pas** |
 
-La crête basse de **16 cm** (maquette 5.3 cm) est la crête de validation : elle reste sous la limite tant que le G réel n'est pas plus bas que prévu de plus de 2 cm (en grandeur réelle). La crête de 17,5 cm est une **option** : trop près de la limite (environ -4.6 mm sur la maquette), son résultat dépend surtout de l'erreur sur G.
+La crête basse de **16 cm** (maquette 5.3 cm) est la crête de validation : elle reste sous la limite tant que le G réel n'est pas plus bas que prévu de plus de 2 cm (en grandeur réelle). La crête de 17,5 cm est une **option** : trop près de la limite (environ -4.2 mm sur la maquette), son résultat dépend surtout de l'erreur sur G.
 
 Balayage de la hauteur de crête avec le KG prédit :
 
 | Crête 1:1 (cm) | Crête 1:3 (cm) | Se redresse | GZ min ]0°,180°[ 1:3 (mm) |
 |---:|---:|---|---:|
-| 6 | 2.0 | non | -23.7 |
-| 7 | 2.3 | non | -22.3 |
-| 8 | 2.7 | non | -20.8 |
-| 9 | 3.0 | non | -20.2 |
-| 10 | 3.3 | non | -19.2 |
-| 11 | 3.7 | non | -17.5 |
-| 12 | 4.0 | non | -15.0 |
-| 13 | 4.3 | non | -13.4 |
-| 14 | 4.7 | non | -11.4 |
-| 15 | 5.0 | non | -9.0 |
-| 16 | 5.3 | non | -6.4 |
-| 17 | 5.7 | non | -4.2 |
-| 18 | 6.0 | non | -2.0 |
-| 19 | 6.3 | oui | +0.3 |
-| 20 | 6.7 | oui | +2.8 |
+| 6 | 2.0 | non | -24.2 |
+| 7 | 2.3 | non | -22.4 |
+| 8 | 2.7 | non | -21.1 |
+| 9 | 3.0 | non | -19.6 |
+| 10 | 3.3 | non | -18.0 |
+| 11 | 3.7 | non | -16.3 |
+| 12 | 4.0 | non | -14.5 |
+| 13 | 4.3 | non | -12.7 |
+| 14 | 4.7 | non | -10.7 |
+| 15 | 5.0 | non | -8.4 |
+| 16 | 5.3 | non | -5.9 |
+| 17 | 5.7 | non | -3.9 |
+| 18 | 6.0 | non | -1.7 |
+| 19 | 6.3 | oui | +0.6 |
+| 20 | 6.7 | oui | +3.1 |
 | 21 | 7.0 | oui | +5.1 |
 | 22 | 7.3 | oui | +5.0 |
 | 23 | 7.7 | oui | +5.0 |
@@ -64,22 +64,22 @@ Balayage de la hauteur de crête avec le KG prédit :
 
 | Grandeur | crête 16.0 cm (1:3 : 5.3 cm) | crête 17.5 cm (1:3 : 5.8 cm) | crête 22.0 cm (1:3 : 7.3 cm) | crête 28.0 cm (1:3 : 9.3 cm) |
 |---|---:|---:|---:|---:|
-| Masse maquette (g) | 1818 | 1834 | 1882 | 1946 |
-| Masse maquette en eau douce (g) | 1774 | 1789 | 1836 | 1899 |
-| dont lest (g) | 370 | 370 | 370 | 370 |
-| KG maquette (mm) | 50.1 | 51.0 | 53.7 | 57.7 |
-| Tirant d'eau coque (mm) | 44.5 | 44.7 | 45.2 | 45.8 |
-| GM0 (mm) | 65.3 | 64.2 | 60.7 | 55.6 |
-| GZ max (mm) à (°) | 36.2 à 40 | 35.5 à 40 | 33.2 à 40 | 35.1 à 135 |
-| AVS (°) | 154 | 158 | 180 | 180 |
-| GZ min ]0°,180°[ (mm) | -6.4 | -3.1 | +5.0 | +4.6 |
-| **Se redresse (intact)** | **non** (équilibres stables +0°, +180°) | **non** (équilibres stables -172°, +0°, +172°) | **oui** | **oui** |
-| D4mc Crête cloisonnée en 8 : 25 % d'eau dans un tronçon | ÉCHEC, GZ min -7.7 mm, gîte d'équilibre +0°, +180° | ÉCHEC, GZ min -4.3 mm, gîte d'équilibre -173°, +0°, +173° | OK, GZ min +5.2 mm | OK, GZ min +4.1 mm |
-| D5 +5 % de masse sur le pont | ÉCHEC, GZ min -7.4 mm, gîte d'équilibre +0°, +180° | ÉCHEC, GZ min -3.8 mm, gîte d'équilibre -174°, +0°, +174° | OK, GZ min +5.7 mm | OK, GZ min +7.1 mm |
-| D7 Lest décalé de 3 cm | ÉCHEC, GZ min -8.4 mm, gîte d'équilibre +2°, +174° | ÉCHEC, GZ min -5.0 mm, gîte d'équilibre -175°, +2°, +170° | OK, GZ min +4.0 mm, gîte d'équilibre +2° | OK, GZ min +5.5 mm, gîte d'équilibre +2° |
-| D8 Un plateau arraché | OK, GZ min -1.2 mm, gîte d'équilibre -5° | OK, GZ min -0.7 mm, gîte d'équilibre -5° | OK, GZ min +0.5 mm, gîte d'équilibre -6° | OK, GZ min +2.0 mm, gîte d'équilibre -6° |
+| Masse maquette (g) | 1813 | 1829 | 1877 | 1941 |
+| Masse maquette en eau douce (g) | 1768 | 1784 | 1831 | 1893 |
+| dont lest (g) | 367 | 367 | 367 | 367 |
+| KG maquette (mm) | 49.8 | 50.7 | 53.4 | 57.5 |
+| Tirant d'eau coque (mm) | 44.2 | 44.4 | 44.9 | 45.5 |
+| GM0 (mm) | 65.2 | 64.1 | 60.6 | 55.5 |
+| GZ max (mm) à (°) | 36.3 à 40 | 35.5 à 40 | 33.3 à 40 | 34.2 à 135 |
+| AVS (°) | 152 | 158 | 180 | 180 |
+| GZ min ]0°,180°[ (mm) | -5.9 | -2.8 | +5.0 | +4.6 |
+| **Se redresse (intact)** | **non** (équilibres stables +0°, +180°) | **non** (équilibres stables -173°, +0°, +173°) | **oui** | **oui** |
+| D4mc Crête cloisonnée en 8 : 25 % d'eau dans un tronçon | ÉCHEC, GZ min -7.4 mm, gîte d'équilibre +0°, +180° | ÉCHEC, GZ min -4.1 mm, gîte d'équilibre -174°, +0°, +174° | OK, GZ min +4.3 mm | OK, GZ min +4.1 mm |
+| D5 +5 % de masse sur le pont | ÉCHEC, GZ min -6.8 mm, gîte d'équilibre +0°, +180° | ÉCHEC, GZ min -3.6 mm, gîte d'équilibre +0°, +180° | OK, GZ min +5.5 mm | OK, GZ min +7.0 mm |
+| D7 Lest décalé de 3 cm | ÉCHEC, GZ min -7.9 mm, gîte d'équilibre +2°, +176° | ÉCHEC, GZ min -4.8 mm, gîte d'équilibre +2°, +169° | OK, GZ min +3.9 mm, gîte d'équilibre +2° | OK, GZ min +5.4 mm, gîte d'équilibre +2° |
+| D8 Un plateau arraché | OK, GZ min -1.2 mm, gîte d'équilibre -5° | OK, GZ min -0.8 mm, gîte d'équilibre -5° | OK, GZ min +0.4 mm, gîte d'équilibre -6° | OK, GZ min +1.9 mm, gîte d'équilibre -6° |
 | D4mc : eau à mettre dans le tronçon (g, 1:3) | 82 (crête 2/8) | 90 (crête 2/8) | 113 (crête 7/8) | 144 (crête 5/8) |
-| D5 : masse à poser sur le pont (g, 1:3) | 91 | 92 | 94 | 97 |
+| D5 : masse à poser sur le pont (g, 1:3) | 91 | 91 | 94 | 97 |
 
 Cas testables en piscine :
 

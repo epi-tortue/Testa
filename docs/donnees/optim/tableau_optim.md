@@ -96,20 +96,20 @@
 | Gîte 10 m/s (°) | 10.7 | 10.7 |
 | Flottaison retournée (m) | 0.21 | 0.20 |
 | Panneaux proj. (m²) | 1.62 | 1.68 |
-| Production (Wh/j) | 696 | 734 |
-| Wh/km | 3.03 | 2.97 |
+| Production (Wh/j) | 696 | 735 |
+| Wh/km | 3.03 | 2.96 |
 | Score Testa | 229 | 248 |
 | Force lat. 10 m/s (N) | 49 | 51 |
 | V utile travers 10 m/s (m/s) | 0.85 | 0.93 |
 | Dérive en crabe (°) | 27 | 27 |
 | V fond debout 12 m/s (m/s) | 0.00 | 0.00 |
 | Pénalité vent (pts) | 50 | 34 |
-| P dispo brute, journée moyenne (W) | 25.7 | 27.3 |
+| P dispo brute, journée moyenne (W) | 25.7 | 27.4 |
 | P dispo moyenne / marge vagues (W) | 17.2 | 18.2 |
 | P dispo mauvais mois / marge (W) | 6.1 | 6.6 |
 | Aileron (m²) | 0.021 | 0.020 |
-| Masse (kg) | 49.9 | 50.4 |
-| KG (cm) | 15.9 | 16.1 |
+| Masse (kg) | 49.9 | 50.3 |
+| KG (cm) | 15.9 | 16.0 |
 | LOA (m) | 2.38 | 2.38 |
 | Largeur (m) | 0.89 | 0.90 |
 | D3 Eau : 10 % d'un creux, 3 % réparti dans une mousse | OK | OK |
@@ -124,46 +124,46 @@
 | Variable | Avant | Après | Borne mini | Borne maxi | |
 |---|---:|---:|---:|---:|---|
 | L_COQUE | 2.347 | 2.35 | 1 | 2.35 | butée |
-| B_MAX | 0.4942 | 0.4586 | 0.25 | 0.5 |  |
-| CREUX | 0.2167 | 0.2161 | 0.15 | 0.55 |  |
-| DEADRISE | 22.42 | 26.66 | 0 | 45 |  |
-| FLARE | -7.213 | -9.896 | -10 | 30 | butée |
-| F_BOUCHAIN | 0.8865 | 0.1668 | 0.05 | 0.95 |  |
-| W_BOUCHAIN | 2.878 | 1.402 | 0.2 | 3 |  |
-| X_MAITRE | 0.6717 | 0.5934 | 0.4 | 0.7 |  |
-| REMPL_AV | 0.3443 | 0.416 | 0.3 | 0.8 |  |
-| REMPL_AR | 0.4018 | 0.8361 | 0.3 | 0.9 |  |
-| B_ETRAVE | 0.2889 | 0.04966 | 0.02 | 0.3 |  |
-| B_TABLEAU | 0.3394 | 0.4053 | 0.3 | 1 |  |
-| ROCKER_AV | 0.1459 | 0.135 | 0 | 0.15 |  |
-| ROCKER_AR | 0.09654 | 0.079 | 0 | 0.1 |  |
+| B_MAX | 0.4942 | 0.4621 | 0.25 | 0.5 |  |
+| CREUX | 0.2167 | 0.2152 | 0.15 | 0.55 |  |
+| DEADRISE | 22.42 | 26.46 | 0 | 45 |  |
+| FLARE | -7.213 | -9.641 | -10 | 30 | butée |
+| F_BOUCHAIN | 0.8865 | 0.226 | 0.05 | 0.95 |  |
+| W_BOUCHAIN | 2.878 | 2.028 | 0.2 | 3 |  |
+| X_MAITRE | 0.6717 | 0.636 | 0.4 | 0.7 |  |
+| REMPL_AV | 0.3443 | 0.4209 | 0.3 | 0.8 |  |
+| REMPL_AR | 0.4018 | 0.8854 | 0.3 | 0.9 |  |
+| B_ETRAVE | 0.2889 | 0.02115 | 0.02 | 0.3 | butée |
+| B_TABLEAU | 0.3394 | 0.3748 | 0.3 | 1 |  |
+| ROCKER_AV | 0.1459 | 0.1342 | 0 | 0.15 |  |
+| ROCKER_AR | 0.09654 | 0.06676 | 0 | 0.1 |  |
 | HAUTEUR_BOMBE | 0.03015 | 0.03 | 0.03 | 0.2 | butée |
-| CRETE_LARGEUR | 0.2188 | 0.2137 | 0.1 | 0.35 |  |
-| CRETE_HAUTEUR | 0.2045 | 0.2336 | 0.1 | 0.45 |  |
-| CRETE_LONGUEUR | 1.942 | 2.199 | 1.5 | 2.2 | butée |
-| CRETE_X | 0.562 | 0.6483 | 0.35 | 0.65 | butée |
-| CRETE_RELEVE | 0.07222 | 2.95e-05 | 0 | 0.15 | butée |
+| CRETE_LARGEUR | 0.2188 | 0.214 | 0.1 | 0.35 |  |
+| CRETE_HAUTEUR | 0.2045 | 0.233 | 0.1 | 0.45 |  |
+| CRETE_LONGUEUR | 1.942 | 2.2 | 1.5 | 2.2 | butée |
+| CRETE_X | 0.562 | 0.5371 | 0.35 | 0.65 |  |
+| CRETE_RELEVE | 0.07222 | 2.08e-05 | 0 | 0.15 | butée |
 | PLATEAUX_LARGEUR | 0.8921 | 0.896 | 0.45 | 0.9 | butée |
-| AILERON_AIRE | 0.02094 | 0.02 | 0.02 | 0.12 | butée |
-| AILERON_PROF | 0.1481 | 0.05012 | 0.05 | 0.15 | butée |
-| LEST | 9.769 | 10 | 0 | 10 | butée |
+| AILERON_AIRE | 0.02094 | 0.02004 | 0.02 | 0.12 | butée |
+| AILERON_PROF | 0.1481 | 0.05297 | 0.05 | 0.15 |  |
+| LEST | 9.769 | 9.92 | 0 | 10 | butée |
 
 | Contrainte | Valeur | Seuil | Marge |
 |---|---:|---:|---:|
-| GZ_min [90°,170°] (KG+1cm) | 3.14 | >= 3.00 | +0.14 cm |
+| GZ_min [90°,170°] (KG+1cm) | 3.12 | >= 3.00 | +0.12 cm |
 | GZ_min ]0°,180°[ (KG+1cm) | 1.43 | >= 0.00 | +1.43 cm |
-| GM0 (KG+1cm) | 17.32 | >= 3.00 | +14.32 cm |
-| aire GZ 0-60° | 70.30 | >= 15.00 | +55.30 mm.rad |
+| GM0 (KG+1cm) | 17.30 | >= 3.00 | +14.30 cm |
+| aire GZ 0-60° | 70.48 | >= 15.00 | +55.48 mm.rad |
 | gîte sous 10 m/s | 10.69 | <= 12.00 | +1.31 ° |
 | gîte sous 7 m/s | 4.62 | <= 5.00 | +0.38 ° |
-| franc-bord | 8.11 | >= 8.00 | +0.11 cm |
-| immersion des tuyères | 8.67 | >= 0.00 | +8.67 cm |
+| franc-bord | 8.10 | >= 8.00 | +0.10 cm |
+| immersion des tuyères | 9.52 | >= 0.00 | +9.52 cm |
 | vitesse utile, travers 10 m/s | 0.93 | >= 0.30 | +0.63 m/s |
-| assiette au repos | 0.03 | <= 5.00 | +4.97 ° |
+| assiette au repos | 0.01 | <= 5.00 | +4.99 ° |
 | LOA | 2.38 | <= 2.40 | +0.02 m |
 | largeur hors-tout | 0.90 | <= 0.90 | +0.01 m |
-| garde des ailes/plateaux | 10.60 | >= 0.00 | +10.60 cm |
-| contact - gîte moyenne | 8.69 | >= 2.00 | +6.69 ° |
+| garde des ailes/plateaux | 10.63 | >= 0.00 | +10.63 cm |
+| contact - gîte moyenne | 8.72 | >= 2.00 | +6.72 ° |
 
 ## C1-court – Crête courte
 

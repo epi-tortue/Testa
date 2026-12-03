@@ -24,7 +24,7 @@ from coque.evaluation import CAS, evaluer, etats_degrades, verdict
 
 IMG, DON = os.path.join(ICI, "img"), os.path.join(ICI, "donnees")
 # maquette présentée page 6 : la première de cette liste qui existe (les autres ont chacune leur bloc auto:<dossier>)
-MAQUETTE_CHOISIE = ("maquette_C1_robuste_arrondi", "maquette_C1_arrondi", "maquette_C1")
+MAQUETTE_CHOISIE = ("maquette_C1_arrondi", "maquette_C1", "maquette_C1_robuste_arrondi")
 LIBELLES_MAQUETTE = {"maquette_C1_robuste_arrondi": "C1, version robuste, cotes arrondies",
                      "maquette_C1_arrondi": "C1, optimum nominal, cotes arrondies",
                      "maquette_C1": "C1, optimum de phase 2"}
@@ -175,7 +175,8 @@ def blocs_campagne(b, r2, av):
                 if abs(par["C1"]["valeurs"][k] - par["C1-bas"]["valeurs"][k]) > 0.01 * max(1.0, abs(par["C1"]["valeurs"][k]))]
         b["duo_variables"] = "| Variable | C1 | C1-bas |\n|---|---:|---:|\n" + "\n".join(
             f"| `{k}` | {par['C1']['valeurs'][k]:.3f} | {par['C1-bas']['valeurs'][k]:.3f} |" for k in diff)
-        cotes_l = [("C1", par["C1"]), ("C1-bas", par["C1-bas"])] + ([("C1-bas 1,1 m (option)", large)] if large else [])
+        arr = S.lire(os.path.join(DON, "optim", "arrondi_C1_resultat.json"))
+        cotes_l = ([("C1 arrondi (maquette)", arr)] if arr else []) + [("C1", par["C1"]), ("C1-bas", par["C1-bas"])] + ([("C1-bas 1,1 m (option)", large)] if large else [])
         b["cotes_maquette"] = "\n".join(tableau_cotes(cotes_l))
         b["loa"] = "\n".join(
             f"- {lib} : LOA {r['LOA']:.3f} m pour {P.LOA_MAX:.2f} m autorisés (marge {(P.LOA_MAX - r['LOA']) * 100:.1f} cm)."
@@ -288,7 +289,8 @@ def main():
         for k in a.corps:
             vs.append(k.v); fs.append(k.f + n); n += len(k.v)
         F.vue_3d((np.vstack(vs), np.vstack(fs)), img("vue_3d"), e["code"], f"{e['code']} – {e['nom']} : coque recommandée")
-        b["cotes"] = cotes(e)
+        arr = S.lire(os.path.join(DON, "optim", "arrondi_C1_resultat.json"))
+        b["cotes"] = cotes(arr if arr and arr.get("code") == e["code"] else e)
         b["volumes"] = "| Volume | Litres (réel) | Litres (1:3) |\n|---|---:|---:|\n" + "\n".join(
             f"| {k} | {x:.1f} | {x / 27:.2f} |" for k, x in e["volumes_L"].items())
     sel = S.lire(os.path.join(DON, "selection.json"))["retenus"]
