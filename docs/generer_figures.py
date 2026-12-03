@@ -35,7 +35,7 @@ def recopier():
         rel = os.path.relpath(src, S.SORTIE)
         S.ecrire(os.path.join(DON, rel), S.lire(src))
     for src in (glob.glob(os.path.join(S.SORTIE, "optim*", "*.md")) + glob.glob(os.path.join(S.SORTIE, "optim*", "maquette_*", "*.*"))
-                + [os.path.join(S.SORTIE, "SCENARIOS.md")]):
+                + [os.path.join(S.SORTIE, "SCENARIOS.md"), os.path.join(S.SORTIE, "SENSIBILITE_CRITERES.md")]):
         if os.path.exists(src):
             dst = os.path.join(DON, os.path.relpath(src, S.SORTIE))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -318,6 +318,9 @@ def main():
                 F.sensibilite(d, img(f"sensibilite_{nom}_penalise"), "Sensibilité du score pénalisé (objectif), coques figées "
                               + ("(phase 1)" if nom == "phase1" else "(optimisées)"), cle="score", xlabel="Score pénalisé")
                 b[f"sens_{nom}_penalise"] = sens_tableau(d, "score")
+    crit = sans_titre(os.path.join(DON, "SENSIBILITE_CRITERES.md"))
+    if crit:
+        b["sens_criteres"] = crit.replace("\n## ", "\n#### ")
     if r2:
         blocs_campagne(b, r2, av)
     blocs_pages(b)

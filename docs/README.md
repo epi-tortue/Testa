@@ -33,6 +33,13 @@
 > - **Sensibilité refaite** sur les optimums finaux (page 7). C1 reste devant C1-bas sous toutes les hypothèses
 >   où les deux restent GO. Une crête plus lourde, des panneaux à 3 kg/m², un Cd de fardage de 1,4 ou G 2 cm
 >   plus haut font perdre un critère à toutes les crêtes : il faut peser une éprouvette avant de construire.
+>   Ce sont des marges, pas le redressement : le GZ reste positif de 0° à 180° dans tous les cas. Ce qui est
+>   perdu :
+>   - la marge de 3 cm de GZ entre 90° et 170° (il manque jusqu'à 0,8 cm) ;
+>   - la gîte maxi (+4° sous 10 m/s avec un Cd de 1,4) ;
+>   - le franc-bord (il manque jusqu'à 0,3 cm).
+>
+>   La largeur n'est jamais touchée. Détail critère par critère : page 7.
 > - **Ce qui reste incertain :**
 >   - la convergence de C1, qui progressait encore un peu, ce qui ne ferait que creuser l'écart ;
 >   - C5 et C1-court, qui n'ont eu que 3 départs ;
