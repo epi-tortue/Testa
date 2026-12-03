@@ -289,6 +289,40 @@ def optimiser(a):
                                  premier=premier)
             cand = [m["go_x"], m["best_x"], con.valeurs_vers_curseur(d0["valeurs"])]
             finir_optim(code, cand, [base, dossier], d0.get("duree_s", 0.0) + time.time() - t0, departs_sup=n)
+        # 5. affinage jusqu'au bout : un run CMA-ES de plus depuis l'optimum courant, pas réduit, tant qu'une
+        #    passe gagne plus de --affiner-seuil points de score pénalisé (au plus --affiner-max passes)
+        for code in a.affiner or []:
+            con, p = CONCEPTS[code], os.path.join(S.OPTIM, f"optim_{code}.json")
+            base = os.path.join(CHECK, os.path.basename(S.OPTIM), "complet", code)
+            while True:
+                d0 = S.lire(p)
+                if d0 is None:
+                    sys.exit(f"{code} : pas encore optimisé, affinage impossible")
+                hist = d0.get("affinage", [])
+                if hist and hist[-1]["gain"] < a.affiner_seuil:
+                    print(f"  {code} : affinage terminé, dernière passe +{hist[-1]['gain']:.2f} < {a.affiner_seuil}", flush=True)
+                    break
+                if len(hist) >= a.affiner_max:
+                    print(f"  {code} : affinage arrêté au maximum de {a.affiner_max} passes", flush=True)
+                    break
+                k = len(hist) + 1
+                dossiers = [base] + [d for d in [base + "_sup"] + [f"{base}_aff{j}" for j in range(1, k + 1)]
+                                     if os.path.exists(os.path.join(d, "essais.jsonl")) or d.endswith(f"_aff{k}")]
+                premier = sum(len(lire_convergence(os.path.join(d, "essais.jsonl"))) for d in dossiers[:-1])
+                u0 = con.valeurs_vers_curseur(d0["valeurs"])
+                t0 = time.time()
+                print(f"  === {code} : affinage, passe {k} (run {premier + 1}, sigma {a.affiner_sigma}), "
+                      f"départ {d0['score']:.2f} ===", flush=True)
+                m = cmaes_multistart(np.array(u0), n_runs=1, budget_total=a.budget, executor=ex, verbose=False,
+                                     score_fn=functools.partial(_score2, code), valider=functools.partial(_valider2, code),
+                                     noms=con.variables, dossier=dossiers[-1], sigma0=a.affiner_sigma, premier=premier)
+                finir_optim(code, [m["go_x"], m["best_x"], u0], dossiers, d0.get("duree_s", 0.0) + time.time() - t0,
+                            departs_sup=d0.get("departs_sup", 0), affinage=hist)
+                d1 = S.lire(p)
+                d1["affinage"] = hist + [dict(passe=k, avant=d0["score"], apres=d1["score"], gain=d1["score"] - d0["score"],
+                                              duree_s=time.time() - t0, **S.provenance())]
+                S.ecrire(p, d1)
+                print(f"  {code} : passe {k}, {d0['score']:.2f} -> {d1['score']:.2f} ({d1['score'] - d0['score']:+.2f})", flush=True)
     sorties_phase2()
 
 
@@ -572,6 +606,11 @@ def main():
     ap.add_argument("--departs-concept", nargs="*", metavar="CODE=N", help="départs par concept (phase 2)")
     ap.add_argument("--departs-sup", nargs="*", metavar="CODE=N",
                     help="phase 2 : N départs de plus sur un concept déjà optimisé")
+    ap.add_argument("--affiner", nargs="*", metavar="CODE",
+                    help="phase 2 : affine un concept optimisé depuis son optimum, passe après passe, jusqu'à convergence")
+    ap.add_argument("--affiner-seuil", type=float, default=0.3, help="gain mini d'une passe d'affinage (points)")
+    ap.add_argument("--affiner-max", type=int, default=8, help="nombre maxi de passes d'affinage")
+    ap.add_argument("--affiner-sigma", type=float, default=0.08, help="pas initial de CMA-ES pour l'affinage")
     ap.add_argument("--estimer", action="store_true", help="phase 2 : runs courts, plan et estimation, puis arrêt")
     ap.add_argument("--replanifier", action="store_true")
     ap.add_argument("--workers", type=int, default=int(os.environ.get("WORKERS") or max(1, (os.cpu_count() or 2) - 2)))
